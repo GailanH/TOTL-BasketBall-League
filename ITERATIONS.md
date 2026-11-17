@@ -21,7 +21,8 @@ Changed:
 - Recorded the name meaning: TOTL = "Toe On The Line", from how basketball practices start with your toe on the line.
 - Logo drafts canvas "TOTL Logo Drafts" (https://claude.ai/artifact/Efmi9LYsgoj9aNjDjfDptu): three directions (A Baseline: black/orange condensed wordmark on a line; B Ranked ladder: gold italic wordmark over the six tier colors; C Free-throw line: lowercase green wordmark under a dashed free-throw arc), each as lockup, app icon, jersey with rank tag, website header. A tweak switches the subline between "Competitive Basketball" (now) and "Competitive Basketball Gym" (later).
 Decided: wants "TOTL" as the wordmark with "Toe On The Line · Competitive Basketball" as the subheader (Gym added once there's a building).
-Open: pick a logo direction; name test and clearance before filing the LLC.
+Later the same night: added an "A · Colorways" board (core, one-color, tier-color lines). Decided: the official logo is A, ink black with the orange line; the other colorways are for merch and rank graphics.
+Open: final logo files; name test and clearance before filing the LLC.
 
 ## Iteration 22: 2026-11-16: No-show penalty and late check-ins
 Track: App

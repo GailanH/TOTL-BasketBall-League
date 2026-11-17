@@ -128,7 +128,7 @@ About $4k one-time setup plus $5–12k per season, depending on the venue. See `
 - [ ] Revenue model: memberships (Casual $35/$400, Competitive $45/$500), coaching, F&B, merchandise/jerseys, events/rentals, spectators. Include break-even member count and a 3-year projection.
 - [ ] San Antonio market research: comparable gyms and leagues, pricing, lease rates for warehouse/flex space, demand signals.
 - [ ] Legal/admin: business entity (e.g. LLC), name/trademark check for "TOTL", bank account, insurance, liability waivers.
-- [ ] Brand: TOTL = Toe On The Line (decided 2026-11-16; subheader "Toe On The Line · Competitive Basketball"). Logo drafts in the "TOTL Logo Drafts" canvas; pick a direction, then colors and jersey tier tags.
+- [ ] Brand: TOTL = Toe On The Line (decided 2026-11-16; subheader "Toe On The Line · Competitive Basketball"). Logo decided 2026-11-16: direction A "Baseline", ink black + orange line (TOTL / Toe on the line / Competitive Basketball). Other colorways (reverse, hardwood, one-color, tier-color lines) are for merch and rank graphics. All in the "TOTL Logo Drafts" canvas. Next: final logo files (SVG/PNG) and jersey tier tags.
 
 **App**
 - [ ] Decide and implement the backend (D5). Needed before any real members use the app.
