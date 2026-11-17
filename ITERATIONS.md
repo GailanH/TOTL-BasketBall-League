@@ -23,6 +23,15 @@ Changed:
 Decided: Gailan: penalize after 3 no-shows (per season) with a one-night RSVP pause; mark late arrivals, no penalty.
 Open: "a day" read as the next game night; switch to a 24-hour pause if that's what Gailan meant.
 
+## Iteration 22: 2026-11-16: LLC steps, name meaning, logo drafts
+Track: Business
+Changed:
+- Laid out the Texas LLC steps (TrueLoyal check, name search, registered agent, Form 205 $300, EIN, bank, operating agreement, May 15 annual report; federal BOI reporting no longer applies to US LLCs).
+- Recorded the name meaning: TOTL = "Toe On The Line", from how basketball practices start with your toe on the line.
+- Logo drafts canvas "TOTL Logo Drafts" (https://claude.ai/artifact/Efmi9LYsgoj9aNjDjfDptu): three directions (A Baseline: black/orange condensed wordmark on a line; B Ranked ladder: gold italic wordmark over the six tier colors; C Free-throw line: lowercase green wordmark under a dashed free-throw arc), each as lockup, app icon, jersey with rank tag, website header. A tweak switches the subline between "Competitive Basketball" (now) and "Competitive Basketball Gym" (later).
+Decided: wants "TOTL" as the wordmark with "Toe On The Line · Competitive Basketball" as the subheader (Gym added once there's a building).
+Open: pick a logo direction; name test and clearance before filing the LLC.
+
 ## Iteration 21: 2026-11-16: Waiver draft and TestFlight plan
 Track: Business + App
 Changed:
