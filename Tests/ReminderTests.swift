@@ -108,6 +108,7 @@ final class NotificationSchedulerTests: XCTestCase {
 
         await scheduler.removeAll()
         center.status = .denied
-        XCTAssertEqual(await scheduler.sync(username: "hooper", store: store).toAdd.count, 0)
+        let denied = await scheduler.sync(username: "hooper", store: store)
+        XCTAssertEqual(denied.toAdd.count, 0, "Notifications off: nothing scheduled")
     }
 }
