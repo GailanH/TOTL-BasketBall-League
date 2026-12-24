@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import CoreData
 
 /// The signed-in app: a tab bar with Home, Nights, Ranks and Profile, plus Staff for staff
@@ -14,6 +15,8 @@ struct DashboardView: View {
     @State private var rankAlert: RankChangeMessage? = nil
     @State private var didLoadPlayer = false
     @State private var selectedTab: AppTab = .home
+    @State private var nightsPath: [DashboardRoute] = []
+    @ObservedObject private var deepLinks = DeepLinkRouter.shared
 
     @FetchRequest(
         sortDescriptors: [],
@@ -33,7 +36,7 @@ struct DashboardView: View {
                     .tabItem { Label("Home", systemImage: "house.fill") }
                     .tag(AppTab.home)
 
-                    NavigationStack {
+                    NavigationStack(path: $nightsPath) {
                         UpcomingGameNightsView(viewer: NightViewer(player))
                             .modifier(AppDestinations(player: player, onLogout: { loggedInPlayer = nil }))
                     }
@@ -74,6 +77,12 @@ struct DashboardView: View {
         }
         .task {
             await MainActor.run { loadPlayerSafely() }
+        }
+        .onReceive(deepLinks.$pendingNightID.compactMap { $0 }) { nightID in
+            // A tapped reminder: open that night on the Nights tab.
+            selectedTab = .nights
+            nightsPath = [.gameNight(id: nightID)]
+            deepLinks.pendingNightID = nil
         }
     }
 
@@ -236,6 +245,10 @@ struct ProfileView: View {
                 NavigationLink(value: DashboardRoute.editProfile(playerID: player.objectID)) {
                     Label("Edit Profile", systemImage: "pencil")
                 }
+                NavigationLink(value: DashboardRoute.notificationSettings) {
+                    Label("Notifications", systemImage: "bell.badge")
+                }
+                .accessibilityIdentifier("notificationSettings")
                 Button(role: .destructive) {
                     confirmLogout = true
                 } label: {
@@ -347,6 +360,8 @@ struct AppDestinations: ViewModifier {
             SeasonHistoryView(player: player)
         case .pastSeasons:
             PastSeasonsView()
+        case .notificationSettings:
+            NotificationSettingsView(username: player.username)
         case .seasonStandings(let season):
             SeasonStandingsView(season: season)
         }

@@ -35,6 +35,11 @@ enum LeagueSettings {
     /// Staff can check players in from this long before the start until the night ends.
     static let checkInOpensBefore: TimeInterval = 2 * 60 * 60
 
+    // MARK: Reminders (MVP build step 3)
+
+    /// The same-day reminder goes out this long before a night starts (the other is 24 hours).
+    static let reminderShortlyBefore: TimeInterval = 2 * 60 * 60
+
     // MARK: No-shows (decided by Gailan 2026-11-16)
 
     /// Every this-many no-shows in a season (3rd, 6th, ...) the player sits out game nights.

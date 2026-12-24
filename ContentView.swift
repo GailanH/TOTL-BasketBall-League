@@ -3,6 +3,8 @@ import CoreData
 
 struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.gameNightStore) private var store
+    @Environment(\.scenePhase) private var scenePhase
     @State private var loggedInPlayer: Player?
     @State private var didAttemptRestore = false
     /// Bumped when the waiver gate is passed, so the gate re-checks.
@@ -36,6 +38,23 @@ struct ContentView: View {
         }
         .onChange(of: loggedInPlayer) { newValue in
             SessionStore.save(newValue)
+            syncReminders()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { syncReminders() }
+        }
+    }
+
+    /// Keeps this device's game-night reminders matching the logged-in player's RSVPs, and
+    /// clears them on logout.
+    private func syncReminders() {
+        let username = loggedInPlayer?.username
+        Task { @MainActor in
+            if username == nil {
+                await NotificationScheduler.shared.removeAll()
+            } else {
+                await NotificationScheduler.shared.sync(username: username, store: store)
+            }
         }
     }
 }

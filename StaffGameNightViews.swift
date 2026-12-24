@@ -206,6 +206,7 @@ struct GameNightEditorView: View {
         night.courtsInUse = min(night.courtsInUse, night.venue.courtCount)
         do {
             try store.saveGameNight(night, createdBy: isNew ? staffUsername : nil)
+            syncReminders()
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
@@ -215,10 +216,19 @@ struct GameNightEditorView: View {
     private func cancelNight() {
         do {
             try store.cancelGameNight(id: night.id)
+            syncReminders()
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Staff may be in this night too. Other players' devices catch up when they next open the
+    /// app (instant change alerts need the backend).
+    private func syncReminders() {
+        let username = staffUsername
+        let store = store
+        Task { @MainActor in await NotificationScheduler.shared.sync(username: username, store: store) }
     }
 }
 

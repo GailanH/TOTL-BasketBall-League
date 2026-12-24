@@ -229,6 +229,7 @@ struct GameNightDetailView: View {
     @State private var myState: MyRSVPState = .none
     @State private var rsvpMessage: String?
     @State private var confirmCancelRSVP = false
+    @State private var offerReminders = false
     @State private var showCalendar = false
     @State private var calendarMessage: String?
 
@@ -258,6 +259,17 @@ struct GameNightDetailView: View {
             Button("Keep My Spot", role: .cancel) {}
         } message: {
             Text("If you change your mind later you'll go to the back of the line.")
+        }
+        .alert("Get game-night reminders?", isPresented: $offerReminders) {
+            Button("Turn On") {
+                Task { @MainActor in
+                    _ = await NotificationScheduler.shared.requestAuthorization()
+                    syncReminders()
+                }
+            }
+            Button("Not Now", role: .cancel) { ReminderPreferences.hasAskedForPermission = true }
+        } message: {
+            Text("We'll remind you the day before and \(Int(LeagueSettings.reminderShortlyBefore / 3600)) hours before each night you're in, with the venue and parking notes. You can change this in Profile.")
         }
         .sheet(isPresented: $showCalendar) {
             if let night {
@@ -435,8 +447,11 @@ struct GameNightDetailView: View {
         do {
             let status = try store.rsvp(nightID: nightID, username: viewer.username, now: Date())
             load()
+            syncReminders()
             if status == .waitlisted, case .waitlisted(let position) = myState {
                 rsvpMessage = "The night is full, so you're #\(position) on the waitlist. You'll move in automatically if a spot opens."
+            } else if status == .confirmed {
+                maybeOfferReminders()
             }
         } catch {
             rsvpMessage = error.localizedDescription
@@ -448,8 +463,26 @@ struct GameNightDetailView: View {
         do {
             try store.cancelRSVP(nightID: nightID, username: viewer.username, now: Date())
             load()
+            syncReminders()
         } catch {
             rsvpMessage = error.localizedDescription
+        }
+    }
+
+    private func syncReminders() {
+        let username = viewer?.username
+        Task { @MainActor in await NotificationScheduler.shared.sync(username: username, store: store) }
+    }
+
+    /// After a player's first confirmed RSVP, offer reminders (once), instead of asking for
+    /// notification permission at first launch.
+    private func maybeOfferReminders() {
+        #if DEBUG // DebugTools: no permission prompts during UI tests.
+        if DemoData.isUITesting { return }
+        #endif
+        guard !ReminderPreferences.hasAskedForPermission else { return }
+        Task { @MainActor in
+            if await NotificationScheduler.shared.authorizationStatus() == .notDetermined { offerReminders = true }
         }
     }
 }

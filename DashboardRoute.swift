@@ -21,5 +21,6 @@ enum DashboardRoute: Hashable {
     case seasonTimeline(player: Player, season: Season)
     case seasonHistory(player: Player)
     case pastSeasons
+    case notificationSettings
     case seasonStandings(season: Season)
 }
