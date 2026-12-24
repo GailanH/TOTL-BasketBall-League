@@ -14,6 +14,18 @@ Open: what's left / next step
 
 ---
 
+## Iteration 25: 2026-12-23: Fundraising campaign plan
+Track: Funding
+Changed:
+- Wrote the "TOTL Fundraising Campaign Plan" Claude Doc (https://claude.ai/artifact/3ATfNMMMSffrALecDYL2mS). Covers:
+  - Platform: a $16,000 GoFundMe business fundraiser for Stage 1 (no platform fee; 2.9% + $0.30 per donation). Indiegogo, which is now all-or-nothing only, is for Stage 2 founding memberships. Equity crowdfunding (Reg CF) is for Stage 3.
+  - Campaign page: title, 90-second video beats, story order, a budget table from the cost model, optional thank-you levels, updates and FAQ.
+  - App prototype checklist: what's built, and what's still needed before a public beta (shared backend D5, 24h/2h reminders, waiver sign-off, TestFlight public link, demo season).
+  - A drawn 5-phase marketing timeline with a go-live gate.
+  - A pre-launch checklist (LLC/EIN, business bank account, TrueLoyal check, accountant on taxes and perks, waiver review).
+Decided: none yet (asked how a public funding request should look and what the app prototype needs).
+Open: goal amount ($16k vs about $13k at a city gym); perks or pure donation; backend D5 (blocks the public beta); launch before or after a test game night; who films the video.
+
 ## Iteration 24: 2026-11-16: LLC steps, name meaning, logo drafts
 Track: Business
 Changed:
