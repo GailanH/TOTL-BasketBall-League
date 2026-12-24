@@ -180,7 +180,7 @@ final class AccountServiceTests: XCTestCase {
         try service.deleteAccount(leaving, password: "hoops2026", store: store)
 
         XCTAssertNotNil(leaving.deletedAt)
-        XCTAssertNil(leaving.email)
+        XCTAssertTrue(leaving.email?.hasSuffix("@deleted.invalid") ?? false, "Real email erased")
         XCTAssertNil(leaving.password)
         XCTAssertTrue(leaving.username?.hasPrefix("deleted_") ?? false)
         XCTAssertEqual((leaving.games as? Set<Game>)?.count, 1, "Past games stay for others' records")

@@ -246,8 +246,10 @@ struct AccountService {
             }
         }
 
-        player.username = "deleted_" + UUID().uuidString.prefix(8).lowercased()
-        player.email = nil
+        let anonymous = "deleted_" + UUID().uuidString.prefix(8).lowercased()
+        player.username = anonymous
+        // Email is required by the data model, so it gets a placeholder that can't be reached.
+        player.email = "\(anonymous)@deleted.invalid"
         player.password = nil
         player.passwordSalt = nil
         player.profileImage = nil
