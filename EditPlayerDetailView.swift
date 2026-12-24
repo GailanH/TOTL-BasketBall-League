@@ -17,15 +17,9 @@ struct EditPlayerDetailView: View {
     @State private var gameToDelete: Game?
     @State private var showRemoveImageConfirmation = false
 
-    @State private var newPassword = ""
-    @State private var confirmNewPassword = ""
+    @State private var resetCode: String?
+    @State private var resetCodeExpires: Date?
     @State private var passwordMessage = ""
-    @State private var passwordMessageIsError = false
-
-    enum Field: Hashable {
-        case newPassword, confirmPassword
-    }
-    @FocusState private var focusedField: Field?
 
     private let memberships = ["Casual", "Competitive", "Deactivated"]
     private let roles = [AppConstants.playerRole, AppConstants.employeeRole]
@@ -142,27 +136,23 @@ struct EditPlayerDetailView: View {
                 }
             }
 
-            Section(header: Text("Reset Password"), footer: Text("For when a player forgets their password — set a new one for them in person.")) {
-                PasswordField(
-                    title: "New Password", text: $newPassword,
-                    focusedField: $focusedField, fieldID: .newPassword,
-                    submitLabel: .next, onSubmit: { focusedField = .confirmPassword }
-                )
-                PasswordField(
-                    title: "Confirm New Password", text: $confirmNewPassword,
-                    focusedField: $focusedField, fieldID: .confirmPassword,
-                    submitLabel: .done, onSubmit: { focusedField = nil; resetPassword() }
-                )
-
+            Section(header: Text("Password Reset"),
+                    footer: Text("Players choose their own passwords. Read the code to them in person; they enter it under \"Forgot password?\" on the login screen. It works once and expires in \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes. Issuing a code also lets a locked-out player back in.")) {
+                if let resetCode, let resetCodeExpires {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(resetCode)
+                            .font(.system(.largeTitle, design: .monospaced)).bold()
+                            .accessibilityIdentifier("issuedResetCode")
+                        Text("Expires at \(resetCodeExpires.formatted(date: .omitted, time: .shortened))")
+                            .font(.caption).foregroundColor(.secondary)
+                    }
+                }
                 if !passwordMessage.isEmpty {
-                    Label(passwordMessage, systemImage: passwordMessageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
-                        .foregroundColor(passwordMessageIsError ? .red : .green)
+                    Label(passwordMessage, systemImage: "xmark.circle.fill").foregroundColor(.red)
                 }
-
-                Button("Reset Password") {
-                    resetPassword()
-                }
-                .disabled(newPassword.isEmpty)
+                Button(resetCode == nil ? "Issue Reset Code" : "Issue a New Code") { issueResetCode() }
+                    .disabled(player.deletedAt != nil)
+                    .accessibilityIdentifier("issueResetCode")
             }
         }
         .scrollDismissesKeyboard(.interactively)
@@ -252,32 +242,13 @@ struct EditPlayerDetailView: View {
         }
     }
 
-    private func resetPassword() {
-        guard newPassword.count >= 8 else {
-            passwordMessageIsError = true
-            passwordMessage = "Password must be at least 8 characters."
-            return
-        }
-        guard newPassword == confirmNewPassword else {
-            passwordMessageIsError = true
-            passwordMessage = "Passwords do not match."
-            return
-        }
-
-        let salt = PasswordHasher.generateSalt()
-        player.passwordSalt = salt
-        player.password = PasswordHasher.hash(password: newPassword, salt: salt)
-
+    private func issueResetCode() {
         do {
-            try viewContext.save()
-            passwordMessageIsError = false
-            passwordMessage = "Password reset."
-            newPassword = ""
-            confirmNewPassword = ""
+            resetCode = try AccountService(context: viewContext).issueResetCode(for: player)
+            resetCodeExpires = player.resetCodeExpiresAt
+            passwordMessage = ""
         } catch {
-            viewContext.rollback()
-            passwordMessageIsError = true
-            passwordMessage = "Couldn't reset password: \(error.localizedDescription)"
+            passwordMessage = "Couldn't issue a code: \(error.localizedDescription)"
         }
     }
 }

@@ -4,7 +4,22 @@ import PhotosUI
 
 struct EditProfileView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.gameNightStore) private var store
     let playerID: NSManagedObjectID
+    /// Called after the account is deleted, to log out.
+    var onAccountDeleted: () -> Void = {}
+
+    @State private var currentPassword = ""
+    @State private var newPassword = ""
+    @State private var confirmPassword = ""
+    @State private var passwordMessage: String?
+    @State private var passwordMessageIsError = false
+    @State private var showDeleteConfirm = false
+    @State private var deletePassword = ""
+    @State private var deleteError: String?
+
+    enum PasswordFieldID: Hashable { case current, new, confirm, delete }
+    @FocusState private var focusedPassword: PasswordFieldID?
 
     @State private var username: String = ""
     @State private var email: String = ""
@@ -67,7 +82,32 @@ struct EditProfileView: View {
                 saveChanges()
             }
             .disabled(username.isEmpty || email.isEmpty)
+
+            Section(header: Text("Change Password"), footer: Text(AccountValidation.passwordRule)) {
+                PasswordField(title: "Current password", text: $currentPassword, focusedField: $focusedPassword,
+                              fieldID: .current, submitLabel: .next, onSubmit: { focusedPassword = .new })
+                PasswordField(title: "New password", text: $newPassword, focusedField: $focusedPassword,
+                              fieldID: .new, submitLabel: .next, onSubmit: { focusedPassword = .confirm })
+                PasswordField(title: "Confirm new password", text: $confirmPassword, focusedField: $focusedPassword,
+                              fieldID: .confirm, submitLabel: .done, onSubmit: { changePassword() })
+                if let passwordMessage {
+                    Label(passwordMessage, systemImage: passwordMessageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
+                        .foregroundColor(passwordMessageIsError ? .red : .green)
+                }
+                Button("Change Password") { changePassword() }
+                    .disabled(currentPassword.isEmpty || newPassword.isEmpty)
+            }
+
+            Section(footer: Text("Deleting erases your name, email, photo and password, cancels your upcoming RSVPs and logs you out. Past games stay in other players' records under an anonymous name. This can't be undone.")) {
+                Button("Delete Account", role: .destructive) {
+                    deletePassword = ""
+                    deleteError = nil
+                    showDeleteConfirm = true
+                }
+                .accessibilityIdentifier("deleteAccount")
+            }
         }
+        .sheet(isPresented: $showDeleteConfirm) { deleteSheet }
         .scrollContentBackground(.hidden)
         .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Edit Profile")
@@ -106,28 +146,70 @@ struct EditProfileView: View {
         }
     }
 
+    private func currentPlayer() -> Player? {
+        try? viewContext.existingObject(with: playerID) as? Player
+    }
+
     private func saveChanges() {
+        guard let player = currentPlayer() else { return }
         do {
-            let object = try viewContext.existingObject(with: playerID)
-            guard let player = object as? Player else { return }
-
-            player.username = username
-            player.email = email
-            player.profileImage = profileImageData
-
+            try AccountService(context: viewContext).updateProfile(of: player, username: username, email: email,
+                                                                    profileImage: profileImageData)
             if AppConstants.isStaff(role.lowercased()) {
                 player.membership = membership
+                try viewContext.save()
             }
-
-            try viewContext.save()
             saveMessageIsError = false
-            saveMessage = "Saved successfully"
+            saveMessage = "Saved"
         } catch {
-            #if DEBUG
-            print("❌ Failed to save player: \(error)")
-            #endif
+            viewContext.rollback()
             saveMessageIsError = true
-            saveMessage = "Failed to save changes"
+            saveMessage = error.localizedDescription
+        }
+    }
+
+    private func changePassword() {
+        guard let player = currentPlayer() else { return }
+        do {
+            try AccountService(context: viewContext).changePassword(for: player, current: currentPassword,
+                                                                     new: newPassword, confirm: confirmPassword)
+            passwordMessageIsError = false
+            passwordMessage = "Password changed"
+            currentPassword = ""; newPassword = ""; confirmPassword = ""
+        } catch {
+            passwordMessageIsError = true
+            passwordMessage = error.localizedDescription
+        }
+    }
+
+    private var deleteSheet: some View {
+        NavigationStack {
+            Form {
+                Section(footer: Text("Enter your password to confirm. This can't be undone.")) {
+                    PasswordField(title: "Password", text: $deletePassword, focusedField: $focusedPassword,
+                                  fieldID: .delete, submitLabel: .done, onSubmit: {})
+                }
+                if let deleteError { Text(deleteError).foregroundColor(.red) }
+                Button("Delete My Account", role: .destructive) { deleteAccount() }
+                    .disabled(deletePassword.isEmpty)
+                    .accessibilityIdentifier("confirmDeleteAccount")
+            }
+            .navigationTitle("Delete Account")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showDeleteConfirm = false } }
+            }
+        }
+    }
+
+    private func deleteAccount() {
+        guard let player = currentPlayer() else { return }
+        do {
+            try AccountService(context: viewContext).deleteAccount(player, password: deletePassword, store: store)
+            showDeleteConfirm = false
+            onAccountDeleted()
+        } catch {
+            deleteError = error.localizedDescription
         }
     }
 }

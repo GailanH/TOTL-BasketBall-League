@@ -3,7 +3,7 @@ import Foundation
 /// Account field rules, shared by sign-up and the staff member import.
 enum AccountValidation {
     static let usernameRule = "Username must be 3-20 characters: letters, numbers, and underscores only."
-    static let passwordRule = "Password must be at least 8 characters."
+    static let passwordRule = "Password must be at least 8 characters, with at least one letter and one number."
 
     static func isValidUsername(_ username: String) -> Bool {
         username.range(of: #"^[A-Za-z0-9_]{3,20}$"#, options: .regularExpression) != nil
@@ -15,6 +15,8 @@ enum AccountValidation {
 
     static func isValidPassword(_ password: String) -> Bool {
         password.count >= 8
+            && password.rangeOfCharacter(from: .letters) != nil
+            && password.rangeOfCharacter(from: .decimalDigits) != nil
     }
 }
 

@@ -6,13 +6,10 @@ struct AppConstants {
     /// Requested employee access but not yet approved by an existing staff member. Treated as a
     /// regular player everywhere except the approval UI in EditPlayerDetailView.
     static let employeePendingRole = "employee_pending"
-    /// Full access, no approval required. Not yet self-service — assigned directly in data today.
+    /// Full access, no approval required. The first account on a new install gets it
+    /// (AccountService.register); there is no username that grants it.
     /// Once Employee/Manager/Administrator tiers exist, Administrator stays the top, unrestricted tier.
     static let administratorRole = "administrator"
-
-    /// The owner's account always registers as administrator, regardless of the employee toggle
-    /// or whether other staff already exist — see LoginView.register().
-    static let ownerUsername = "GailanH"
 
     /// Roles with staff privileges (Add Game, Edit Player Accounts, approvals, coaching management).
     static let staffRoles: Set<String> = [employeeRole, administratorRole]

@@ -7,19 +7,18 @@ struct LoginView: View {
     @State private var username = ""
     @State private var password = ""
     @State private var showRegistration = false
-    @State private var registrationUsername = ""
-    @State private var registrationEmail = ""
-    @State private var registrationPassword = ""
-    @State private var registrationConfirmPassword = ""
-    @State private var isEmployee = false
-    @State private var registrationMembership = LoginView.noMembershipOption
+    @State private var showReset = false
+    @State private var form = AccountService.Registration()
+    @State private var membershipChoice = LoginView.noMembershipOption
+    @State private var showWaiver = false
     @Binding var loggedInPlayer: Player?
 
     @State private var loginError: String?
     @State private var registrationError: String?
+    @State private var notice: String?
 
     private static let noMembershipOption = "No membership at this time"
-    private let membershipOptions = ["Casual", "Competitive", LoginView.noMembershipOption]
+    private let membershipOptions = [AppConstants.casualMembership, AppConstants.competitiveMembership, LoginView.noMembershipOption]
 
     enum Field: Hashable {
         case loginUsername, loginPassword
@@ -27,259 +26,374 @@ struct LoginView: View {
     }
     @FocusState private var focusedField: Field?
 
+    private var service: AccountService { AccountService(context: viewContext) }
+
     var body: some View {
         NavigationStack {
             ZStack {
                 Color("AppBackground").ignoresSafeArea()
                     .onTapGesture { focusedField = nil }
 
-                VStack(spacing: 20) {
-                    Spacer()
-
-                    if showRegistration {
-                        Text("Create Account")
-                            .font(.title2).bold()
-
-                        TextField("Username", text: $registrationUsername)
-                            .textFieldStyle(.roundedBorder)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .focused($focusedField, equals: .regUsername)
-                            .submitLabel(.next)
-                            .onSubmit { focusedField = .regEmail }
-
-                        TextField("Email", text: $registrationEmail)
-                            .textFieldStyle(.roundedBorder)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .keyboardType(.emailAddress)
-                            .focused($focusedField, equals: .regEmail)
-                            .submitLabel(.next)
-                            .onSubmit { focusedField = .regPassword }
-
-                        PasswordField(
-                            title: "Password", text: $registrationPassword,
-                            focusedField: $focusedField, fieldID: .regPassword,
-                            submitLabel: .next, onSubmit: { focusedField = .regConfirmPassword }
-                        )
-                        .textFieldStyle(.roundedBorder)
-
-                        PasswordField(
-                            title: "Confirm Password", text: $registrationConfirmPassword,
-                            focusedField: $focusedField, fieldID: .regConfirmPassword,
-                            submitLabel: .done, onSubmit: { focusedField = nil }
-                        )
-                        .textFieldStyle(.roundedBorder)
-
-                        VStack(spacing: 4) {
-                            Text("Membership")
-                                .font(.caption)
-                                .foregroundColor(.gray)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-
-                            Picker("Membership", selection: $registrationMembership) {
-                                ForEach(membershipOptions, id: \.self) { option in
-                                    Text(option)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-
-                        Text("Payment isn't collected yet — membership billing is coming later. \"No membership\" still gets you an account with minimal access.")
-                            .font(.footnote)
-                            .foregroundColor(.gray)
-                            .multilineTextAlignment(.center)
-
-                        Toggle("Register as Employee", isOn: $isEmployee)
-
-                        if isEmployee {
-                            Text("Employee accounts require approval from an existing staff member before staff features unlock.")
-                                .font(.footnote)
-                                .foregroundColor(.gray)
-                        }
-
-                        if let error = registrationError {
-                            Text(error)
-                                .foregroundColor(.red)
-                        }
-
-                        HStack(spacing: 16) {
-                            Button("Back") {
-                                showRegistration = false
-                                clearRegistrationFields()
-                            }
-                            .foregroundColor(.gray)
-
-                            Button("Register") {
-                                register()
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-
-                    } else {
-                        Text("Login")
-                            .font(.title).bold()
-
-                        TextField("Username", text: $username)
-                            .textFieldStyle(.roundedBorder)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .focused($focusedField, equals: .loginUsername)
-                            .submitLabel(.next)
-                            .onSubmit { focusedField = .loginPassword }
-
-                        PasswordField(
-                            title: "Password", text: $password,
-                            focusedField: $focusedField, fieldID: .loginPassword,
-                            submitLabel: .done, onSubmit: { focusedField = nil; login() }
-                        )
-                        .textFieldStyle(.roundedBorder)
-
-                        if let error = loginError {
-                            Text(error)
-                                .foregroundColor(.red)
-                        }
-
-                        Button("Login") {
-                            login()
-                        }
-                        .buttonStyle(.borderedProminent)
-
-                        Button("Create Account") {
-                            showRegistration = true
-                            clearLoginFields()
-                        }
+                ScrollView {
+                    VStack(spacing: 18) {
+                        if showRegistration { registrationForm } else { loginForm }
                     }
-
-                    Spacer()
+                    .padding()
+                    .padding(.top, 40)
                 }
-                .padding()
+                .scrollDismissesKeyboard(.interactively)
+            }
+            .sheet(isPresented: $showWaiver) { WaiverTextSheet() }
+            .sheet(isPresented: $showReset) {
+                ResetPasswordView(initialUsername: username) { message in
+                    notice = message
+                    loginError = nil
+                }
+            }
+        }
+    }
+
+    // MARK: Login
+
+    private var loginForm: some View {
+        VStack(spacing: 18) {
+            Text("TOTL").font(.largeTitle).bold()
+            Text("Login").font(.title2).bold()
+
+            TextField("Username", text: $username)
+                .textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .textContentType(.username)
+                .focused($focusedField, equals: .loginUsername)
+                .submitLabel(.next)
+                .onSubmit { focusedField = .loginPassword }
+
+            PasswordField(
+                title: "Password", text: $password,
+                focusedField: $focusedField, fieldID: .loginPassword,
+                submitLabel: .done, onSubmit: { focusedField = nil; login() }
+            )
+            .textFieldStyle(.roundedBorder)
+
+            if let notice {
+                Label(notice, systemImage: "checkmark.circle.fill").foregroundColor(.green).font(.subheadline)
+            }
+            if let error = loginError {
+                Text(error).foregroundColor(.red).multilineTextAlignment(.center)
+                    .accessibilityIdentifier("loginError")
+            }
+
+            Button("Login") { login() }
+                .buttonStyle(.borderedProminent)
+
+            Button("Forgot password?") { showReset = true }
+                .font(.subheadline)
+                .accessibilityIdentifier("forgotPassword")
+
+            Button("Create Account") {
+                showRegistration = true
+                username = ""; password = ""; loginError = nil; notice = nil
             }
         }
     }
 
     private func login() {
         loginError = nil
-        let fetchRequest: NSFetchRequest<Player> = Player.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "username ==[c] %@", username)
-        fetchRequest.fetchLimit = 1
-
+        notice = nil
         do {
-            let result = try viewContext.fetch(fetchRequest)
-            guard let player = result.first,
-                  let storedHash = player.password,
-                  let salt = player.passwordSalt,
-                  PasswordHasher.verify(password: password, salt: salt, hash: storedHash)
-            else {
-                loginError = "Invalid username or password."
-                return
-            }
-            loggedInPlayer = player
+            loggedInPlayer = try service.login(username: username, password: password)
         } catch {
-            loginError = "Login failed: \(error.localizedDescription)"
+            loginError = error.localizedDescription
+        }
+    }
+
+    // MARK: Sign-up
+
+    private var registrationForm: some View {
+        VStack(spacing: 16) {
+            Text("Create Account").font(.title2).bold()
+
+            TextField("Username", text: $form.username)
+                .textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .textContentType(.username)
+                .focused($focusedField, equals: .regUsername)
+                .submitLabel(.next)
+                .onSubmit { focusedField = .regEmail }
+
+            TextField("Email", text: $form.email)
+                .textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.emailAddress)
+                .textContentType(.emailAddress)
+                .focused($focusedField, equals: .regEmail)
+                .submitLabel(.next)
+                .onSubmit { focusedField = .regPassword }
+
+            PasswordField(
+                title: "Password", text: $form.password,
+                focusedField: $focusedField, fieldID: .regPassword,
+                submitLabel: .next, onSubmit: { focusedField = .regConfirmPassword }
+            )
+            .textFieldStyle(.roundedBorder)
+
+            PasswordField(
+                title: "Confirm Password", text: $form.confirmPassword,
+                focusedField: $focusedField, fieldID: .regConfirmPassword,
+                submitLabel: .done, onSubmit: { focusedField = nil }
+            )
+            .textFieldStyle(.roundedBorder)
+
+            Text(AccountValidation.passwordRule)
+                .font(.caption).foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(spacing: 4) {
+                Text("Membership")
+                    .font(.caption).foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Picker("Membership", selection: $membershipChoice) {
+                    ForEach(membershipOptions, id: \.self) { Text($0) }
+                }
+                .pickerStyle(.menu)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Text("Payment isn't collected yet; membership billing is coming later. \"No membership\" still gets you an account with minimal access.")
+                .font(.footnote).foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+
+            Toggle("Register as Employee", isOn: $form.wantsStaffAccess)
+            if form.wantsStaffAccess {
+                Text("Employee accounts need approval from an existing staff member before staff features unlock.")
+                    .font(.footnote).foregroundColor(.secondary)
+            }
+
+            WaiverAcceptanceSection(acceptedWaiver: $form.acceptedWaiver,
+                                    confirmedAdult: $form.confirmedAdult,
+                                    showFullText: $showWaiver)
+
+            if let error = registrationError {
+                Text(error).foregroundColor(.red).multilineTextAlignment(.center)
+                    .accessibilityIdentifier("registrationError")
+            }
+
+            HStack(spacing: 16) {
+                Button("Back") {
+                    showRegistration = false
+                    form = AccountService.Registration()
+                    membershipChoice = Self.noMembershipOption
+                    registrationError = nil
+                }
+                .foregroundColor(.secondary)
+
+                Button("Register") { register() }
+                    .buttonStyle(.borderedProminent)
+            }
         }
     }
 
     private func register() {
         registrationError = nil
-
-        let trimmedUsername = registrationUsername.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedEmail = registrationEmail.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !trimmedUsername.isEmpty, !trimmedEmail.isEmpty,
-              !registrationPassword.isEmpty, !registrationConfirmPassword.isEmpty else {
-            registrationError = "All fields are required."
-            return
-        }
-
-        guard AccountValidation.isValidUsername(trimmedUsername) else {
-            registrationError = AccountValidation.usernameRule
-            return
-        }
-
-        guard AccountValidation.isValidEmail(trimmedEmail) else {
-            registrationError = "Enter a valid email address."
-            return
-        }
-
-        guard AccountValidation.isValidPassword(registrationPassword) else {
-            registrationError = AccountValidation.passwordRule
-            return
-        }
-
-        guard registrationPassword == registrationConfirmPassword else {
-            registrationError = "Passwords do not match."
-            return
-        }
-
-        // Check if username or email already exists
-        let checkRequest: NSFetchRequest<Player> = Player.fetchRequest()
-        checkRequest.predicate = NSPredicate(
-            format: "username ==[c] %@ OR email ==[c] %@", trimmedUsername, trimmedEmail
-        )
-
+        var submission = form
+        submission.membership = membershipChoice == Self.noMembershipOption ? nil : membershipChoice
         do {
-            let existing = try viewContext.fetch(checkRequest)
-            guard existing.isEmpty else {
-                registrationError = "Username or email already taken."
-                return
-            }
-
-            let salt = PasswordHasher.generateSalt()
-            let newPlayer = Player(context: viewContext)
-            newPlayer.username = trimmedUsername
-            newPlayer.email = trimmedEmail
-            newPlayer.password = PasswordHasher.hash(password: registrationPassword, salt: salt)
-            newPlayer.passwordSalt = salt
-            if trimmedUsername.caseInsensitiveCompare(AppConstants.ownerUsername) == .orderedSame {
-                newPlayer.role = AppConstants.administratorRole
-            } else {
-                newPlayer.role = isEmployee ? employeeRegistrationRole() : AppConstants.playerRole
-            }
-            newPlayer.rankPoints = 0
-            newPlayer.membership = registrationMembership == Self.noMembershipOption ? nil : registrationMembership
-
-            let startingRank = RankSystem.rankName(for: 0)
-            newPlayer.lastRank = startingRank
-
-            let initialRankChange = RankChange(context: viewContext)
-            initialRankChange.id = UUID()
-            initialRankChange.date = Date()
-            initialRankChange.newRank = startingRank
-            initialRankChange.player = newPlayer
-
-            try viewContext.save()
-            loggedInPlayer = newPlayer
+            loggedInPlayer = try service.register(submission)
         } catch {
-            registrationError = "Registration failed: \(error.localizedDescription)"
+            viewContext.rollback()
+            registrationError = error.localizedDescription
+        }
+    }
+}
+
+/// The waiver's key points with the two required checkboxes. Used at sign-up and when an
+/// existing member is asked to accept a new version.
+struct WaiverAcceptanceSection: View {
+    @Binding var acceptedWaiver: Bool
+    @Binding var confirmedAdult: Bool
+    @Binding var showFullText: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(Waiver.title).font(.headline)
+            ForEach(Waiver.summary, id: \.self) { point in
+                HStack(alignment: .top, spacing: 8) {
+                    Text("•")
+                    Text(point).font(.subheadline)
+                }
+            }
+            Button("Read the full waiver") { showFullText = true }
+                .font(.subheadline)
+                .accessibilityIdentifier("readWaiver")
+
+            CheckboxRow(isOn: $confirmedAdult, label: "I'm at least \(Waiver.minimumAge) years old.")
+                .accessibilityIdentifier("confirmAdult")
+            CheckboxRow(isOn: $acceptedWaiver, label: "I have read and agree to the TOTL Player Waiver.")
+                .accessibilityIdentifier("acceptWaiver")
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+    }
+}
+
+/// A checkbox that starts unchecked, as consent should.
+struct CheckboxRow: View {
+    @Binding var isOn: Bool
+    let label: String
+
+    var body: some View {
+        Button {
+            isOn.toggle()
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: isOn ? "checkmark.square.fill" : "square")
+                    .font(.title3)
+                    .foregroundColor(isOn ? .orange : .secondary)
+                Text(label).font(.subheadline).foregroundColor(.primary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(isOn ? "checked" : "unchecked")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+struct WaiverTextSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(Waiver.fullText)
+                    .font(.body)
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Version \(Waiver.currentVersion)")
+                    .font(.caption).foregroundColor(.secondary)
+                    .padding(.horizontal)
+            }
+            .navigationTitle("Player Waiver")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+}
+
+/// Shown after login when the member hasn't accepted the current waiver version.
+struct WaiverGateView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+    @ObservedObject var player: Player
+    let onAccepted: () -> Void
+    let onLogout: () -> Void
+
+    @State private var acceptedWaiver = false
+    @State private var confirmedAdult = false
+    @State private var showFullText = false
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    Text(player.waiverVersion == nil ? "One more step" : "The waiver has been updated")
+                        .font(.title2).bold()
+                    Text("Before you play, please read and accept the player waiver.")
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                    WaiverAcceptanceSection(acceptedWaiver: $acceptedWaiver, confirmedAdult: $confirmedAdult,
+                                            showFullText: $showFullText)
+                    if let error { Text(error).foregroundColor(.red) }
+                    Button("Accept and Continue") { accept() }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("acceptWaiverContinue")
+                    Button("Log Out", role: .destructive, action: onLogout)
+                }
+                .padding()
+            }
+            .background(Color("AppBackground").ignoresSafeArea())
+            .sheet(isPresented: $showFullText) { WaiverTextSheet() }
         }
     }
 
-    /// The very first staff account on a fresh install is auto-approved so there's always
-    /// someone able to approve the rest. Every employee signup after that starts pending.
-    private func employeeRegistrationRole() -> String {
-        let employeeCheck: NSFetchRequest<Player> = Player.fetchRequest()
-        employeeCheck.predicate = NSPredicate(format: "role IN %@", AppConstants.staffRoles)
-        employeeCheck.fetchLimit = 1
+    private func accept() {
+        guard acceptedWaiver else { error = AccountError.waiverNotAccepted.localizedDescription; return }
+        do {
+            try AccountService(context: viewContext).acceptWaiver(for: player, confirmedAdult: confirmedAdult)
+            onAccepted()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}
 
-        let alreadyHasApprovedEmployee = ((try? viewContext.count(for: employeeCheck)) ?? 0) > 0
-        return alreadyHasApprovedEmployee ? AppConstants.employeePendingRole : AppConstants.employeeRole
+/// Forgot password: staff read out a one-time code; the player chooses a new password.
+struct ResetPasswordView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.dismiss) private var dismiss
+
+    let initialUsername: String
+    let onDone: (String) -> Void
+
+    @State private var username = ""
+    @State private var code = ""
+    @State private var newPassword = ""
+    @State private var confirm = ""
+    @State private var error: String?
+
+    enum Field: Hashable { case new, confirm }
+    @FocusState private var focused: Field?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(footer: Text("Ask a staff member at the gym for a reset code. Codes last \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes.")) {
+                    TextField("Username", text: $username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    TextField("Reset code", text: $code)
+                        .keyboardType(.numberPad)
+                        .textContentType(.oneTimeCode)
+                        .accessibilityIdentifier("resetCode")
+                }
+                Section(footer: Text(AccountValidation.passwordRule)) {
+                    PasswordField(title: "New password", text: $newPassword, focusedField: $focused, fieldID: .new,
+                                  submitLabel: .next, onSubmit: { focused = .confirm })
+                    PasswordField(title: "Confirm new password", text: $confirm, focusedField: $focused, fieldID: .confirm,
+                                  submitLabel: .done, onSubmit: { focused = nil })
+                }
+                if let error {
+                    Text(error).foregroundColor(.red)
+                }
+                Button("Set New Password") { reset() }
+                    .disabled(username.isEmpty || code.isEmpty || newPassword.isEmpty)
+            }
+            .navigationTitle("Reset Password")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+            .onAppear { if username.isEmpty { username = initialUsername } }
+        }
     }
 
-    private func clearLoginFields() {
-        username = ""
-        password = ""
-        loginError = nil
-    }
-
-    private func clearRegistrationFields() {
-        registrationUsername = ""
-        registrationEmail = ""
-        registrationPassword = ""
-        registrationConfirmPassword = ""
-        isEmployee = false
-        registrationMembership = Self.noMembershipOption
-        registrationError = nil
+    private func reset() {
+        do {
+            try AccountService(context: viewContext).resetPassword(username: username, code: code,
+                                                                     new: newPassword, confirm: confirm)
+            onDone("Password updated. Log in with your new password.")
+            dismiss()
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 }

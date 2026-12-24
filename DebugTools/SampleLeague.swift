@@ -140,7 +140,11 @@ enum SampleLeague {
         player.username = username
         player.email = "\(username)@example.com"
         player.passwordSalt = salt
-        player.password = PasswordHasher.hash(password: password, salt: salt)
+        // Few hash rounds keeps test launches fast; a real login upgrades the hash.
+        player.password = PasswordHasher.hash(password: password, salt: salt, iterations: 1_000)
+        player.waiverVersion = Waiver.currentVersion
+        player.waiverAcceptedAt = joined
+        player.adultConfirmedAt = joined
         player.role = AppConstants.playerRole
         player.membership = membership
         player.rankPoints = startingRP ?? 0

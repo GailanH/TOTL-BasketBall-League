@@ -28,28 +28,28 @@ struct DashboardView: View {
                 TabView(selection: $selectedTab) {
                     NavigationStack {
                         HomeView(player: player)
-                            .modifier(AppDestinations(player: player))
+                            .modifier(AppDestinations(player: player, onLogout: { loggedInPlayer = nil }))
                     }
                     .tabItem { Label("Home", systemImage: "house.fill") }
                     .tag(AppTab.home)
 
                     NavigationStack {
                         UpcomingGameNightsView(viewer: NightViewer(player))
-                            .modifier(AppDestinations(player: player))
+                            .modifier(AppDestinations(player: player, onLogout: { loggedInPlayer = nil }))
                     }
                     .tabItem { Label("Nights", systemImage: "calendar") }
                     .tag(AppTab.nights)
 
                     NavigationStack {
                         RanksView(player: player)
-                            .modifier(AppDestinations(player: player))
+                            .modifier(AppDestinations(player: player, onLogout: { loggedInPlayer = nil }))
                     }
                     .tabItem { Label("Ranks", systemImage: "trophy.fill") }
                     .tag(AppTab.ranks)
 
                     NavigationStack {
                         ProfileView(player: player) { loggedInPlayer = nil }
-                            .modifier(AppDestinations(player: player))
+                            .modifier(AppDestinations(player: player, onLogout: { loggedInPlayer = nil }))
                     }
                     .tabItem { Label("Profile", systemImage: "person.crop.circle") }
                     .tag(AppTab.profile)
@@ -57,7 +57,7 @@ struct DashboardView: View {
                     if AppConstants.isStaff(player.role) {
                         NavigationStack {
                             StaffHubView(pendingCount: pendingEmployees.count)
-                                .modifier(AppDestinations(player: player))
+                                .modifier(AppDestinations(player: player, onLogout: { loggedInPlayer = nil }))
                         }
                         .tabItem { Label("Staff", systemImage: "list.bullet.clipboard") }
                         .badge(pendingEmployees.count)
@@ -299,6 +299,8 @@ struct StaffHubView: View {
 /// Every screen a `DashboardRoute` can open, registered on each tab's navigation stack.
 struct AppDestinations: ViewModifier {
     let player: Player
+    /// Logs out (used after the account is deleted).
+    var onLogout: () -> Void = {}
 
     func body(content: Content) -> some View {
         content.navigationDestination(for: DashboardRoute.self) { route in
@@ -336,7 +338,7 @@ struct AppDestinations: ViewModifier {
         case .addGame:
             AddGameView(employee: player)
         case .editProfile(let playerID):
-            EditProfileView(playerID: playerID)
+            EditProfileView(playerID: playerID, onAccountDeleted: onLogout)
         case .rankTimeline(let player):
             RankHistoryTimelineView(player: player)
         case .seasonTimeline(let player, let season):

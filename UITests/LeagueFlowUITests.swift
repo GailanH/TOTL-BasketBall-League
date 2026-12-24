@@ -415,6 +415,13 @@ final class LeagueFlowUITests: XCTestCase {
         tap(app.buttons["Competitive"])
         snap("signup/form-filled")
 
+        // The waiver must be accepted first.
+        tap(app.buttons["Register"])
+        XCTAssertTrue(app.staticTexts["registrationError"].waitForExistence(timeout: 5), "Registered without accepting the waiver")
+        tap(app.buttons["confirmAdult"])
+        tap(app.buttons["acceptWaiver"])
+        snap("signup/waiver-accepted")
+
         tap(app.buttons["Register"])
         XCTAssertTrue(app.staticTexts["Welcome, test_player!"].waitForExistence(timeout: 10), "Registration didn't log in")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Placement'")).firstMatch.exists,

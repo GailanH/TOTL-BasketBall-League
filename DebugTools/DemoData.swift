@@ -80,8 +80,12 @@ enum DemoData {
         let player = Player(context: context)
         player.username = username
         player.email = "\(username)@demo.totl"
-        player.password = PasswordHasher.hash(password: password, salt: salt)
+        // Few hash rounds keeps test launches fast; a real login upgrades the hash.
+        player.password = PasswordHasher.hash(password: password, salt: salt, iterations: 1_000)
         player.passwordSalt = salt
+        player.waiverVersion = Waiver.currentVersion
+        player.waiverAcceptedAt = Date()
+        player.adultConfirmedAt = Date()
         player.role = role
         player.membership = membership
         player.rankPoints = rp

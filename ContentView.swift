@@ -5,11 +5,20 @@ struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @State private var loggedInPlayer: Player?
     @State private var didAttemptRestore = false
+    /// Bumped when the waiver gate is passed, so the gate re-checks.
+    @State private var waiverCheck = 0
 
     var body: some View {
         Group {
             if let player = loggedInPlayer {
-                DashboardView(playerID: player.objectID, loggedInPlayer: $loggedInPlayer)
+                if AccountService.needsWaiver(player) {
+                    WaiverGateView(player: player,
+                                   onAccepted: { waiverCheck += 1 },
+                                   onLogout: { loggedInPlayer = nil })
+                        .id(waiverCheck)
+                } else {
+                    DashboardView(playerID: player.objectID, loggedInPlayer: $loggedInPlayer)
+                }
             } else {
                 LoginView(loggedInPlayer: $loggedInPlayer)
             }

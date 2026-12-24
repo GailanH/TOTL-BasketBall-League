@@ -19,7 +19,7 @@ struct EditAccountsView: View {
 
         let predicate = filterPendingOnly
             ? NSPredicate(format: "role == %@", AppConstants.employeePendingRole)
-            : NSPredicate(format: "NOT (role IN %@)", AppConstants.staffRoles)
+            : NSPredicate(format: "NOT (role IN %@) AND deletedAt == nil", AppConstants.staffRoles)
 
         _allPlayers = FetchRequest(
             sortDescriptors: [SortDescriptor(\Player.username)],

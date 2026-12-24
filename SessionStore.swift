@@ -21,6 +21,8 @@ enum SessionStore {
               let object = try? context.existingObject(with: objectID)
         else { return nil }
 
-        return object as? Player
+        // A deleted account never comes back from a saved session.
+        guard let player = object as? Player, player.deletedAt == nil else { return nil }
+        return player
     }
 }
