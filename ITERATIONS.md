@@ -14,6 +14,15 @@ Open: what's left / next step
 
 ---
 
+## Iteration 24: 2026-12-23: Robustness pass: accounts, reminders, TestFlight readiness
+Track: App
+Changed:
+- Accounts (model v6, `AccountService`, all unit-tested): sign-up requires the player waiver (draft text in `Waiver.swift`, versioned; existing members accept at next launch) and an 18+ confirmation; passwords now PBKDF2 (old hashes still work and are upgraded at login) and need 8+ characters with a letter and a number; 5 wrong passwords lock the account for 15 minutes; "Forgot password?" uses a one-time 6-digit code staff issue (staff can no longer set someone's password); Change Password and Delete Account in Edit Profile (deletion erases personal details, frees RSVP spots, keeps past games anonymized); profile edits validated for format and duplicates; the "GailanH" admin shortcut is gone, the first account on a new install is the administrator.
+- Reminders (MVP step 3): local notifications 24h and 2h before nights you're in, with venue and parking notes; tap opens the night; kept in step on login, RSVP, staff edits and app open; offered after your first RSVP; Profile > Notifications to tune them.
+- TestFlight readiness: privacy manifest, `ITSAppUsesNonExemptEncryption = NO`, a recovery screen (back up and start fresh) instead of a crash if saved data can't be opened, merge policy for conflicting saves, stream overlay files kept out of the app bundle. Ranks tab title stays "Ranks".
+Decided: Gailan: make the app truly robust, whatever would make it better.
+Open: attorney-approved waiver text (bump the version); push alerts need the backend (D5); Apple Developer account for TestFlight.
+
 ## Iteration 23: 2026-11-16: Stream overlay for Twitch and YouTube
 Track: Both (App + Business/marketing)
 Changed:

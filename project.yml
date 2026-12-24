@@ -55,6 +55,7 @@ targets:
           - "UITests"
           - "build"
           - "DerivedData"
+          - "Streaming"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.totl.ProjectCompB

@@ -10,6 +10,8 @@ struct RankHistoryTimelineView: View {
     @ObservedObject var player: Player
     /// nil = the active season.
     var season: Season? = nil
+    /// Shown inside the Ranks tab, which supplies its own title.
+    var embeddedInRanks = false
 
     @State private var journey: RankJourney?
     @State private var seasonName = ""
@@ -59,7 +61,7 @@ struct RankHistoryTimelineView: View {
             .padding()
         }
         .background(Color("AppBackground").ignoresSafeArea())
-        .navigationTitle(isPastSeason ? seasonName : "Rank Timeline")
+        .navigationTitle(embeddedInRanks ? "Ranks" : (isPastSeason ? seasonName : "Rank Timeline"))
         .onAppear(perform: load)
     }
 

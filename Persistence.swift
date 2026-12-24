@@ -8,7 +8,7 @@
 import CoreData
 
 struct PersistenceController {
-    static let shared: PersistenceController = {
+    static var shared: PersistenceController = {
         #if DEBUG // DebugTools: UI tests get a fresh in-memory store. Not in release builds.
         if DemoData.isUITesting { return PersistenceController(inMemory: true) }
         #endif
@@ -31,6 +31,9 @@ struct PersistenceController {
     static let preview = PersistenceController(inMemory: true)
 
     let container: NSPersistentContainer
+    /// Set when the saved data couldn't be opened (for example a failed migration). The app
+    /// then shows a recovery screen instead of crashing.
+    private(set) var loadError: Error?
 
     init(inMemory: Bool = false) {
         container = NSPersistentContainer(name: "Project_Comp_B", managedObjectModel: Self.model)
@@ -43,14 +46,42 @@ struct PersistenceController {
             description.shouldMigrateStoreAutomatically = true
             description.shouldInferMappingModelAutomatically = true
         }
-        container.loadPersistentStores(completionHandler: { (_, error) in
-            if let error = error as NSError? {
-                // Most likely cause during development: the on-device store was created by an
-                // unversioned model edit that can't be migrated. Deleting the app from the
-                // Simulator resets it. Needs real handling before production.
-                fatalError("Unresolved Core Data error \(error), \(error.userInfo)")
-            }
-        })
+        var failure: Error?
+        container.loadPersistentStores { _, error in
+            if let error { failure = error }
+        }
+        loadError = failure
         container.viewContext.automaticallyMergesChangesFromParent = true
+        // Two edits to the same record (e.g. staff and a sync later): the newer change wins
+        // instead of the save failing.
+        container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+    }
+
+    /// Recovery: copies the unreadable data files into a dated backup folder, then starts
+    /// fresh. Returns the backup folder (so nothing is truly lost) or throws.
+    mutating func backUpAndReset() throws -> URL {
+        guard let description = container.persistentStoreDescriptions.first, let storeURL = description.url else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        let fm = FileManager.default
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let backup = storeURL.deletingLastPathComponent()
+            .appendingPathComponent("TOTL-Backups", isDirectory: true)
+            .appendingPathComponent(stamp, isDirectory: true)
+        try fm.createDirectory(at: backup, withIntermediateDirectories: true)
+        for suffix in ["", "-wal", "-shm"] {
+            let file = URL(fileURLWithPath: storeURL.path + suffix)
+            if fm.fileExists(atPath: file.path) {
+                try fm.copyItem(at: file, to: backup.appendingPathComponent(file.lastPathComponent))
+            }
+        }
+        try container.persistentStoreCoordinator.destroyPersistentStore(at: storeURL, ofType: NSSQLiteStoreType)
+        var failure: Error?
+        container.loadPersistentStores { _, error in
+            if let error { failure = error }
+        }
+        loadError = failure
+        if let failure { throw failure }
+        return backup
     }
 }

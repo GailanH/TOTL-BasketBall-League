@@ -31,9 +31,11 @@ Business planning is **not** deferred anymore. When an app decision depends on a
 - CI (`.github/workflows/ios.yml`) runs `xcodebuild test` on GitHub macOS runners with the default Xcode and an available iPhone simulator. On failure, compiler errors and failed tests appear as a job annotation (readable via `gh api .../check-runs/<job>/annotations`, since raw logs may be blocked).
 - `.claude/` and `build/` are gitignored.
 
-## Data model (`Project_Comp_B.xcdatamodeld`, versioned, current = v5)
+## Data model (`Project_Comp_B.xcdatamodeld`, versioned, current = v6)
 
-- **Player**: username, email, password (hash), passwordSalt, role, membership, rankPoints, lastRank, placementGamesRemaining, profileImage. Relationships: games, coachingSessions, rankChanges, rsvps, seasonResults.
+- **Player**: username, email, password (PBKDF2 hash), passwordSalt, role, membership, rankPoints, lastRank, placementGamesRemaining, profileImage; v6: waiverVersion, waiverAcceptedAt, adultConfirmedAt, failedLoginAttempts, lockedUntil, resetCodeHash/Salt/ExpiresAt/Attempts, deletedAt. Relationships: games, coachingSessions, rankChanges, rsvps, seasonResults.
+- **Accounts** go through `AccountService` (sign-up, login + lockout, password change, staff reset codes, waiver, profile edits, deletion); settings in `AccountPolicy`, waiver text/version in `Waiver.swift` (draft until attorney review; bump `currentVersion` when it changes). The first account on a new install is the administrator.
+- **Reminders**: `NotificationScheduler` + `ReminderPlanner` keep local notifications in step with RSVPs (24h and `LeagueSettings.reminderShortlyBefore`).
 - **Match**: one played game. id, date, winningTeam ("A"/"B"). Relationships: season, games (one per player, cascade).
 - **Game**: one player's line in a Match. points, rebounds, assists, blocks, steals, team, won, award ("MVP"/"SVP"), isPlacement, rpDelta, date. Relationships: player, match. Older games have no match.
 - **Season**: number, name, startDate, endDate, isActive. Relationships: matches, rankChanges, gameNights, results.
@@ -60,6 +62,6 @@ Business planning is **not** deferred anymore. When an app decision depends on a
 Current focus is the **MVP** (decided 2026-10-21): a proof-of-concept ranked league on rented courts in San Antonio, with the app as the main selling point, plus a website and social media. Coaching, merch and the 6-court facility are the end goal, not the MVP. Full plan: the MVP section of `ROADMAP.md`. **App work follows `APP_MVP_BRIEF.md`.**
 1. Backend + real accounts (D5): Gailan is exploring Supabase; don't integrate a backend until he decides. Build new features behind a store protocol.
 2. Game Nights: venues, dates and times, RSVP with capacity, check-in, reminders. Waiver acceptance at sign-up.
-3. Robustness: password reset, registration validation, owner auto-admin decision. (Season history done; staff MVP/SVP override rejected, D13: the app always picks.)
+3. Robustness: done 2026-12-23 (accounts, reminders, recovery). Staff MVP/SVP override rejected (D13).
 4. Website reading the same backend: schedule, leaderboard, sign-up, waitlist.
 5. TestFlight for pilot players.

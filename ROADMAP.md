@@ -38,13 +38,15 @@ Unified plan for the business, the app, and the fundraising. These tracks move t
 
 ### M1. App (the main selling point)
 Full brief for the app build: **`APP_MVP_BRIEF.md`**. Summary:
-- [ ] Venues and Game Nights: where and when, Open in Maps, Add to Calendar, Share.
+- [x] Venues and Game Nights: where and when, Open in Maps, Add to Calendar, Share.
 - [x] RSVP with capacity and waitlist; staff check-in and balanced-team suggestion (2026-10-25).
 - [x] Close a night: attendance and no-shows saved (2026-10-25).
 - [x] No-show penalty: 3 per season → sit out the next game night; late check-ins marked, not penalized (2026-11-16).
 - [x] Season history: final standings saved at rollover, per-season stats and averages, timeline scoped to the current season (2026-10-25).
-- [ ] Notifications for game locations and times: reminders 24h and 2h before (local), changes/cancellations, spot opened, new nights, results (push, after the backend).
-- [ ] Waiver at sign-up, password reset, robustness items, TestFlight.
+- [x] Local reminders 24h and 2h before, kept in step with RSVPs and staff changes (2026-12-23).
+- [ ] Push for changes/cancellations, spot opened, new nights, results (after the backend).
+- [x] Waiver at sign-up (draft text, versioned), staff reset codes, lockout, account deletion, PBKDF2 passwords, privacy manifest, data recovery screen (2026-12-23).
+- [ ] TestFlight: Apple Developer account, attorney-approved waiver text, real test login.
 - [ ] Backend (D5): Gailan is exploring Supabase. Until then, new features sit behind a store protocol so the backend can be swapped in.
 - Android players use the website for schedule and ranks. Payments stay outside the app (Square/Stripe link on the website).
 
@@ -125,9 +127,9 @@ About $4k one-time setup plus $5–12k per season, depending on the venue. See `
 - [x] Tests for the rules, recorder, and seasons. Remove the `Item` entity. Gate `print()`s.
 - [x] CI builds the app and passes all unit tests (fixed the CI workflow, `9c11591`).
 - [ ] Click through on the Simulator: record a game, start a season, and check that existing data migrated.
-- [ ] Decide whether to keep the owner-username auto-admin path (anyone registering "GailanH" on a fresh install becomes admin).
+- [x] Owner-username auto-admin removed: the first account on a new install is the administrator (2026-12-23).
 - [x] ~~Staff override for MVP/SVP~~: not built. Decided 2026-11-16: the app always picks MVP/SVP from the statistician's entered stats.
-- [ ] Season history views: past-season final standings, per-season stats for each player.
+- [x] Season history views: past-season final standings, per-season stats for each player.
 
 **Business**
 - [ ] Write the competitive rulebook: game format, team balancing by tier, referee/statistician process, disputes, stat-confirmation window (2 days per the plan).

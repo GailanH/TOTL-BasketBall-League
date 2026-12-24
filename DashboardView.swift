@@ -187,11 +187,10 @@ struct RanksView: View {
             }
             switch section {
             case .leaderboard:
-                LeaderboardView(viewer: player) {
-                    withAnimation { section = .myRank }
-                }
+                LeaderboardView(viewer: player, onShowJourney: { withAnimation { section = .myRank } },
+                                embeddedInRanks: true)
             case .myRank:
-                RankHistoryTimelineView(player: player)
+                RankHistoryTimelineView(player: player, embeddedInRanks: true)
             }
         }
         .background(Color("AppBackground").ignoresSafeArea())

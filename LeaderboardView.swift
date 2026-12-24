@@ -7,6 +7,8 @@ struct LeaderboardView: View {
     var viewer: Player? = nil
     /// Set on the Ranks tab: tapping your standing (or "See My Journey") switches to My Rank.
     var onShowJourney: (() -> Void)? = nil
+    /// Shown inside the Ranks tab, which supplies its own title.
+    var embeddedInRanks = false
 
     @State private var standingCardVisible = true
 
@@ -168,7 +170,7 @@ struct LeaderboardView: View {
         }
         }
         .background(Color("AppBackground").ignoresSafeArea())
-        .navigationTitle("Leaderboard")
+        .navigationTitle(embeddedInRanks ? "Ranks" : "Leaderboard")
     }
 
     /// Celebration for the top 3, a standing card for everyone else who's placed, and a
