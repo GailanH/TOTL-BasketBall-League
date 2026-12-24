@@ -14,7 +14,7 @@ Open: what's left / next step
 
 ---
 
-## Iteration 24: 2026-12-23: Robustness pass: accounts, reminders, TestFlight readiness
+## Iteration 26: 2026-12-23: Robustness pass: accounts, reminders, TestFlight readiness
 Track: App
 Changed:
 - Accounts (model v6, `AccountService`, all unit-tested): sign-up requires the player waiver (draft text in `Waiver.swift`, versioned; existing members accept at next launch) and an 18+ confirmation; passwords now PBKDF2 (old hashes still work and are upgraded at login) and need 8+ characters with a letter and a number; 5 wrong passwords lock the account for 15 minutes; "Forgot password?" uses a one-time 6-digit code staff issue (staff can no longer set someone's password); Change Password and Delete Account in Edit Profile (deletion erases personal details, frees RSVP spots, keeps past games anonymized); profile edits validated for format and duplicates; the "GailanH" admin shortcut is gone, the first account on a new install is the administrator.
