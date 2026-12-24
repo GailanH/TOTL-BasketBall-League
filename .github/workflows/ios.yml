@@ -16,8 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      # Pinned: a newer XcodeGen (Dec 2026) put files in subfolders (DebugTools/, Streaming/)
+      # at the wrong paths. Bump deliberately, after checking the generated project.
+      - name: Install XcodeGen (pinned)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: XcodeGen version
+        run: xcodegen --version
 
       - name: Generate Xcode project
         run: xcodegen generate
