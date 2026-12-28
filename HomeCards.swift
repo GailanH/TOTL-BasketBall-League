@@ -172,9 +172,8 @@ struct NextGameNightCard: View {
     private var actions: some View {
         if canRSVP {
             let title = night.spotsLeft > 0 ? "RSVP" : "Join Waitlist"
-            NavigationLink(value: DashboardRoute.gameNight(id: night.id)) { Text(title) }
+            NavigationLink(value: DashboardRoute.gameNight(id: night.id)) { BrandLabel(title) }
                 .buttonStyle(.brandPrimary)
-                .accessibilityLabel(title)
                 .accessibilityIdentifier("homeRSVP")
         } else if case .confirmed = myState, !night.isCancelled, let url = night.venue.mapsURL {
             ViewThatFits(in: .horizontal) {
@@ -187,15 +186,13 @@ struct NextGameNightCard: View {
     }
 
     private func directions(_ url: URL) -> some View {
-        Button("Directions") { openURL(url) }
+        Button { openURL(url) } label: { BrandLabel("Directions") }
             .buttonStyle(.brandPrimary)
-            .accessibilityLabel("Directions")
     }
 
     private var details: some View {
-        NavigationLink(value: DashboardRoute.gameNight(id: night.id)) { Text("Details") }
+        NavigationLink(value: DashboardRoute.gameNight(id: night.id)) { BrandLabel("Details") }
             .buttonStyle(.brandSecondary)
-            .accessibilityLabel("Details")
     }
 
     private var canRSVP: Bool {

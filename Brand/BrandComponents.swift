@@ -23,6 +23,11 @@ enum BrandAppearance {
             nav.backgroundColor = page
             nav.shadowColor = shadow
             nav.titleTextAttributes = [.font: font("BarlowCondensed-Bold", 22, .headline, max: 28), .foregroundColor: text]
+            let bar = UIBarButtonItemAppearance()
+            bar.normal.titleTextAttributes = [.font: font("BarlowCondensed-SemiBold", 20, .body, max: 26)]
+            nav.buttonAppearance = bar
+            nav.backButtonAppearance = bar
+            nav.doneButtonAppearance = bar
             nav.largeTitleTextAttributes = [.font: font("BarlowCondensed-Bold", 40, .largeTitle, max: 56), .foregroundColor: text]
             return nav
         }
@@ -154,6 +159,40 @@ struct BrandSectionHeader: View {
             .foregroundColor(TOTLColor.textMuted)
             .accessibilityLabel(text)
     }
+}
+
+/// Explanation under a form or list section.
+struct BrandSectionFooter: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.footnote).foregroundColor(TOTLColor.textMuted)
+    }
+}
+
+/// The label of a `.brandPrimary` or `.brandSecondary` button. The button style shows its text
+/// in uppercase, which would also change what VoiceOver reads; this keeps the spoken label as
+/// written.
+struct BrandLabel: View {
+    let title: String
+    let systemImage: String?
+    init(_ title: String, systemImage: String? = nil) { self.title = title; self.systemImage = systemImage }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
+            Text(title.uppercased())
+                .multilineTextAlignment(.center)
+                .accessibilityLabel(title)
+        }
+        .textCase(nil)
+    }
+}
+
+extension Text {
+    /// Placeholder text dark enough to read (the system's is about 2:1 on cream).
+    static func brandPrompt(_ text: String) -> Text { Text(text).foregroundColor(TOTLColor.textMuted) }
 }
 
 /// A one-line outcome message: saved, or what went wrong.

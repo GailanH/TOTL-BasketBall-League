@@ -35,7 +35,7 @@ struct NotificationSettingsView: View {
             }
 
             Section(header: BrandSectionHeader("Game Night Reminders"),
-                    footer: Text("Reminders say when and where, with the venue's parking notes. Tapping one opens that night. If staff change a night, your reminders update next time you open the app.")) {
+                    footer: BrandSectionFooter("Reminders say when and where, with the venue's parking notes. Tapping one opens that night. If staff change a night, your reminders update next time you open the app.")) {
                 Toggle("Remind me about nights I'm in", isOn: $preferences.enabled)
                     .accessibilityIdentifier("remindersEnabled")
                 Toggle("The day before", isOn: $preferences.dayBefore)

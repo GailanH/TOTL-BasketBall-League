@@ -39,8 +39,7 @@ struct EditAccountsView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            TextField("Search by username...", text: $searchText,
-                      prompt: Text("Search by username...").foregroundColor(TOTLColor.textMuted))
+            TextField("Search by username...", text: $searchText, prompt: Text.brandPrompt("Search by username..."))
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .brandField()

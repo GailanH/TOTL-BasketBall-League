@@ -17,8 +17,6 @@ struct LoginView: View {
     @State private var registrationError: String?
     @State private var notice: String?
 
-    private static func prompt(_ text: String) -> Text { Text(text).foregroundColor(TOTLColor.textMuted) }
-
     private static let noMembershipOption = "No membership at this time"
     private let membershipOptions = [AppConstants.casualMembership, AppConstants.competitiveMembership, LoginView.noMembershipOption]
 
@@ -61,11 +59,11 @@ struct LoginView: View {
         VStack(spacing: 18) {
             Image("TOTLLogo")
                 .resizable().scaledToFit()
-                .frame(maxWidth: 260)
+                .frame(maxWidth: 300)
                 .accessibilityLabel("TOTL")
                 .padding(.bottom, 20)
 
-            TextField("Username", text: $username, prompt: LoginView.prompt("Username"))
+            TextField("Username", text: $username, prompt: Text.brandPrompt("Username"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textContentType(.username)
@@ -89,9 +87,8 @@ struct LoginView: View {
                     .accessibilityIdentifier("loginError")
             }
 
-            Button("Login") { login() }
+            Button { login() } label: { BrandLabel("Login") }
                 .buttonStyle(.brandPrimary)
-                .accessibilityLabel("Login")
 
             Button("Forgot password?") { showReset = true }
                 .font(.subheadline)
@@ -99,12 +96,13 @@ struct LoginView: View {
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("forgotPassword")
 
-            Button("Create Account") {
+            Button {
                 showRegistration = true
                 username = ""; password = ""; loginError = nil; notice = nil
+            } label: {
+                BrandLabel("Create Account")
             }
             .buttonStyle(.brandSecondary)
-            .accessibilityLabel("Create Account")
         }
     }
 
@@ -128,7 +126,7 @@ struct LoginView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            TextField("Username", text: $form.username, prompt: LoginView.prompt("Username"))
+            TextField("Username", text: $form.username, prompt: Text.brandPrompt("Username"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textContentType(.username)
@@ -137,7 +135,7 @@ struct LoginView: View {
                 .onSubmit { focusedField = .regEmail }
                 .brandField()
 
-            TextField("Email", text: $form.email, prompt: LoginView.prompt("Email"))
+            TextField("Email", text: $form.email, prompt: Text.brandPrompt("Email"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.emailAddress)
@@ -197,18 +195,18 @@ struct LoginView: View {
             }
 
             HStack(spacing: 16) {
-                Button("Back") {
+                Button {
                     showRegistration = false
                     form = AccountService.Registration()
                     membershipChoice = Self.noMembershipOption
                     registrationError = nil
+                } label: {
+                    BrandLabel("Back")
                 }
                 .buttonStyle(.brandSecondary)
-                .accessibilityLabel("Back")
 
-                Button("Register") { register() }
+                Button { register() } label: { BrandLabel("Register") }
                     .buttonStyle(.brandPrimary)
-                    .accessibilityLabel("Register")
             }
         }
     }
@@ -334,13 +332,11 @@ struct WaiverGateView: View {
                     WaiverAcceptanceSection(acceptedWaiver: $acceptedWaiver, confirmedAdult: $confirmedAdult,
                                             showFullText: $showFullText)
                     if let error { Text(error).foregroundColor(TOTLColor.negative) }
-                    Button("Accept and Continue") { accept() }
+                    Button { accept() } label: { BrandLabel("Accept and Continue") }
                         .buttonStyle(.brandPrimary)
-                        .accessibilityLabel("Accept and Continue")
                         .accessibilityIdentifier("acceptWaiverContinue")
-                    Button("Log Out", action: onLogout)
+                    Button(action: onLogout) { BrandLabel("Log Out") }
                         .buttonStyle(.brandSecondary)
-                        .accessibilityLabel("Log Out")
                 }
                 .padding()
             }
@@ -380,16 +376,16 @@ struct ResetPasswordView: View {
     var body: some View {
         NavigationStack {
             BrandForm {
-                Section(footer: Text("Ask a staff member at the gym for a reset code. Codes last \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes.")) {
-                    TextField("Username", text: $username)
+                Section(footer: BrandSectionFooter("Ask a staff member at the gym for a reset code. Codes last \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes.")) {
+                    TextField("Username", text: $username, prompt: Text.brandPrompt("Username"))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TextField("Reset code", text: $code)
+                    TextField("Reset code", text: $code, prompt: Text.brandPrompt("Reset code"))
                         .keyboardType(.numberPad)
                         .textContentType(.oneTimeCode)
                         .accessibilityIdentifier("resetCode")
                 }
-                Section(footer: Text(AccountValidation.passwordRule)) {
+                Section(footer: BrandSectionFooter(AccountValidation.passwordRule)) {
                     PasswordField(title: "New password", text: $newPassword, focusedField: $focused, fieldID: .new,
                                   submitLabel: .next, onSubmit: { focused = .confirm })
                     PasswordField(title: "Confirm new password", text: $confirm, focusedField: $focused, fieldID: .confirm,
@@ -398,9 +394,8 @@ struct ResetPasswordView: View {
                 if let error {
                     Text(error).foregroundColor(TOTLColor.negative)
                 }
-                Button("Set New Password") { reset() }
+                Button { reset() } label: { BrandLabel("Set New Password") }
                     .brandFormAction()
-                    .accessibilityLabel("Set New Password")
                     .disabled(username.isEmpty || code.isEmpty || newPassword.isEmpty)
             }
             .navigationTitle("Reset Password")

@@ -100,10 +100,9 @@ struct CoachingListView: View {
                     Button {
                         showAddSheet = true
                     } label: {
-                        Label("Add Session", systemImage: "plus")
+                        BrandLabel("Add Session", systemImage: "plus")
                     }
                     .buttonStyle(.brandPrimary)
-                    .accessibilityLabel("Add Session")
                 }
 
                 Spacer(minLength: 20)
@@ -193,11 +192,12 @@ struct CoachingListView: View {
                 BrandTag(text: "Open", color: TOTLColor.positive)
             } else {
                 let quotaUsed = mySessionsInSameMonth(as: session.date).count >= monthlyQuota(for: player)
-                Button("Book Session") {
+                Button {
                     bookSession(session, quotaUsed: quotaUsed)
+                } label: {
+                    BrandLabel("Book Session")
                 }
                 .buttonStyle(.brandSecondary)
-                .accessibilityLabel("Book Session")
                 .disabled(quotaUsed)
             }
         }

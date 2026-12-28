@@ -12,7 +12,7 @@ struct PasswordField<Field: Hashable>: View {
 
     @State private var isRevealed = false
 
-    private var prompt: Text { Text(title).foregroundColor(TOTLColor.textMuted) }
+    private var prompt: Text { .brandPrompt(title) }
 
     var body: some View {
         HStack {

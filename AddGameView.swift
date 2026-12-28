@@ -86,9 +86,8 @@ struct AddGameView: View {
             }
 
             Section {
-                Button("Submit Game") { submitGame() }
+                Button { submitGame() } label: { BrandLabel("Submit Game") }
                     .brandFormAction()
-                    .accessibilityLabel("Submit Game")
                     .disabled(drafts.isEmpty)
             }
 

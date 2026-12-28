@@ -34,8 +34,9 @@ struct DataRecoveryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Image("TOTLLogo").resizable().scaledToFit().frame(width: 180).accessibilityLabel("TOTL")
-                    .padding(.bottom, 12)
+                Image("TOTLLogo").resizable().scaledToFit().frame(maxWidth: 270)
+                    .accessibilityLabel("TOTL")
+                    .frame(maxWidth: .infinity)
                 Text("TOTL couldn't open its data")
                     .font(TOTLFont.heading(34, relativeTo: .title)).foregroundColor(TOTLColor.text)
                     .accessibilityAddTraits(.isHeader)
@@ -43,9 +44,8 @@ struct DataRecoveryView: View {
                     .foregroundColor(TOTLColor.text)
                 Text(message).font(.footnote).foregroundColor(TOTLColor.textMuted)
                 if let result { BrandMessage(text: result) }
-                Button("Back Up and Start Fresh") { confirmReset = true }
+                Button { confirmReset = true } label: { BrandLabel("Back Up and Start Fresh") }
                     .buttonStyle(.brandPrimary)
-                    .accessibilityLabel("Back Up and Start Fresh")
             }
             .padding(24)
             .padding(.top, 24)

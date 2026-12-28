@@ -89,7 +89,7 @@ struct RosterView: View {
                     .strikethrough(night.isCancelled)
                 Text(night.venue.name).font(.subheadline)
                 HStack {
-                    if night.displayStatus() != .scheduled { StatusBadge(status: night.displayStatus()) }
+                    if night.displayStatus() == .cancelled || night.displayStatus() == .completed { StatusBadge(status: night.displayStatus()) }
                     Text(night.availabilityText).font(.footnote).foregroundColor(TOTLColor.textMuted)
                         .accessibilityIdentifier("rosterAvailability")
                 }
@@ -122,7 +122,7 @@ struct RosterView: View {
                 }
                 .accessibilityIdentifier("closeNight")
             } footer: {
-                Text("Close the night when play is done. Anyone who RSVP'd and didn't check in is marked a no-show, and the turnout is saved.")
+                BrandSectionFooter("Close the night when play is done. Anyone who RSVP'd and didn't check in is marked a no-show, and the turnout is saved.")
             }
         }
     }
@@ -210,7 +210,7 @@ struct RosterView: View {
 
     private var waitlistSection: some View {
         Section(header: BrandSectionHeader("Waitlist (\(roster.waitlist.count))"),
-                footer: Text("The first player in line moves up automatically when someone cancels or capacity goes up.")) {
+                footer: BrandSectionFooter("The first player in line moves up automatically when someone cancels or capacity goes up.")) {
             ForEach(Array(roster.waitlist.enumerated()), id: \.element.id) { index, rsvp in
                 HStack {
                     Text("#\(index + 1)").font(TOTLFont.display(16, relativeTo: .body)).foregroundColor(TOTLColor.text).frame(minWidth: 28, alignment: .leading)
@@ -226,7 +226,7 @@ struct RosterView: View {
     private var nextGameSection: some View {
         let checkedIn = roster.checkedIn.map(\.username)
         Section(header: BrandSectionHeader("Next Game (\(selected.count) selected)"),
-                footer: Text("Tap the ball next to checked-in players to pick who plays next. Suggest Teams splits them by RP; tap a player to move them to the other team.")) {
+                footer: BrandSectionFooter("Tap the ball next to checked-in players to pick who plays next. Suggest Teams splits them by RP; tap a player to move them to the other team.")) {
             HStack {
                 Button("Select All Checked In") {
                     selected = Set(checkedIn); split = nil

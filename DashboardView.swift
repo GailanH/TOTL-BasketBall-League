@@ -162,10 +162,9 @@ struct HomeView: View {
                 SeasonRecordCard(player: player)
 
                 NavigationLink(value: DashboardRoute.coaching) {
-                    Label("Coaching Sessions", systemImage: "figure.basketball")
+                    BrandLabel("Coaching Sessions", systemImage: "figure.basketball")
                 }
                 .buttonStyle(.brandSecondary)
-                .accessibilityLabel("Coaching Sessions")
             }
             .padding()
         }

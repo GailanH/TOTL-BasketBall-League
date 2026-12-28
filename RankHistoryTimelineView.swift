@@ -50,10 +50,9 @@ struct RankHistoryTimelineView: View {
                     rankChangesSection
                     if season == nil && hasHistory {
                         NavigationLink(value: DashboardRoute.seasonHistory(player: player)) {
-                            Label("Past Seasons", systemImage: "clock.arrow.circlepath")
+                            BrandLabel("Past Seasons", systemImage: "clock.arrow.circlepath")
                         }
                         .buttonStyle(.brandSecondary)
-                        .accessibilityLabel("Past Seasons")
                         .accessibilityIdentifier("seasonHistoryLink")
                     }
                 }
@@ -64,6 +63,7 @@ struct RankHistoryTimelineView: View {
         }
         .brandScreen()
         .navigationTitle(embeddedInRanks ? "Ranks" : (isPastSeason ? seasonName : "Rank Timeline"))
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: load)
     }
 
@@ -80,6 +80,8 @@ struct RankHistoryTimelineView: View {
                 summary(journey)
                 JourneyChart(journey: journey)
                     .frame(height: 280)
+                    // The plot has a fixed height, so its labels stop growing before they collide.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Text("Each mark is a ranked game: circles gained RP, diamonds lost RP, big circles were MVP games. Bands show the tiers.")
                     .font(.footnote)
                     .foregroundColor(TOTLColor.textMuted)
@@ -312,6 +314,17 @@ private struct JourneyChart: View {
         let isMVP: Bool
     }
 
+    /// Three dates set in from the edges, so the first and last labels aren't cut off.
+    private var dateMarks: [Date] {
+        guard let first = journey.points.first?.date, let last = journey.points.last?.date, last > first else {
+            return journey.points.map(\.date)
+        }
+        let span = last.timeIntervalSince(first)
+        // Under a few days the three marks would show the same date.
+        guard span > 4 * 86_400 else { return [first.addingTimeInterval(span / 2)] }
+        return [0.1, 0.5, 0.9].map { first.addingTimeInterval(span * $0) }
+    }
+
     var body: some View {
         let values = journey.points.map(\.rankPoints)
         let low = max(0, (values.min() ?? 0) - 30)
@@ -359,7 +372,7 @@ private struct JourneyChart: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+            AxisMarks(values: dateMarks) { _ in
                 AxisValueLabel(format: .dateTime.month(.abbreviated).day())
                     .font(TOTLFont.label(13)).foregroundStyle(TOTLColor.textMuted)
             }

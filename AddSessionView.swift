@@ -15,8 +15,8 @@ struct AddSessionView: View {
     var body: some View {
         NavigationStack {
             BrandForm {
-                TextField("Session Title", text: $title)
-                TextField("Coach Name", text: $coachName)
+                TextField("Session Title", text: $title, prompt: Text.brandPrompt("Session Title"))
+                TextField("Coach Name", text: $coachName, prompt: Text.brandPrompt("Coach Name"))
                 DatePicker("Date & Time", selection: $date, displayedComponents: [.date, .hourAndMinute])
 
                 if let errorMessage {
@@ -24,11 +24,12 @@ struct AddSessionView: View {
                         .foregroundColor(TOTLColor.negative)
                 }
 
-                Button(sessionToEdit == nil ? "Add Session" : "Save Changes") {
+                Button {
                     save()
+                } label: {
+                    BrandLabel(sessionToEdit == nil ? "Add Session" : "Save Changes")
                 }
                 .brandFormAction()
-                .accessibilityLabel(sessionToEdit == nil ? "Add Session" : "Save Changes")
                 .disabled(title.isEmpty || coachName.isEmpty)
             }
             .navigationTitle(sessionToEdit == nil ? "New Coaching Session" : "Edit Session")

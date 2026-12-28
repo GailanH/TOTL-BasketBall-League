@@ -36,12 +36,30 @@ final class LeagueFlowUITests: XCTestCase {
     /// rows don't exist yet), makes sure it's clear of the keyboard, and taps it.
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(find(element), "Missing: \(element)", file: file, line: line)
-        var swipes = 0
-        while (!element.isHittable || isUnderKeyboard(element)) && swipes < 8 {
-            drag(by: 1)
-            swipes += 1
+        // Scroll toward the element: back up if it's above the visible area, otherwise down. If
+        // a drag overshoots and the row is recycled, the next drag goes the other way.
+        var direction = 1.0
+        for _ in 0..<12 {
+            if element.exists {
+                if element.isHittable && !isUnderKeyboard(element) && !isFieldUnderTitleBar(element) { break }
+                direction = isAboveVisibleArea(element) ? -1 : 1
+            } else {
+                direction = -direction
+            }
+            drag(by: direction)
         }
         element.tap()
+    }
+
+    private func isAboveVisibleArea(_ element: XCUIElement) -> Bool {
+        let bar = app.navigationBars.firstMatch
+        return element.frame.midY < (bar.exists ? bar.frame.maxY : 60) + 4
+    }
+
+    /// A text field scrolled beneath the title bar can report itself as hittable, but a tap
+    /// there lands on the bar.
+    private func isFieldUnderTitleBar(_ element: XCUIElement) -> Bool {
+        element.elementType == .textField && isAboveVisibleArea(element)
     }
 
     /// Waits for the element, scrolling down and then back up through long lists whose

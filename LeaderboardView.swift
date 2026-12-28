@@ -68,10 +68,9 @@ struct LeaderboardView: View {
 
                 if let onShowJourney, viewer.map({ AppConstants.isRanked($0.membership) }) == true {
                     Button(action: onShowJourney) {
-                        Label("See My Journey", systemImage: "chart.line.uptrend.xyaxis")
+                        BrandLabel("See My Journey", systemImage: "chart.line.uptrend.xyaxis")
                     }
                     .buttonStyle(.brandSecondary)
-                    .accessibilityLabel("See My Journey")
                     .padding(.horizontal)
                     .accessibilityIdentifier("seeMyJourney")
                 }

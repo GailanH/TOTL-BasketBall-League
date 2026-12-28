@@ -30,11 +30,11 @@ struct EditGameView: View {
                 }
 
                 Section(header: BrandSectionHeader("Stats")) {
-                    TextField("Points", text: $points).keyboardType(.numberPad)
-                    TextField("Rebounds", text: $rebounds).keyboardType(.numberPad)
-                    TextField("Assists", text: $assists).keyboardType(.numberPad)
-                    TextField("Blocks", text: $blocks).keyboardType(.numberPad)
-                    TextField("Steals", text: $steals).keyboardType(.numberPad)
+                    statRow("Points", $points)
+                    statRow("Rebounds", $rebounds)
+                    statRow("Assists", $assists)
+                    statRow("Blocks", $blocks)
+                    statRow("Steals", $steals)
                 }
 
                 if let errorMessage {
@@ -42,9 +42,8 @@ struct EditGameView: View {
                         .foregroundColor(TOTLColor.negative)
                 }
 
-                Button("Save Changes") { save() }
+                Button { save() } label: { BrandLabel("Save Changes") }
                     .brandFormAction()
-                    .accessibilityLabel("Save Changes")
                     .disabled(!MatchRecorder.isEditable(game, in: viewContext))
             }
             .navigationTitle("Edit Game")
@@ -63,6 +62,18 @@ struct EditGameView: View {
                     errorMessage = MatchRecorder.RecordError.pastSeason.localizedDescription
                 }
             }
+        }
+    }
+
+    private func statRow(_ label: String, _ text: Binding<String>) -> some View {
+        HStack {
+            Text(label).foregroundColor(TOTLColor.text)
+            Spacer()
+            TextField(label, text: text, prompt: Text.brandPrompt("0"))
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .font(TOTLFont.display(20, relativeTo: .title3))
+                .frame(width: 80)
         }
     }
 

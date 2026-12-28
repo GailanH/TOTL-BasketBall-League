@@ -83,11 +83,12 @@ struct EditPlayerDetailView: View {
                 }
             }
 
-            Button("Save Changes") {
+            Button {
                 saveChanges()
+            } label: {
+                BrandLabel("Save Changes")
             }
             .brandFormAction()
-            .accessibilityLabel("Save Changes")
 
             if !message.isEmpty {
                 Label(message, systemImage: messageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
@@ -124,7 +125,7 @@ struct EditPlayerDetailView: View {
             }
 
             Section(header: BrandSectionHeader("Password Reset"),
-                    footer: Text("Players choose their own passwords. Read the code to them in person; they enter it under \"Forgot password?\" on the login screen. It works once and expires in \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes. Issuing a code also lets a locked-out player back in.")) {
+                    footer: BrandSectionFooter("Players choose their own passwords. Read the code to them in person; they enter it under \"Forgot password?\" on the login screen. It works once and expires in \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes. Issuing a code also lets a locked-out player back in.")) {
                 if let resetCode, let resetCodeExpires {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(resetCode)

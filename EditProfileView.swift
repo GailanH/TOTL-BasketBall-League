@@ -46,8 +46,8 @@ struct EditProfileView: View {
             }
 
             Section(header: BrandSectionHeader("Edit Info")) {
-                TextField("Username", text: $username)
-                TextField("Email", text: $email)
+                TextField("Username", text: $username, prompt: Text.brandPrompt("Username"))
+                TextField("Email", text: $email, prompt: Text.brandPrompt("Email"))
 
                 if AppConstants.isStaff(role.lowercased()) {
                     Picker("Membership", selection: $membership) {
@@ -64,14 +64,15 @@ struct EditProfileView: View {
                     .foregroundColor(saveMessageIsError ? TOTLColor.negative : TOTLColor.positive)
             }
 
-            Button("Save Changes") {
+            Button {
                 saveChanges()
+            } label: {
+                BrandLabel("Save Changes")
             }
             .brandFormAction()
-            .accessibilityLabel("Save Changes")
             .disabled(username.isEmpty || email.isEmpty)
 
-            Section(header: BrandSectionHeader("Change Password"), footer: Text(AccountValidation.passwordRule)) {
+            Section(header: BrandSectionHeader("Change Password"), footer: BrandSectionFooter(AccountValidation.passwordRule)) {
                 PasswordField(title: "Current password", text: $currentPassword, focusedField: $focusedPassword,
                               fieldID: .current, submitLabel: .next, onSubmit: { focusedPassword = .new })
                 PasswordField(title: "New password", text: $newPassword, focusedField: $focusedPassword,
@@ -86,7 +87,7 @@ struct EditProfileView: View {
                     .disabled(currentPassword.isEmpty || newPassword.isEmpty)
             }
 
-            Section(footer: Text("Deleting erases your name, email, photo and password, cancels your upcoming RSVPs and logs you out. Past games stay in other players' records under an anonymous name. This can't be undone.")) {
+            Section(footer: BrandSectionFooter("Deleting erases your name, email, photo and password, cancels your upcoming RSVPs and logs you out. Past games stay in other players' records under an anonymous name. This can't be undone.")) {
                 Button("Delete Account", role: .destructive) {
                     deletePassword = ""
                     deleteError = nil
@@ -172,7 +173,7 @@ struct EditProfileView: View {
     private var deleteSheet: some View {
         NavigationStack {
             BrandForm {
-                Section(footer: Text("Enter your password to confirm. This can't be undone.")) {
+                Section(footer: BrandSectionFooter("Enter your password to confirm. This can't be undone.")) {
                     PasswordField(title: "Password", text: $deletePassword, focusedField: $focusedPassword,
                                   fieldID: .delete, submitLabel: .done, onSubmit: {})
                 }

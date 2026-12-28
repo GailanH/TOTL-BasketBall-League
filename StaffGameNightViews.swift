@@ -35,14 +35,15 @@ struct ManageGameNightsView: View {
                         let day = LeagueSettings.calendar.date(byAdding: .day, value: 1, to: Date()) ?? Date()
                         editing = EditorTarget(night: .newNight(on: day, at: activeVenues[0]), isNew: true)
                     } label: {
-                        Label("New Game Night", systemImage: "plus")
+                        BrandLabel("New Game Night", systemImage: "plus")
                     }
                     .brandFormAction()
-                    .accessibilityLabel("New Game Night")
                     .accessibilityIdentifier("newGameNight")
                 }
+            }
+            Section {
                 NavigationLink(value: DashboardRoute.venues) {
-                    Label("Venues", systemImage: "building.2")
+                    Label("Venues", systemImage: "mappin.and.ellipse").labelStyle(BrandRowLabelStyle())
                 }
             }
 
@@ -146,13 +147,13 @@ struct GameNightEditorView: View {
                     HStack {
                         Text("Capacity")
                         Spacer()
-                        TextField("20", text: $capacityText)
+                        TextField("20", text: $capacityText, prompt: Text.brandPrompt("20"))
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
                             .accessibilityIdentifier("capacityField")
                     }
-                    TextField("Notes for players (optional)", text: $night.notes, axis: .vertical)
+                    TextField("Notes for players (optional)", text: $night.notes, prompt: Text.brandPrompt("Notes for players (optional)"), axis: .vertical)
                 }
 
                 if let errorMessage {
@@ -166,7 +167,7 @@ struct GameNightEditorView: View {
                         Button("Cancel This Game Night", role: .destructive) { confirmCancel = true }
                             .foregroundColor(TOTLColor.negative)
                     } footer: {
-                        Text("Players who were planning to come will be told it's cancelled once notifications are set up.")
+                        BrandSectionFooter("Players who were planning to come will be told it's cancelled once notifications are set up.")
                     }
                 }
             }
@@ -246,10 +247,9 @@ struct VenuesView: View {
                 Button {
                     editing = VenueRecord()
                 } label: {
-                    Label("Add Venue", systemImage: "plus")
+                    BrandLabel("Add Venue", systemImage: "plus")
                 }
                 .brandFormAction()
-                .accessibilityLabel("Add Venue")
                 .accessibilityIdentifier("addVenue")
             }
             Section {
@@ -299,19 +299,19 @@ struct VenueEditorView: View {
         NavigationStack {
             BrandForm {
                 Section(header: BrandSectionHeader("Venue")) {
-                    TextField("Name", text: $venue.name)
+                    TextField("Name", text: $venue.name, prompt: Text.brandPrompt("Name"))
                         .accessibilityIdentifier("venueName")
-                    TextField("Address", text: $venue.address, axis: .vertical)
+                    TextField("Address", text: $venue.address, prompt: Text.brandPrompt("Address"), axis: .vertical)
                         .textContentType(.fullStreetAddress)
                         .accessibilityIdentifier("venueAddress")
                     Stepper("Courts: \(venue.courtCount)", value: $venue.courtCount, in: 1...20)
                 }
-                Section(header: BrandSectionHeader("For players"), footer: Text("Parking, which entrance, anything that helps players find the court.")) {
-                    TextField("Notes (optional)", text: $venue.notes, axis: .vertical)
+                Section(header: BrandSectionHeader("For players"), footer: BrandSectionFooter("Parking, which entrance, anything that helps players find the court.")) {
+                    TextField("Notes (optional)", text: $venue.notes, prompt: Text.brandPrompt("Notes (optional)"), axis: .vertical)
                     TextField("Map link (optional)", text: Binding(
                         get: { venue.mapURL ?? "" },
                         set: { venue.mapURL = $0.isEmpty ? nil : $0 }
-                    ))
+                    ), prompt: Text.brandPrompt("Map link (optional)"))
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -319,7 +319,7 @@ struct VenueEditorView: View {
                 Section {
                     Toggle("Active", isOn: $venue.isActive)
                 } footer: {
-                    Text("Inactive venues can't be picked for new game nights. Past nights keep their venue.")
+                    BrandSectionFooter("Inactive venues can't be picked for new game nights. Past nights keep their venue.")
                 }
                 if let errorMessage {
                     Section {

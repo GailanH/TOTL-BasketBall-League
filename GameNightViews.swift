@@ -332,7 +332,10 @@ struct GameNightDetailView: View {
                 Text("San Antonio time")
                     .font(.footnote)
                     .foregroundColor(TOTLColor.textMuted)
-                if status != .scheduled { StatusBadge(status: status).padding(.top, 4) }
+                // The RSVP card below already says when a night is full.
+                if status == .completed || (status == .full && viewer == nil) {
+                    StatusBadge(status: status).padding(.top, 4)
+                }
             }
 
             if let viewer { rsvpCard(night, viewer: viewer) }
@@ -357,27 +360,24 @@ struct GameNightDetailView: View {
                     Button {
                         openURL(url)
                     } label: {
-                        Label("Open in Maps", systemImage: "map")
+                        BrandLabel("Open in Maps", systemImage: "map")
                     }
                     .brandButton(primary: isConfirmed && status != .cancelled && status != .completed)
-                    .accessibilityLabel("Open in Maps")
                 }
 
                 if status != .cancelled && status != .completed {
                     Button {
                         showCalendar = true
                     } label: {
-                        Label("Add to Calendar", systemImage: "calendar.badge.plus")
+                        BrandLabel("Add to Calendar", systemImage: "calendar.badge.plus")
                     }
                     .buttonStyle(.brandSecondary)
-                    .accessibilityLabel("Add to Calendar")
                 }
 
                 ShareLink(item: GameNightFormat.shareText(night)) {
-                    Label("Share", systemImage: "square.and.arrow.up")
+                    BrandLabel("Share", systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.brandSecondary)
-                .accessibilityLabel("Share")
             }
         }
     }
@@ -460,10 +460,9 @@ struct GameNightDetailView: View {
                         .accessibilityIdentifier("rsvpState")
                 } else {
                     Button(action: rsvp) {
-                        Text(night.spotsLeft > 0 ? "RSVP" : "Join Waitlist")
+                        BrandLabel(night.spotsLeft > 0 ? "RSVP" : "Join Waitlist")
                     }
                     .buttonStyle(.brandPrimary)
-                    .accessibilityLabel(night.spotsLeft > 0 ? "RSVP" : "Join Waitlist")
                     .accessibilityIdentifier("rsvpButton")
                     Text("RSVPs close \(GameNightFormat.day(RSVPPolicy.rsvpDeadline(for: night))) at \(GameNightFormat.time(RSVPPolicy.rsvpDeadline(for: night))).")
                         .font(.footnote).foregroundColor(TOTLColor.textMuted)
@@ -471,10 +470,9 @@ struct GameNightDetailView: View {
             }
             if viewer.isStaff {
                 NavigationLink(value: DashboardRoute.roster(nightID: night.id)) {
-                    Label("Roster & Check-in", systemImage: "list.bullet.clipboard")
+                    BrandLabel("Roster & Check-in", systemImage: "list.bullet.clipboard")
                 }
                 .buttonStyle(.brandSecondary)
-                .accessibilityLabel("Roster & Check-in")
                 .accessibilityIdentifier("openRoster")
             }
         }
@@ -487,10 +485,9 @@ struct GameNightDetailView: View {
         Button(role: .destructive) {
             confirmCancelRSVP = true
         } label: {
-            Text("Cancel RSVP")
+            BrandLabel("Cancel RSVP")
         }
         .buttonStyle(.brandSecondary)
-        .accessibilityLabel("Cancel RSVP")
         .accessibilityIdentifier("cancelRSVP")
     }
 

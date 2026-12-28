@@ -53,10 +53,9 @@ struct PlayerOverviewView: View {
                 }
 
                 NavigationLink(value: DashboardRoute.seasonHistory(player: player)) {
-                    Label("Season History", systemImage: "clock.arrow.circlepath")
+                    BrandLabel("Season History", systemImage: "clock.arrow.circlepath")
                 }
                 .buttonStyle(.brandSecondary)
-                .accessibilityLabel("Season History")
                 .accessibilityIdentifier("overviewSeasonHistory")
             }
             .padding()
