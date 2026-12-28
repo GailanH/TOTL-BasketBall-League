@@ -31,8 +31,9 @@ struct GameResultView: View {
     private var header: some View {
         VStack(spacing: 6) {
             Text("Final").brandEyebrow()
-            Text("\(result.winner.displayName) wins")
-                .font(TOTLFont.display(46)).textCase(.uppercase).foregroundColor(TOTLColor.text)
+            // Uppercased here, not with textCase, which would also shout the VoiceOver label.
+            Text("\(result.winner.displayName) wins".uppercased())
+                .font(TOTLFont.display(46)).foregroundColor(TOTLColor.text)
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityLabel("\(result.winner.displayName) wins")
                 .accessibilityAddTraits(.isHeader)

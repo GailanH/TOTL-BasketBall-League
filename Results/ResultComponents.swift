@@ -5,9 +5,10 @@ import SwiftUI
 /// "MVP" / "SVP" as a small tag.
 struct AwardTag: View {
     let award: Award
+    var size: CGFloat = 14
     var body: some View {
         Text(award.rawValue)
-            .font(TOTLFont.label(14)).tracking(1)
+            .font(TOTLFont.label(size)).lineLimit(1).tracking(1)
             .foregroundColor(award == .mvp ? TOTLColor.ink : TOTLColor.text)
             .padding(.horizontal, 7).padding(.vertical, 2)
             .background(award == .mvp ? TOTLColor.orange : Color.clear)
@@ -63,6 +64,8 @@ struct RankMeter: View, Animatable {
     let end: Int64
     /// The RP shown right now, animated from `start` to `end`.
     var current: Double
+    /// The badge grows a little when a new tier is reached.
+    var badgeScale: CGFloat = 1
 
     var animatableData: Double {
         get { current }
@@ -82,11 +85,13 @@ struct RankMeter: View, Animatable {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             Text("\(RPFormat.signed(rp - start)) RP")
                 .font(TOTLFont.display(76)).foregroundColor(RPFormat.color(end - start))
                 .lineLimit(1).minimumScaleFactor(0.4)
-            TierBadge(rankName: rank, size: 22)
+            TierBadge(rankName: rank, size: 28)
+                .scaleEffect(badgeScale)
+                .padding(.bottom, 6)
             bar
             HStack {
                 Text("\(rp) RP")

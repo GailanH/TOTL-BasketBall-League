@@ -78,13 +78,15 @@ struct AddGameView: View {
                 }
             }
 
-            if canScoreLive {
+            if hasBothTeams {
                 Section {
                     Button {
                         liveRequest = LiveScoringRequest(kind: .new(teamA: usernames(.a), teamB: usernames(.b), nightID: linkedNight?.id))
                     } label: {
                         Label("Score It Live", systemImage: "hand.tap")
                     }
+                    // Stays in place once typing starts: removing it would move the fields being typed in.
+                    .disabled(!canScoreLive)
                     .accessibilityIdentifier("scoreLive")
                 }
             }
@@ -243,10 +245,11 @@ struct AddGameView: View {
         }
     }
 
-    /// Both teams picked and nothing typed yet, so switching to live scoring loses nothing.
+    private var hasBothTeams: Bool { !usernames(.a).isEmpty && !usernames(.b).isEmpty }
+
+    /// Nothing typed yet, so switching to live scoring loses nothing.
     private var canScoreLive: Bool {
-        !usernames(.a).isEmpty && !usernames(.b).isEmpty
-            && drafts.allSatisfy { ($0.points + $0.rebounds + $0.assists + $0.blocks + $0.steals).isEmpty }
+        drafts.allSatisfy { ($0.points + $0.rebounds + $0.assists + $0.blocks + $0.steals).isEmpty }
     }
 
     private func usernames(_ team: Team) -> [String] {

@@ -67,11 +67,11 @@ struct DashboardView: View {
                     }
                 }
                 .tint(.orange)
+                .modifier(LaunchMoments(player: player, isOnHome: selectedTab == .home))
             } else {
                 ProgressView("Loading player...")
             }
         }
-        .modifier(LaunchMoments(player: player, isOnHome: selectedTab == .home))
         .task {
             await MainActor.run { loadPlayerSafely() }
         }

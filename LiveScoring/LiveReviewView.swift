@@ -48,8 +48,8 @@ struct LiveReviewView: View {
 
     private var outcome: some View {
         VStack(spacing: 4) {
-            Text(game.leader.map { "\($0.displayName) wins" } ?? "Tied")
-                .font(TOTLFont.display(38)).textCase(.uppercase).foregroundColor(TOTLColor.text)
+            Text((game.leader.map { "\($0.displayName) wins" } ?? "Tied").uppercased())
+                .font(TOTLFont.display(38)).foregroundColor(TOTLColor.text)
                 .accessibilityLabel(game.leader.map { "\($0.displayName) wins" } ?? "Tied")
                 .accessibilityIdentifier("reviewOutcome")
             Text("Team A \(game.score(.a)) · Team B \(game.score(.b))")

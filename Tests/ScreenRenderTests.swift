@@ -18,8 +18,12 @@ final class ScreenRenderTests: XCTestCase {
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(origin: CGPoint(x: 5, y: 90), size: size)
         window.overrideUserInterfaceStyle = dark ? .dark : .light
-        window.rootViewController = UIHostingController(rootView: view.dynamicTypeSize(textSize))
+        let host = UIHostingController(rootView: view.dynamicTypeSize(textSize))
+        window.rootViewController = host
         window.isHidden = false
+        // The size is already the usable area: cancel the simulator's own notch and home bar.
+        let insets = window.safeAreaInsets
+        host.additionalSafeAreaInsets = UIEdgeInsets(top: -insets.top, left: 0, bottom: -insets.bottom, right: 0)
         defer { window.isHidden = true }
         RunLoop.main.run(until: Date().addingTimeInterval(wait))
 
@@ -48,6 +52,9 @@ final class ScreenRenderTests: XCTestCase {
         let game = try fiveOnFive()
         try render("scorer-small-5v5", LiveScorerView(game: game), size: small)
         try render("scorer-small-5v5-dark", LiveScorerView(game: game), size: small, dark: true)
+        var threes = LiveGame(players: Array(game.players(on: .a).prefix(3) + game.players(on: .b).prefix(3)), target: 21)
+        try threes.add(.three, to: "marcus_j")
+        try render("scorer-small-3v3", LiveScorerView(game: threes), size: small)
         try render("scorer-small-5v5-large-text", LiveScorerView(game: game), size: small, textSize: .accessibility3)
     }
 

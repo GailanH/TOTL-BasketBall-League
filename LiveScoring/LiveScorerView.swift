@@ -258,7 +258,7 @@ struct LiveScorerView: View {
         let rows = max(1, Team.allCases.map { game.players(on: $0).count }.max() ?? 1)
         return GeometryReader { proxy in
             // Tiles share the free height, between a comfortable tap size and a sensible maximum.
-            let height = min(104, max(56, (proxy.size.height - CGFloat(rows - 1) * 6) / CGFloat(rows)))
+            let height = min(150, max(56, (proxy.size.height - CGFloat(rows - 1) * 6) / CGFloat(rows)))
             ScrollView {
                 HStack(alignment: .top, spacing: 8) {
                     ForEach(Team.allCases) { team in
@@ -274,6 +274,8 @@ struct LiveScorerView: View {
                         .frame(maxWidth: .infinity)
                     }
                 }
+                // With few players, keep them next to the pad, in the thumb's reach.
+                .frame(minHeight: proxy.size.height, alignment: .bottom)
             }
         }
         .frame(minHeight: 56)
@@ -368,18 +370,20 @@ private struct PlayerTile: View {
     let action: () -> Void
 
     private var foreground: Color { isSelected ? TOTLColor.ink : TOTLColor.text }
+    /// Taller tiles get bigger type, to read at arm's length.
+    private var isRoomy: Bool { height >= 80 }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(player.username).font(TOTLFont.label(21, relativeTo: .title3)).foregroundColor(foreground)
-                    Text(detail).font(TOTLFont.label(15))
+                    Text(player.username).font(TOTLFont.label(isRoomy ? 26 : 21, relativeTo: .title3)).foregroundColor(foreground)
+                    Text(detail).font(TOTLFont.label(isRoomy ? 19 : 15))
                         .foregroundColor(isSelected ? TOTLColor.ink : TOTLColor.textMuted)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
                 Spacer(minLength: 2)
-                Text("\(line.points)").font(TOTLFont.display(32, relativeTo: .title)).foregroundColor(foreground)
+                Text("\(line.points)").font(TOTLFont.display(isRoomy ? 44 : 32, relativeTo: .title)).foregroundColor(foreground)
                     .lineLimit(1).minimumScaleFactor(0.6)
             }
             .padding(.horizontal, 10)

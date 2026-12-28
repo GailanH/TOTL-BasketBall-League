@@ -82,19 +82,20 @@ enum GameSubmission {
     static func submit(_ entries: [MatchEntry], winner: Team, gameNightID: UUID?, matchID: UUID = UUID(),
                        date: Date = Date(), in context: NSManagedObjectContext) throws -> GameResult {
         guard !isRecorded(matchID, in: context) else { throw SubmissionError.alreadyRecorded }
-        let inPlacement = Set(entries.filter { $0.player.placementGamesRemaining > 0 }.map(\.player.objectID))
+        // Read before recording, which uses up a placement game.
+        let inPlacement = entries.map { $0.player.placementGamesRemaining > 0 }
         do {
             let results = try MatchRecorder.record(entries, winner: winner, date: date, gameNightID: gameNightID,
                                                    matchID: matchID, in: context)
             try context.save()
 
             let byPlayer = Dictionary(results.map { ($0.player.objectID, $0) }, uniquingKeysWith: { first, _ in first })
-            let lines = entries.compactMap { entry -> GameResult.Line? in
+            let lines = zip(entries, inPlacement).compactMap { entry, isPlacement -> GameResult.Line? in
                 guard let result = byPlayer[entry.player.objectID] else { return nil }
                 return GameResult.Line(
                     username: entry.player.username ?? "?", team: entry.team, stats: entry.stats, award: result.award,
                     rpDelta: result.rpDelta, rpAfter: entry.player.rankPoints,
-                    isPlacement: inPlacement.contains(entry.player.objectID),
+                    isPlacement: isPlacement,
                     placementGamesLeft: Int(entry.player.placementGamesRemaining))
             }
             return GameResult(id: matchID, winner: winner, lines: lines,

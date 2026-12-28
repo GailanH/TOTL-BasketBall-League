@@ -24,19 +24,28 @@ struct ResultRevealView: View {
         ZStack {
             TOTLColor.background.ignoresSafeArea()
             ScrollView {
-                VStack(spacing: 22) {
+                // Result, then what it did to the rank, then the details: on a small phone the
+                // rank-up must not be below the fold.
+                VStack(spacing: 16) {
                     if let start = reveal.seasonStart { seasonCard(start) }
                     if reveal.games.count == 1, let game = reveal.games.first {
-                        singleGame(game)
+                        outcome(game)
                     } else if reveal.games.count > 1 {
                         summary
                     }
                     if !reveal.games.isEmpty {
-                        RankMeter(start: reveal.rpBefore, end: reveal.rpAfter, current: currentRP)
+                        RankMeter(start: reveal.rpBefore, end: reveal.rpAfter, current: currentRP,
+                                  badgeScale: settled && celebrates ? 1.2 : 1)
                         rankOutcome
                     }
+                    if reveal.games.count == 1, let game = reveal.games.first {
+                        StatLineRow(stats: game.stats)
+                            .padding(.vertical, 12).padding(.horizontal, 6)
+                            .cardStyle()
+                            .accessibilityIdentifier("revealStats")
+                    }
                 }
-                .padding(.horizontal, 24).padding(.vertical, 28)
+                .padding(.horizontal, 24).padding(.vertical, 16)
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
@@ -75,29 +84,31 @@ struct ResultRevealView: View {
 
     // MARK: One game
 
-    private func singleGame(_ game: ResultReveal.GameLine) -> some View {
-        VStack(spacing: 18) {
-            VStack(spacing: 4) {
-                Text(game.isPlacement ? "Placement game · \(day(game.date))" : "Ranked game · \(day(game.date))")
-                    .brandEyebrow()
-                Text(game.won ? "Win" : "Loss")
-                    .font(TOTLFont.display(64)).textCase(.uppercase).foregroundColor(TOTLColor.text)
-                    .accessibilityLabel(game.won ? "Win" : "Loss")
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("revealOutcome")
-                HStack(spacing: 10) {
-                    if let score = game.scoreText {
-                        Text(score).font(TOTLFont.display(28, relativeTo: .title)).foregroundColor(TOTLColor.textMuted)
-                            .accessibilityLabel("Final score \(game.teamScore ?? 0) to \(game.opponentScore ?? 0)")
-                    }
-                    if let award = game.award { AwardTag(award: award) }
-                }
+    private func outcome(_ game: ResultReveal.GameLine) -> some View {
+        VStack(spacing: 4) {
+            Text(game.isPlacement ? "Placement game · \(day(game.date))" : "Ranked game · \(day(game.date))")
+                .brandEyebrow()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { outcomeParts(game) }
+                VStack(spacing: 4) { outcomeParts(game) }
             }
-            StatLineRow(stats: game.stats)
-                .padding(.vertical, 14).padding(.horizontal, 6)
-                .cardStyle()
-                .accessibilityIdentifier("revealStats")
         }
+    }
+
+    @ViewBuilder
+    private func outcomeParts(_ game: ResultReveal.GameLine) -> some View {
+        Text(game.won ? "WIN" : "LOSS")
+            .font(TOTLFont.display(60)).foregroundColor(TOTLColor.text)
+            .lineLimit(1)
+            .accessibilityLabel(game.won ? "Win" : "Loss")
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("revealOutcome")
+        if let score = game.scoreText {
+            Text(score).font(TOTLFont.display(36, relativeTo: .title)).foregroundColor(TOTLColor.textMuted)
+                .lineLimit(1)
+                .accessibilityLabel("Final score \(game.teamScore ?? 0) to \(game.opponentScore ?? 0)")
+        }
+        if let award = game.award { AwardTag(award: award, size: 20) }
     }
 
     // MARK: Several games
@@ -106,8 +117,8 @@ struct ResultRevealView: View {
         VStack(spacing: 16) {
             VStack(spacing: 4) {
                 Text("Since you were last here").brandEyebrow()
-                Text("\(reveal.games.count) games · \(reveal.wins)–\(reveal.losses)")
-                    .font(TOTLFont.display(40)).textCase(.uppercase).foregroundColor(TOTLColor.text)
+                Text("\(reveal.games.count) games · \(reveal.wins)–\(reveal.losses)".uppercased())
+                    .font(TOTLFont.display(40)).foregroundColor(TOTLColor.text)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .accessibilityLabel("\(reveal.games.count) games: \(reveal.wins) won, \(reveal.losses) lost")
                     .accessibilityAddTraits(.isHeader)
@@ -150,16 +161,11 @@ struct ResultRevealView: View {
     @ViewBuilder
     private var rankOutcome: some View {
         if let text = reveal.rankText {
-            VStack(spacing: 12) {
-                if reveal.move == .up {
-                    TierBadge(rankName: reveal.rankAfter, size: 34)
-                        .scaleEffect(settled || reduceMotion ? 1 : 0.6)
-                        .accessibilityHidden(true)
-                }
+            VStack(spacing: 8) {
                 BrandLine(color: TOTLColor.tier(reveal.rankAfter), height: 5)
                     .frame(maxWidth: settled || reduceMotion ? .infinity : 0)
                 Text(text)
-                    .font(TOTLFont.heading(reveal.move == .up ? 30 : 22)).foregroundColor(TOTLColor.text)
+                    .font(TOTLFont.heading(reveal.move == .up ? 28 : 21)).foregroundColor(TOTLColor.text)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("revealRank")
