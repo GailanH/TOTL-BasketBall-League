@@ -1,0 +1,1 @@
+Anton (Copyright 2020 The Anton Project Authors, github.com/googlefonts/AntonFont) and Barlow Condensed (Copyright 2017 The Barlow Project Authors, github.com/jpt/barlow), both under the SIL Open Font License 1.1 (https://openfontlicense.org). Latin character set.

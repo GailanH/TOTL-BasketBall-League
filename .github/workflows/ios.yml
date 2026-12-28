@@ -3,12 +3,19 @@ name: iOS Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    # agent/** = work-in-progress branches: they build and test, and publish their own
+    # screenshots, but never the generated project.
+    branches: [main, "agent/**"]
+    paths-ignore: ["Website/**", "supabase/**", "Streaming/**"]
   pull_request:
     branches: [main]
 
 permissions:
   contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -33,7 +40,7 @@ jobs:
       # Publish the generated project on the `generated-xcodeproj` branch so a Mac without
       # XcodeGen (or a Claude session) can fetch it with plain git. Only on pushes to main.
       - name: Publish generated Xcode project
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           SRC=$(git rev-parse --short HEAD)
           TMP=$(mktemp -d)
@@ -68,6 +75,9 @@ jobs:
         run: |
           [ -d TestResults.xcresult ] || { echo "No test results"; exit 0; }
           SRC=$(git rev-parse --short HEAD)
+          # main -> ui-screenshots; agent/demo -> ui-screenshots-demo
+          SHOTS=ui-screenshots
+          [ "$GITHUB_REF_NAME" = main ] || SHOTS="ui-screenshots-${GITHUB_REF_NAME##*/}"
           OUT=$(mktemp -d)
           xcrun xcresulttool export attachments --path TestResults.xcresult --output-path "$OUT/raw" || { echo "Attachment export failed"; exit 0; }
           mkdir -p "$OUT/repo/screenshots"
@@ -85,12 +95,12 @@ jobs:
           PY
           grep -E "Test Case .* (passed|failed)|XCTAssert|error:" build.log | sort -u > "$OUT/repo/RESULTS.txt" || true
           cd "$OUT/repo"
-          git init -q -b ui-screenshots
+          git init -q -b "$SHOTS"
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
           git commit -q -m "UI test screenshots from $SRC"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-screenshots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$SHOTS"
 
       # Surface compiler errors and test failures as annotations, readable without the full log.
       - name: Report errors
