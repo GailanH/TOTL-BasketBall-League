@@ -38,6 +38,7 @@ struct EditProfileView: View {
         BrandForm {
             Section(header: BrandSectionHeader("Profile Picture")) {
                 PlayerAvatar(username: username, imageData: profileImageData, size: 96)
+                    .listRowSeparator(.hidden)
                     .padding(.vertical, 6)
 
                 Button("Change Profile Picture") {
@@ -186,7 +187,7 @@ struct EditProfileView: View {
             .navigationTitle("Delete Account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showDeleteConfirm = false } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showDeleteConfirm = false }.brandToolbarButton() }
             }
         }
     }

@@ -35,7 +35,7 @@ struct AddSessionView: View {
             .navigationTitle(sessionToEdit == nil ? "New Coaching Session" : "Edit Session")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { dismiss() }.brandToolbarButton()
                 }
             }
             .onAppear {

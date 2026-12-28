@@ -381,7 +381,7 @@ private struct PlayerPickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { dismiss() }.brandToolbarButton()
                 }
             }
             .overlay {

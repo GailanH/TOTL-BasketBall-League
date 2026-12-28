@@ -452,23 +452,48 @@ final class LeagueFlowUITests: XCTestCase {
     func testBrandTourLight() { brandTour(.light, "light") }
     func testBrandTourDark() { brandTour(.dark, "dark") }
 
+    /// Switches the simulator (restored afterwards) and returns launch arguments. Some simulators
+    /// ignore the switch, so dark mode is also requested through a debug-only launch argument.
+    private func setAppearance(_ appearance: XCUIDevice.Appearance) -> [String] {
+        XCUIDevice.shared.appearance = appearance
+        addTeardownBlock { XCUIDevice.shared.appearance = .light }
+        return appearance == .dark ? ["-forceDarkMode"] : []
+    }
+
+    /// Checks real pixels: the page background at the left edge is ink in dark mode, cream in
+    /// light. Without this a tour can pass in the wrong mode.
+    private func assertAppearance(_ appearance: XCUIDevice.Appearance, file: StaticString = #filePath, line: UInt = #line) {
+        guard let image = app.screenshot().image.cgImage,
+              let pixel = image.cropping(to: CGRect(x: 6, y: image.height / 5, width: 1, height: 1)) else {
+            return XCTFail("No screenshot", file: file, line: line)
+        }
+        var rgba = [UInt8](repeating: 0, count: 4)
+        rgba.withUnsafeMutableBytes { buffer in
+            let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            context?.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        let isDark = Int(rgba[0]) + Int(rgba[1]) + Int(rgba[2]) < 200
+        XCTAssertEqual(isDark, appearance == .dark, "Wrong appearance, page background is \(rgba)", file: file, line: line)
+    }
+
     /// Walks the main screens in one appearance, so light and dark can be reviewed side by side.
     private func brandTour(_ appearance: XCUIDevice.Appearance, _ prefix: String) {
-        let original = XCUIDevice.shared.appearance
-        XCUIDevice.shared.appearance = appearance
-        addTeardownBlock { XCUIDevice.shared.appearance = original }
+        let mode = setAppearance(appearance)
 
         // Signed out.
-        launch([])
+        launch(mode)
         XCTAssertTrue(app.buttons["Create Account"].waitForExistence(timeout: 10))
+        assertAppearance(appearance)
         snap("\(prefix)/login")
         tap(app.buttons["Create Account"])
         XCTAssertTrue(app.buttons["Register"].waitForExistence(timeout: 5))
         snap("\(prefix)/sign-up")
 
         // A placed player outside the top 3, with games and an RSVP.
-        launch(["-loadSampleLeague", "-loginAs", "jaylen_w"])
+        launch(mode + ["-loadSampleLeague", "-loginAs", "jaylen_w"])
         XCTAssertTrue(app.staticTexts["Welcome, jaylen_w!"].waitForExistence(timeout: 10))
+        assertAppearance(appearance)
         XCTAssertTrue(app.buttons["homeStandingCard"].exists, "No standing card on Home")
         snap("\(prefix)/home")
         XCTAssertTrue(find(app.descendants(matching: .any)["lastGameCard"].firstMatch), "No last game on Home")
@@ -489,6 +514,7 @@ final class LeagueFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
         snap("\(prefix)/my-rank")
         openTab("Profile")
+        sleep(1)  // tabs cross-fade
         snap("\(prefix)/profile")
         for (row, name) in [("Player Overview", "overview"), ("Season History", "season-history"),
                             ("Coaching Sessions", "coaching"), ("Edit Profile", "edit-profile"),
@@ -501,9 +527,11 @@ final class LeagueFlowUITests: XCTestCase {
         }
 
         // Staff.
-        launch(["-seedDemoData", "-loadSampleLeague", "-loginAs", "coach_demo"])
+        launch(mode + ["-seedDemoData", "-loadSampleLeague", "-loginAs", "coach_demo"])
         XCTAssertTrue(app.staticTexts["Welcome, coach_demo!"].waitForExistence(timeout: 10))
+        assertAppearance(appearance)
         openTab("Staff")
+        sleep(1)
         snap("\(prefix)/staff")
         for (row, title, name) in [("Record Game", "Record Game", "record-game"), ("Venues", "Venues", "venues"),
                                    ("Seasons", "Seasons", "seasons")] {

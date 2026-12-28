@@ -99,7 +99,7 @@ struct BrandSecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(TOTLFont.label(17, relativeTo: .headline)).textCase(.uppercase).tracking(1)
             .foregroundColor(TOTLColor.text)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, 12)
             .background(TOTLColor.card)
             .clipShape(RoundedRectangle(cornerRadius: 8))

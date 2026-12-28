@@ -42,6 +42,7 @@ struct LoginView: View {
                     .padding(.top, showRegistration ? 8 : 40)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .brandStatusBarCover()
             }
             .sheet(isPresented: $showWaiver) { WaiverTextSheet() }
             .sheet(isPresented: $showReset) {
@@ -171,6 +172,7 @@ struct LoginView: View {
                 }
                 .pickerStyle(.menu)
                 .tint(TOTLColor.text)
+                .padding(.leading, -12)  // the menu's own inset
                 .brandField()
             }
 
@@ -301,7 +303,7 @@ struct WaiverTextSheet: View {
             .navigationTitle("Player Waiver")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.brandToolbarButton() }
             }
         }
     }
@@ -341,6 +343,7 @@ struct WaiverGateView: View {
                 .padding()
             }
             .brandScreen()
+            .brandStatusBarCover()
             .sheet(isPresented: $showFullText) { WaiverTextSheet() }
         }
     }
@@ -401,7 +404,7 @@ struct ResetPasswordView: View {
             .navigationTitle("Reset Password")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.brandToolbarButton() }
             }
             .onAppear { if username.isEmpty { username = initialUsername } }
         }

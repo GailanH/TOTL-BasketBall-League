@@ -10,6 +10,9 @@ import UIKit
 /// named asset, so the bars follow light and dark by themselves.
 enum BrandAppearance {
     static func apply() {
+        #if DEBUG
+        forceDarkModeIfTesting()
+        #endif
         let text = UIColor(named: "BrandText") ?? .label
         let muted = UIColor(named: "BrandTextMuted") ?? .secondaryLabel
         let page = UIColor(named: "AppBackground") ?? .systemBackground
@@ -35,6 +38,9 @@ enum BrandAppearance {
         UINavigationBar.appearance().compactAppearance = navigationBar(shadow: hairline)
         UINavigationBar.appearance().scrollEdgeAppearance = navigationBar(shadow: .clear)
 
+        // Alert and dialog buttons.
+        UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = accent
+
         let tab = UITabBarAppearance()
         tab.configureWithOpaqueBackground()
         tab.backgroundColor = card
@@ -57,6 +63,21 @@ enum BrandAppearance {
         segments.setTitleTextAttributes([.font: segmentFont, .foregroundColor: page], for: .selected)
     }
 
+    #if DEBUG
+    /// UI tests only: `-uiTesting -forceDarkMode` shows the app as it looks when the phone is in
+    /// dark mode, for simulators that ignore a test's request to switch.
+    private static var darkModeObserver: NSObjectProtocol?
+    private static func forceDarkModeIfTesting() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-uiTesting"), arguments.contains("-forceDarkMode"), darkModeObserver == nil else { return }
+        darkModeObserver = NotificationCenter.default.addObserver(
+            forName: UIWindow.didBecomeVisibleNotification, object: nil, queue: .main
+        ) { note in
+            (note.object as? UIWindow)?.overrideUserInterfaceStyle = .dark
+        }
+    }
+    #endif
+
     private static func font(_ name: String, _ size: CGFloat, _ style: UIFont.TextStyle, max: CGFloat) -> UIFont {
         let base = UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: .bold)
         return UIFontMetrics(forTextStyle: style).scaledFont(for: base, maximumPointSize: max)
@@ -69,6 +90,18 @@ extension View {
     /// The page background behind a whole screen.
     func brandScreen() -> some View {
         background(TOTLColor.background.ignoresSafeArea())
+    }
+
+    /// Keeps scrolling content from showing through the status bar on screens with no title bar.
+    func brandStatusBarCover() -> some View {
+        overlay(alignment: .top) {
+            TOTLColor.background.frame(height: 0).ignoresSafeArea(edges: .top)
+        }
+    }
+
+    /// Condensed type for a text button in a title bar.
+    func brandToolbarButton() -> some View {
+        font(TOTLFont.label(20, relativeTo: .body))
     }
 
     /// A text field on the page or a card: 48 points tall, card fill, clear outline.

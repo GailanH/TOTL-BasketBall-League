@@ -82,12 +82,13 @@ struct PodiumCelebrationBanner: View {
                 .padding(.horizontal)
             }
             .frame(maxWidth: .infinity)
-            .cardStyle()
-
-            if !reduceMotion {
-                ConfettiBurst(accent: color)
-                    .allowsHitTesting(false)
+            // Behind the text, in front of the card, so nothing gets harder to read.
+            .background {
+                if !reduceMotion {
+                    ConfettiBurst(accent: color).allowsHitTesting(false).accessibilityHidden(true)
+                }
             }
+            .cardStyle()
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(headline) \(Podium.ordinal(place)) place in \(seasonName). \(rank), \(rankPoints) RP.")

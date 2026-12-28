@@ -77,7 +77,7 @@ struct ManageGameNightsView: View {
                         .font(TOTLFont.heading(20, relativeTo: .headline)).foregroundColor(TOTLColor.text)
                         .strikethrough(night.isCancelled)
                     Spacer()
-                    if night.displayStatus() != .scheduled { StatusBadge(status: night.displayStatus()) }
+                    if night.displayStatus() == .cancelled || night.displayStatus() == .completed { StatusBadge(status: night.displayStatus()) }
                 }
                 Text("\(night.venue.name) · \(rowDetail(night))")
                     .font(.footnote).foregroundColor(TOTLColor.textMuted)
@@ -175,10 +175,10 @@ struct GameNightEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button("Close") { dismiss() }.brandToolbarButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isNew ? "Create" : "Save") { save() }
+                    Button(isNew ? "Create" : "Save") { save() }.brandToolbarButton()
                         .accessibilityIdentifier("saveGameNight")
                 }
             }
@@ -330,9 +330,9 @@ struct VenueEditorView: View {
             .navigationTitle(venue.name.isEmpty ? "New Venue" : venue.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.brandToolbarButton() }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.accessibilityIdentifier("saveVenue")
+                    Button("Save") { save() }.brandToolbarButton().accessibilityIdentifier("saveVenue")
                 }
             }
         }

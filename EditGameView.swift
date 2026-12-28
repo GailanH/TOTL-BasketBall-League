@@ -49,7 +49,7 @@ struct EditGameView: View {
             .navigationTitle("Edit Game")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { dismiss() }.brandToolbarButton()
                 }
             }
             .onAppear {

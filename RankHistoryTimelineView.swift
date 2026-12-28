@@ -322,7 +322,7 @@ private struct JourneyChart: View {
         let span = last.timeIntervalSince(first)
         // Under a few days the three marks would show the same date.
         guard span > 4 * 86_400 else { return [first.addingTimeInterval(span / 2)] }
-        return [0.1, 0.5, 0.9].map { first.addingTimeInterval(span * $0) }
+        return [0.1, 0.47, 0.84].map { first.addingTimeInterval(span * $0) }
     }
 
     var body: some View {

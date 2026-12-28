@@ -154,7 +154,7 @@ struct EditPlayerDetailView: View {
         .navigationTitle(player.username ?? "Edit Player")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.brandToolbarButton()
             }
         }
         .sheet(item: $gameToEdit) { game in

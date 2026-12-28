@@ -51,6 +51,7 @@ struct DataRecoveryView: View {
             .padding(.top, 24)
         }
         .brandScreen()
+        .brandStatusBarCover()
         .confirmationDialog("Start fresh?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Back Up and Start Fresh", role: .destructive) { reset() }
             Button("Cancel", role: .cancel) {}

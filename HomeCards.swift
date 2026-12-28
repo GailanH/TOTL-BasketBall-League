@@ -250,6 +250,7 @@ struct SeasonRecordCard: View {
                     BrandEyebrow("\(season.name ?? "Season") Record")
                     StatStrip(items: [
                         .init(label: "W–L", value: "\(stats.wins)–\(stats.losses)"),
+                        .init(label: "Win %", value: "\(Int((stats.winRate * 100).rounded()))%"),
                         .init(label: "PPG", value: SeasonStats.format(stats.averages.points)),
                         .init(label: "MVP", value: "\(stats.mvps)"),
                         .init(label: "Net RP", value: RPText.signed(stats.netRP), color: RPText.color(stats.netRP))

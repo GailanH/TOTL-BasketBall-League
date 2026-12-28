@@ -48,7 +48,7 @@ struct RosterView: View {
         .toolbar {
             if night != nil {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Edit") { editing = true }
+                    Button("Edit") { editing = true }.brandToolbarButton()
                         .accessibilityIdentifier("editGameNight")
                 }
             }
@@ -422,7 +422,7 @@ struct WalkInPickerSheet: View {
             .navigationTitle("Add Walk-in")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.brandToolbarButton() }
             }
             .onAppear { candidates = (try? store.walkInCandidates(nightID: nightID)) ?? [] }
             .alert("Walk-in", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
