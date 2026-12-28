@@ -3,8 +3,7 @@ import CoreData
 
 struct EditAccountsView: View {
     @Environment(\.managedObjectContext) private var viewContext
-    @Environment(\.dismiss) private var dismiss
-    
+
     var currentEmployee: Player
     var filterPendingOnly: Bool = false
 
@@ -39,57 +38,54 @@ struct EditAccountsView: View {
     }
 
     var body: some View {
-        VStack {
-            Text(filterPendingOnly ? "Pending Approvals" : "Edit Player Accounts")
-                .font(.title2).bold()
-
-            TextField("Search by username...", text: $searchText)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
+        VStack(spacing: 12) {
+            TextField("Search by username...", text: $searchText,
+                      prompt: Text("Search by username...").foregroundColor(TOTLColor.textMuted))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .brandField()
                 .padding(.horizontal)
 
             #if DEBUG // DebugTools: sample league for testing. Not in release builds.
             if !filterPendingOnly { SampleLeagueButton() }
             #endif
 
-            List(filteredPlayers, id: \.self) { player in
-                Button {
-                    selectedPlayer = player
-                } label: {
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Text(player.username ?? "Unknown")
-                                .font(.headline)
-                            if player.role == AppConstants.employeePendingRole {
-                                Text("Pending Approval")
-                                    .font(.caption).bold()
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.orange.opacity(0.2))
-                                    .foregroundColor(.orange)
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        Text("Membership: \(player.membership ?? "None")")
-                            .font(.subheadline)
-                            .foregroundColor(.gray)
+            BrandList {
+                if filteredPlayers.isEmpty {
+                    Text(filterPendingOnly ? "No one is waiting for approval." : "No players match.")
+                        .foregroundColor(TOTLColor.textMuted)
+                }
+                ForEach(filteredPlayers, id: \.self) { player in
+                    Button {
+                        selectedPlayer = player
+                    } label: {
+                        row(player)
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
             .sheet(item: $selectedPlayer) { player in
-                EditPlayerDetailView(player: player)
+                NavigationStack { EditPlayerDetailView(player: player) }
             }
-
-            Spacer()
         }
-        .padding(.top)
-        .background(Color("AppBackground").ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("Back") {
-                    dismiss()
-                    }
-                }
+        .padding(.top, 8)
+        .brandScreen()
+        .navigationTitle(filterPendingOnly ? "Pending Approvals" : "Edit Player Accounts")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ player: Player) -> some View {
+        HStack(spacing: 12) {
+            PlayerAvatar(username: player.username, imageData: player.profileImage, size: 40)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(player.username ?? "Unknown")
+                    .font(.body.weight(.semibold)).foregroundColor(TOTLColor.text)
+                Text("Membership: \(player.membership ?? "None")")
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
+            }
+            Spacer(minLength: 4)
+            if player.role == AppConstants.employeePendingRole {
+                BrandTag(text: "Pending", color: TOTLColor.warning)
             }
         }
     }
+}

@@ -32,26 +32,28 @@ struct RankHistoryTimelineView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("\(player.username ?? "Player")'s Rank Journey")
-                    .font(.title2).bold()
+                VStack(alignment: .leading, spacing: 2) {
+                    if !seasonName.isEmpty {
+                        BrandEyebrow(isPastSeason ? "\(seasonName) · Finished" : "\(seasonName) · Current")
+                    }
+                    Text("\(player.username ?? "Player")'s Rank Journey")
+                        .font(TOTLFont.heading(30, relativeTo: .title)).foregroundColor(TOTLColor.text)
+                        .accessibilityAddTraits(.isHeader)
+                }
 
                 if !AppConstants.isRanked(player.membership) {
                     Text("The rank timeline is only available for Competitive members.")
-                        .foregroundColor(.gray)
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        .foregroundColor(TOTLColor.textMuted)
                 } else {
                     seasonSection
-                    Divider().padding(.vertical, 4)
                     SeasonStatsCard(stats: stats, nightsAttended: nightsAttended)
-                    Divider().padding(.vertical, 4)
                     rankChangesSection
                     if season == nil && hasHistory {
                         NavigationLink(value: DashboardRoute.seasonHistory(player: player)) {
                             Label("Past Seasons", systemImage: "clock.arrow.circlepath")
-                                .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
-                        .padding(.top, 8)
+                        .buttonStyle(.brandSecondary)
+                        .accessibilityLabel("Past Seasons")
                         .accessibilityIdentifier("seasonHistoryLink")
                     }
                 }
@@ -60,7 +62,7 @@ struct RankHistoryTimelineView: View {
             }
             .padding()
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .navigationTitle(embeddedInRanks ? "Ranks" : (isPastSeason ? seasonName : "Rank Timeline"))
         .onAppear(perform: load)
     }
@@ -69,24 +71,28 @@ struct RankHistoryTimelineView: View {
 
     @ViewBuilder
     private var seasonSection: some View {
-        Text(seasonName.isEmpty ? "This Season" : (isPastSeason ? "\(seasonName) (finished)" : seasonName))
-            .font(.headline)
-
         if let finish {
             FinishBadge(result: finish)
         }
 
         if let journey, journey.points.count >= 2 {
-            summary(journey)
-            JourneyChart(journey: journey)
-                .frame(height: 280)
-                .padding(.vertical, 8)
-            Text("Each dot is a ranked game: green gained RP, red lost RP. Dashed lines mark where each tier starts.")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 14) {
+                summary(journey)
+                JourneyChart(journey: journey)
+                    .frame(height: 280)
+                Text("Each mark is a ranked game: circles gained RP, diamonds lost RP, big circles were MVP games. Bands show the tiers.")
+                    .font(.footnote)
+                    .foregroundColor(TOTLColor.textMuted)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
         } else {
             Text(isPastSeason ? "No ranked games that season." : "No ranked games yet this season. Your journey fills in after your first game.")
-                .foregroundColor(.gray)
+                .foregroundColor(TOTLColor.textMuted)
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardStyle()
         }
     }
 
@@ -94,24 +100,30 @@ struct RankHistoryTimelineView: View {
         let games = journey.points.count - 1
         let wins = journey.points.filter { $0.won == true }.count
         let net = (journey.points.last?.rankPoints ?? 0) - (journey.points.first?.rankPoints ?? 0)
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                statBlock("Started", journey.startRank ?? "—")
-                Image(systemName: "arrow.right").foregroundColor(.secondary)
-                statBlock("Now", journey.currentRank ?? "—")
-                Spacer()
-                statBlock("Net RP", "\(net >= 0 ? "+" : "")\(net)", color: net >= 0 ? .green : .red)
+        return VStack(alignment: .leading, spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    fromTo(journey)
+                    Spacer(minLength: 8)
+                    RPDelta(value: net, size: 30)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    fromTo(journey)
+                    RPDelta(value: net, size: 30)
+                }
             }
             Text("\(games) games · \(wins)–\(games - wins) · peak \(journey.peak?.rankPoints ?? 0) RP (\(journey.peak?.rank ?? "—"))")
-                .font(.caption)
-                .foregroundColor(.secondary)
+                .font(.footnote)
+                .foregroundColor(TOTLColor.textMuted)
         }
     }
 
-    private func statBlock(_ label: String, _ value: String, color: Color = .primary) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundColor(.secondary)
-            Text(value).font(.subheadline).bold().foregroundColor(color)
+    private func fromTo(_ journey: RankJourney) -> some View {
+        HStack(spacing: 8) {
+            if let start = journey.startRank { TierBadge(rankName: start, size: 15) }
+            Image(systemName: "arrow.right").font(.footnote.weight(.semibold))
+                .foregroundColor(TOTLColor.textMuted).accessibilityLabel("to")
+            if let current = journey.currentRank { TierBadge(rankName: current, size: 15) }
         }
     }
 
@@ -119,24 +131,30 @@ struct RankHistoryTimelineView: View {
 
     @ViewBuilder
     private var rankChangesSection: some View {
-        Text("Rank Changes").font(.headline)
+        BrandHeading("Rank Changes").padding(.top, 8)
         if rankChanges.isEmpty {
             Text("No rank changes yet.")
-                .foregroundColor(.gray)
+                .foregroundColor(TOTLColor.textMuted)
         } else {
-            ForEach(rankChanges) { change in
-                HStack(spacing: 10) {
-                    Circle()
-                        .frame(width: 10, height: 10)
-                        .foregroundColor(change.isSeasonReset ? .orange : .blue)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(change.rank).font(.headline)
-                        Text(change.date.formatted(date: .abbreviated, time: .omitted) + (change.isSeasonReset ? " · season reset" : ""))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+            VStack(spacing: 0) {
+                ForEach(rankChanges) { change in
+                    HStack(spacing: 12) {
+                        TierBadge(rankName: change.rank, size: 16)
+                        if change.isSeasonReset { BrandTag(text: "Season reset") }
+                        Spacer(minLength: 4)
+                        Text(change.date.formatted(date: .abbreviated, time: .omitted))
+                            .font(.subheadline)
+                            .foregroundColor(TOTLColor.textMuted)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 48)
+                    .accessibilityElement(children: .combine)
+                    if change.id != rankChanges.last?.id {
+                        Rectangle().fill(TOTLColor.hairline).frame(height: 1)
                     }
                 }
             }
+            .cardStyle()
         }
     }
 
@@ -201,15 +219,19 @@ struct FinishBadge: View {
         let place = result.position > 0
             ? "Finished #\(result.position) of \(result.rankedPlayerCount)"
             : (result.wasInPlacement ? "Finished in placement" : "Not ranked")
-        HStack(spacing: 10) {
-            Image(systemName: result.position > 0 && result.position <= 3 ? "trophy.fill" : "flag.checkered")
-                .foregroundColor(result.position > 0 && result.position <= 3 ? .yellow : .secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(place).font(.subheadline).bold()
-                Text("\(rank) · \(result.finalRankPoints) RP").font(.caption).foregroundColor(.secondary)
+        HStack(spacing: 12) {
+            Image(systemName: result.position > 0 && result.position <= 3 ? "medal.fill" : "flag.checkered")
+                .font(.title2)
+                .foregroundColor(Podium.color(for: Int(result.position)) ?? TOTLColor.textMuted)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(place).font(TOTLFont.heading(22)).foregroundColor(TOTLColor.text)
+                HStack(spacing: 8) {
+                    TierBadge(rankName: rank)
+                    Text("\(result.finalRankPoints) RP").font(.subheadline).foregroundColor(TOTLColor.textMuted)
+                }
             }
         }
-        .padding(10)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
         .accessibilityElement(children: .combine)
@@ -223,51 +245,60 @@ struct SeasonStatsCard: View {
     var nightsAttended: Int = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Season Stats").font(.headline)
+        VStack(alignment: .leading, spacing: 14) {
+            BrandHeading("Season Stats")
             if stats.games == 0 {
-                Text("No ranked games yet.").foregroundColor(.gray)
+                Text("No ranked games yet.").foregroundColor(TOTLColor.textMuted)
             } else {
-                HStack {
-                    block("Record", "\(stats.wins)–\(stats.losses)")
-                    Spacer()
-                    block("Win %", "\(Int((stats.winRate * 100).rounded()))%")
-                    Spacer()
-                    block("MVP", "\(stats.mvps)")
-                    Spacer()
-                    block("SVP", "\(stats.svps)")
-                    Spacer()
-                    block("Net RP", "\(stats.netRP >= 0 ? "+" : "")\(stats.netRP)")
-                }
-                Text("Per game").font(.caption).foregroundColor(.secondary)
-                HStack {
-                    ForEach(stats.averages.labelled, id: \.0) { item in
-                        block(item.0, SeasonStats.format(item.1))
-                        if item.0 != "STL" { Spacer() }
-                    }
-                }
-                .accessibilityIdentifier("seasonAverages")
+                StatStrip(items: [
+                    .init(label: "Record", value: "\(stats.wins)–\(stats.losses)"),
+                    .init(label: "Win %", value: "\(Int((stats.winRate * 100).rounded()))%"),
+                    .init(label: "MVP", value: "\(stats.mvps)"),
+                    .init(label: "SVP", value: "\(stats.svps)"),
+                    .init(label: "Net RP", value: RPText.signed(stats.netRP), color: RPText.color(stats.netRP))
+                ])
+                Rectangle().fill(TOTLColor.hairline).frame(height: 1)
+                BrandEyebrow("Per game")
+                StatStrip(items: stats.averages.labelled.map { StatStrip.Item(label: $0.0, value: SeasonStats.format($0.1)) })
+                    .accessibilityIdentifier("seasonAverages")
                 Text("Totals: \(stats.totals.points) PTS · \(stats.totals.rebounds) REB · \(stats.totals.assists) AST · \(stats.totals.blocks) BLK · \(stats.totals.steals) STL")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
             if nightsAttended > 0 {
-                Text("Game nights attended: \(nightsAttended)").font(.caption).foregroundColor(.secondary)
+                Text("Game nights attended: \(nightsAttended)").font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
         }
-        .padding()
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
     }
+}
 
-    private func block(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundColor(.secondary)
-            Text(value).font(.subheadline).bold()
+/// The tiers behind the chart, each in its own color, lined up with the chart's RP scale.
+private struct TierBands: View {
+    let low: Int64
+    let high: Int64
+
+    var body: some View {
+        GeometryReader { proxy in
+            let span = CGFloat(high - low)
+            ForEach(RankSystem.tiers, id: \.name) { tier in
+                let bottom = max(low, tier.minPoints)
+                // Tiers run up to the next tier's start; the top tier has no ceiling.
+                let top = tier.maxPoints >= high ? high : tier.maxPoints + 1
+                if top > bottom {
+                    let height = CGFloat(top - bottom) / span * proxy.size.height
+                    TOTLColor.tier(tier.name).opacity(0.3)
+                        .frame(width: proxy.size.width, height: height)
+                        .offset(y: CGFloat(high - top) / span * proxy.size.height)
+                }
+            }
         }
+        .accessibilityHidden(true)
     }
 }
 
-/// RP over the season. Tier starts are the y-axis gridlines, labelled with the tier name.
+/// RP over the season, on tier-colored bands. Tier starts are the y-axis gridlines, labelled with the tier name.
 /// Deliberately plain Swift Charts (one line series, one point series with unique ids, no
 /// annotations) to stay clear of Charts rendering bugs.
 private struct JourneyChart: View {
@@ -297,30 +328,40 @@ private struct JourneyChart: View {
             ForEach(journey.points) { point in
                 LineMark(x: .value("Date", point.date), y: .value("RP", point.rankPoints),
                          series: .value("Series", "RP"))
-                    .foregroundStyle(Color.blue)
+                    .foregroundStyle(TOTLColor.text)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5))
             }
             ForEach(dots) { dot in
                 PointMark(x: .value("Date", dot.date), y: .value("RP", dot.rankPoints))
-                    .foregroundStyle(dot.gained ? Color.green : Color.red)
-                    .symbolSize(dot.isMVP ? 110 : 40)
+                    .foregroundStyle(dot.gained ? TOTLColor.positive : TOTLColor.negative)
+                    .symbol(dot.gained ? BasicChartSymbolShape.circle : BasicChartSymbolShape.diamond)
+                    .symbolSize(dot.isMVP ? 150 : 60)
             }
         }
         .chartYScale(domain: low...high)
+        .chartXScale(range: .plotDimension(padding: 14))
+        .chartPlotStyle { plot in
+            plot.background(TierBands(low: low, high: high))
+        }
         .chartYAxis {
             AxisMarks(position: .leading, values: tierStarts) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .foregroundStyle(TOTLColor.textMuted.opacity(0.6))
                 AxisValueLabel {
                     if let rp = value.as(Int64.self) {
-                        Text(RankSystem.rankName(for: rp)).font(.caption2)
+                        Text(RankSystem.rankName(for: rp))
+                            .font(TOTLFont.label(13)).foregroundColor(TOTLColor.text)
                     }
                 }
             }
-            AxisMarks(position: .trailing)
+            AxisMarks(position: .trailing) { _ in
+                AxisValueLabel().font(TOTLFont.label(13)).foregroundStyle(TOTLColor.textMuted)
+            }
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine()
                 AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                    .font(TOTLFont.label(13)).foregroundStyle(TOTLColor.textMuted)
             }
         }
     }

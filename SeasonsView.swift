@@ -17,58 +17,59 @@ struct SeasonsView: View {
     private var active: Season? { seasons.first { $0.isActive } }
 
     var body: some View {
-        Form {
-            Section(header: Text("Current Season")) {
+        BrandForm {
+            Section(header: BrandSectionHeader("Current Season")) {
                 if let active {
-                    Text(active.name ?? "Season").font(.headline)
+                    Text(active.name ?? "Season")
+                        .font(TOTLFont.heading(28)).foregroundColor(TOTLColor.text)
                     Text("Started \(Self.format(active.startDate))")
                     Text("Scheduled end \(Self.format(active.endDate))")
                     Text("\((active.matches as? Set<Match>)?.count ?? 0) games recorded")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(TOTLColor.textMuted)
                     if SeasonManager.isPastScheduledEnd(active) {
                         Label("The scheduled \(CompetitiveRules.seasonLengthMonths) months are up.", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundColor(.orange)
+                            .foregroundColor(TOTLColor.warning)
                     }
                 } else {
                     Text("No season yet. Season 1 starts automatically with the first recorded game, or start it now.")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(TOTLColor.textMuted)
                 }
 
                 Button(active == nil ? "Start Season 1" : "Start New Season", role: active == nil ? ButtonRole?.none : .destructive) {
                     confirmNewSeason = true
                 }
+                .foregroundColor(active == nil ? TOTLColor.accent : TOTLColor.negative)
                 .accessibilityIdentifier("startSeasonButton")
             }
 
-            Section(header: Text("How a new season works")) {
+            Section(header: BrandSectionHeader("How a new season works")) {
                 Text("Every player drops \(CompetitiveRules.softResetTierDrop) tiers, to the bottom of that tier (e.g. Gold II → Silver II). Final standings and everyone's RP are saved first, so the old season stays viewable. Everyone then plays \(CompetitiveRules.placementGames) placement games worth \(CompetitiveRules.placementMultiplier)× RP and appears on the leaderboard once placed.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.footnote)
+                    .foregroundColor(TOTLColor.textMuted)
             }
 
             if !message.isEmpty {
                 Label(message, systemImage: messageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
-                    .foregroundColor(messageIsError ? .red : .green)
+                    .foregroundColor(messageIsError ? TOTLColor.negative : TOTLColor.positive)
             }
 
             let past = seasons.filter { !$0.isActive }
             if !past.isEmpty {
-                Section(header: Text("Past Seasons")) {
+                Section(header: BrandSectionHeader("Past Seasons")) {
                     ForEach(past, id: \.objectID) { season in
                         NavigationLink(value: DashboardRoute.seasonStandings(season: season)) {
                             VStack(alignment: .leading) {
                                 Text(season.name ?? "Season")
+                                    .font(TOTLFont.heading(20)).foregroundColor(TOTLColor.text)
                                 Text("\(Self.format(season.startDate)) – \(Self.format(season.endDate))")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .font(.footnote)
+                                    .foregroundColor(TOTLColor.textMuted)
                             }
                         }
                     }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Seasons")
         .confirmationDialog(
             active == nil

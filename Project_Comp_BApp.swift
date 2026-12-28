@@ -8,6 +8,8 @@ struct Project_Comp_BApp: App {
         context: PersistenceController.shared.container.viewContext
     )
 
+    init() { BrandAppearance.apply() }
+
     var body: some Scene {
         WindowGroup {
             if let storeError {
@@ -30,20 +32,25 @@ struct DataRecoveryView: View {
     @State private var result: String?
 
     var body: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "externaldrive.badge.exclamationmark")
-                .font(.system(size: 48))
-                .foregroundColor(.orange)
-            Text("TOTL couldn't open its data").font(.title2).bold()
-            Text("This can happen after an update. Try closing and reopening the app first. If it keeps happening, you can start fresh: your current data is copied to a backup folder on this device first.")
-                .multilineTextAlignment(.center)
-                .foregroundColor(.secondary)
-            Text(message).font(.caption).foregroundColor(.secondary).multilineTextAlignment(.center)
-            if let result { Text(result).foregroundColor(.red).multilineTextAlignment(.center) }
-            Button("Back Up and Start Fresh", role: .destructive) { confirmReset = true }
-                .buttonStyle(.borderedProminent)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Image("TOTLLogo").resizable().scaledToFit().frame(width: 180).accessibilityLabel("TOTL")
+                    .padding(.bottom, 12)
+                Text("TOTL couldn't open its data")
+                    .font(TOTLFont.heading(34, relativeTo: .title)).foregroundColor(TOTLColor.text)
+                    .accessibilityAddTraits(.isHeader)
+                Text("This can happen after an update. Try closing and reopening the app first. If it keeps happening, you can start fresh: your current data is copied to a backup folder on this device first.")
+                    .foregroundColor(TOTLColor.text)
+                Text(message).font(.footnote).foregroundColor(TOTLColor.textMuted)
+                if let result { BrandMessage(text: result) }
+                Button("Back Up and Start Fresh") { confirmReset = true }
+                    .buttonStyle(.brandPrimary)
+                    .accessibilityLabel("Back Up and Start Fresh")
+            }
+            .padding(24)
+            .padding(.top, 24)
         }
-        .padding(32)
+        .brandScreen()
         .confirmationDialog("Start fresh?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Back Up and Start Fresh", role: .destructive) { reset() }
             Button("Cancel", role: .cancel) {}

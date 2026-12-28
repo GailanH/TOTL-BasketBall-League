@@ -4,9 +4,9 @@ import SwiftUI
 enum Podium {
     static func color(for place: Int) -> Color? {
         switch place {
-        case 1: return Color(red: 0.85, green: 0.65, blue: 0.13)   // gold
-        case 2: return Color(red: 0.62, green: 0.65, blue: 0.70)   // silver
-        case 3: return Color(red: 0.72, green: 0.45, blue: 0.20)   // bronze
+        case 1: return Color(brandHex: 0xD9A621)   // gold
+        case 2: return Color(brandHex: 0xA3AAB4)   // silver
+        case 3: return Color(brandHex: 0xB87333)   // bronze
         default: return nil
         }
     }
@@ -34,7 +34,7 @@ struct PodiumCelebrationBanner: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
 
-    private var color: Color { Podium.color(for: place) ?? .accentColor }
+    private var color: Color { Podium.color(for: place) ?? TOTLColor.text }
 
     private var headline: String {
         switch place {
@@ -54,38 +54,35 @@ struct PodiumCelebrationBanner: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 8) {
-                Image(systemName: "medal.fill")
-                    .font(.system(size: 54))
-                    .foregroundStyle(color.gradient)
-                    .shadow(color: color.opacity(0.6), radius: 10)
-                    .scaleEffect(appeared || reduceMotion ? 1 : 0.4)
-                    .rotationEffect(.degrees(appeared || reduceMotion ? 0 : -25))
-
-                Text(headline)
-                    .font(.title).bold()
-                Text(subline)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                Text("\(rank) · \(rankPoints) RP")
-                    .font(.headline)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
-                    .background(color.opacity(0.18))
-                    .clipShape(Capsule())
-                StandingGaps(standing: standing)
-                    .padding(.top, 2)
+            VStack(spacing: 0) {
+                BrandLine(color: color, height: 6)
+                VStack(spacing: 8) {
+                    Image(systemName: "medal.fill")
+                        .font(.system(size: 50))
+                        .foregroundStyle(color)
+                        .scaleEffect(appeared || reduceMotion ? 1 : 0.4)
+                        .rotationEffect(.degrees(appeared || reduceMotion ? 0 : -25))
+                        .accessibilityHidden(true)
+                    Text(headline)
+                        .font(TOTLFont.display(44)).textCase(.uppercase)
+                        .foregroundColor(TOTLColor.text)
+                        .accessibilityLabel(headline)
+                    Text(subline)
+                        .font(.subheadline)
+                        .foregroundColor(TOTLColor.textMuted)
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: 10) {
+                        TierBadge(rankName: rank, size: 18)
+                        Text("\(rankPoints) RP")
+                            .font(TOTLFont.display(24, relativeTo: .title2)).foregroundColor(TOTLColor.text)
+                    }
+                    StandingGaps(standing: standing)
+                }
+                .padding(.vertical, 18)
+                .padding(.horizontal)
             }
-            .padding(.vertical, 20)
-            .padding(.horizontal)
             .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(LinearGradient(colors: [color.opacity(0.28), color.opacity(0.08)],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-            )
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(color.opacity(0.7), lineWidth: 2))
+            .cardStyle()
 
             if !reduceMotion {
                 ConfettiBurst(accent: color)
@@ -135,7 +132,7 @@ struct ConfettiBurst: View {
         }
         .onAppear {
             start = Date()
-            let palette: [Color] = [accent, .red, .blue, .green, .orange, .purple, .yellow]
+            let palette: [Color] = [accent, accent, TOTLColor.orange, TOTLColor.maple, TOTLColor.text]
             pieces = (0..<70).map { _ in
                 Piece(x: .random(in: 0...1), delay: .random(in: 0...0.8), speed: .random(in: 0.35...0.7),
                       drift: .random(in: 0...6), spin: .random(in: -8...8), size: .random(in: 6...11),
@@ -151,7 +148,7 @@ struct StandingGaps: View {
     let standing: LeaderboardStanding
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             if let above = standing.above {
                 Label("\(above.gap) RP behind #\(above.place) \(above.username)", systemImage: "arrow.up")
             }
@@ -159,8 +156,8 @@ struct StandingGaps: View {
                 Label("\(below.gap) RP ahead of #\(below.place) \(below.username)", systemImage: "arrow.down")
             }
         }
-        .font(.caption)
-        .foregroundColor(.secondary)
+        .font(.footnote)
+        .foregroundColor(TOTLColor.textMuted)
         .labelStyle(.titleAndIcon)
     }
 }
@@ -171,30 +168,28 @@ struct StandingCard: View {
     let seasonName: String
 
     var body: some View {
-        VStack(spacing: 10) {
-            Text("Your Standing · \(seasonName)")
-                .font(.caption).bold()
-                .foregroundColor(.secondary)
-                .textCase(.uppercase)
-
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("#\(standing.place)")
-                    .font(.system(size: 44, weight: .heavy, design: .rounded))
-                Text("of \(standing.totalPlayers)")
-                    .font(.title3)
-                    .foregroundColor(.secondary)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                BrandEyebrow("Your Standing")
+                Spacer()
+                TierBadge(rankName: standing.rank, size: 16)
             }
-
-            Text("\(standing.rank) · \(standing.rankPoints) RP")
-                .font(.headline)
-
+            HStack(alignment: .lastTextBaseline, spacing: 8) {
+                Text("#\(standing.place)")
+                    .font(TOTLFont.display(52)).foregroundColor(TOTLColor.text)
+                Text("of \(standing.totalPlayers)")
+                    .font(TOTLFont.label(20, relativeTo: .title3)).foregroundColor(TOTLColor.textMuted)
+                Spacer(minLength: 8)
+                Text("\(standing.rankPoints) RP")
+                    .font(TOTLFont.display(30, relativeTo: .title)).foregroundColor(TOTLColor.text)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
             TierProgressBar(standing: standing)
             StandingGaps(standing: standing)
         }
-        .padding()
-        .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Color.accentColor.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.accentColor.opacity(0.5), lineWidth: 1.5))
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("standingCard")
     }
@@ -205,20 +200,12 @@ struct TierProgressBar: View {
     let standing: LeaderboardStanding
 
     var body: some View {
-        VStack(spacing: 4) {
-            ProgressView(value: standing.tierProgress)
-                .tint(Podium.color(for: standing.place) ?? .accentColor)
-            if let next = standing.nextTier {
-                Text("\(next.rpToGo) RP to \(next.name)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            } else {
-                Text("Top tier")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
+        VStack(alignment: .leading, spacing: 6) {
+            TierProgressLine(rankName: standing.rank, progress: standing.tierProgress)
+            Text(standing.nextTier.map { "\($0.rpToGo) RP to \($0.name)" } ?? "Top tier")
+                .font(.subheadline.weight(.medium))
+                .foregroundColor(TOTLColor.text)
         }
-        .padding(.horizontal, 24)
     }
 }
 
@@ -230,29 +217,27 @@ struct CompactStandingBar: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 10) {
-                if let medal = Podium.color(for: standing.place) {
-                    Image(systemName: "medal.fill").foregroundStyle(medal)
+            VStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    if let medal = Podium.color(for: standing.place) {
+                        Image(systemName: "medal.fill").foregroundStyle(medal)
+                    }
+                    Text("#\(standing.place)")
+                        .font(TOTLFont.display(24, relativeTo: .title2))
+                    TierBadge(rankName: standing.rank)
+                    Spacer()
+                    Text("\(standing.rankPoints) RP")
+                        .font(TOTLFont.display(20, relativeTo: .title3))
+                    Image(systemName: "arrow.down.circle")
+                        .foregroundColor(TOTLColor.textMuted)
                 }
-                Text("#\(standing.place)")
-                    .font(.headline.monospacedDigit())
-                Text("You · \(standing.rank)")
-                    .font(.subheadline)
-                Spacer()
-                Text("\(standing.rankPoints) RP")
-                    .font(.subheadline.monospacedDigit()).bold()
-                Image(systemName: "arrow.down.circle")
-                    .foregroundColor(.secondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundColor(TOTLColor.text)
+                .padding(.horizontal)
+                .frame(minHeight: 48)
+                TierProgressLine(rankName: standing.rank, progress: standing.tierProgress, height: 5)
             }
-            .foregroundColor(.primary)
-            .padding(.horizontal)
-            .padding(.vertical, 10)
-            .background(.ultraThinMaterial)
-            .overlay(alignment: .bottom) {
-                ProgressView(value: standing.tierProgress)
-                    .tint(Podium.color(for: standing.place) ?? .accentColor)
-                    .scaleEffect(x: 1, y: 0.6, anchor: .bottom)
-            }
+            .background(TOTLColor.card)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("You're number \(standing.place) of \(standing.totalPlayers), \(standing.rank), \(standing.rankPoints) RP. Show my row.")

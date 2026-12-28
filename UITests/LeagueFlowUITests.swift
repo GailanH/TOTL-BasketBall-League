@@ -428,4 +428,90 @@ final class LeagueFlowUITests: XCTestCase {
                       "New Competitive players should start in placement")
         snap("signup/dashboard-new-player")
     }
+
+    // MARK: Brand: every main screen in light and dark
+
+    func testBrandTourLight() { brandTour(.light, "light") }
+    func testBrandTourDark() { brandTour(.dark, "dark") }
+
+    /// Walks the main screens in one appearance, so light and dark can be reviewed side by side.
+    private func brandTour(_ appearance: XCUIDevice.Appearance, _ prefix: String) {
+        let original = XCUIDevice.shared.appearance
+        XCUIDevice.shared.appearance = appearance
+        addTeardownBlock { XCUIDevice.shared.appearance = original }
+
+        // Signed out.
+        launch([])
+        XCTAssertTrue(app.buttons["Create Account"].waitForExistence(timeout: 10))
+        snap("\(prefix)/login")
+        tap(app.buttons["Create Account"])
+        XCTAssertTrue(app.buttons["Register"].waitForExistence(timeout: 5))
+        snap("\(prefix)/sign-up")
+
+        // A placed player outside the top 3, with games and an RSVP.
+        launch(["-loadSampleLeague", "-loginAs", "jaylen_w"])
+        XCTAssertTrue(app.staticTexts["Welcome, jaylen_w!"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["homeStandingCard"].exists, "No standing card on Home")
+        snap("\(prefix)/home")
+        XCTAssertTrue(find(app.descendants(matching: .any)["lastGameCard"].firstMatch), "No last game on Home")
+        drag(by: 1); drag(by: 1)
+        snap("\(prefix)/home-lower")
+        openTab("Nights")
+        XCTAssertTrue(app.descendants(matching: .any)["gameNightRow"].firstMatch.waitForExistence(timeout: 5))
+        snap("\(prefix)/nights")
+        tap(app.descendants(matching: .any)["gameNightRow"].firstMatch)
+        XCTAssertTrue(app.descendants(matching: .any)["rsvpState"].firstMatch.waitForExistence(timeout: 5))
+        snap("\(prefix)/night-detail")
+        openTab("Ranks")
+        XCTAssertTrue(app.descendants(matching: .any)["standingCard"].firstMatch.waitForExistence(timeout: 5))
+        snap("\(prefix)/leaderboard")
+        drag(by: 1); drag(by: 1); drag(by: 1)
+        snap("\(prefix)/leaderboard-lower")
+        tap(app.buttons["My Rank"])
+        XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
+        snap("\(prefix)/my-rank")
+        openTab("Profile")
+        snap("\(prefix)/profile")
+        for (row, name) in [("Player Overview", "overview"), ("Season History", "season-history"),
+                            ("Coaching Sessions", "coaching"), ("Edit Profile", "edit-profile"),
+                            ("Notifications", "notifications")] {
+            tap(app.buttons[row])
+            XCTAssertTrue(app.navigationBars["Profile"].waitForNonExistence(timeout: 5), "\(row) didn't open")
+            snap("\(prefix)/\(name)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.buttons["Player Overview"].waitForExistence(timeout: 5))
+        }
+
+        // Staff.
+        launch(["-seedDemoData", "-loadSampleLeague", "-loginAs", "coach_demo"])
+        XCTAssertTrue(app.staticTexts["Welcome, coach_demo!"].waitForExistence(timeout: 10))
+        openTab("Staff")
+        snap("\(prefix)/staff")
+        for (row, title, name) in [("Record Game", "Record Game", "record-game"), ("Venues", "Venues", "venues"),
+                                   ("Seasons", "Seasons", "seasons")] {
+            tap(app.buttons[row])
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5), "\(row) didn't open")
+            snap("\(prefix)/\(name)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.navigationBars["Staff"].waitForExistence(timeout: 5))
+        }
+        tap(app.buttons["Edit Player Accounts"])
+        XCTAssertTrue(app.navigationBars["Edit Player Accounts"].waitForExistence(timeout: 5))
+        snap("\(prefix)/accounts")
+        tap(app.buttons.containing(NSPredicate(format: "label CONTAINS 'bree_c'")).firstMatch)
+        XCTAssertTrue(app.navigationBars["bree_c"].waitForExistence(timeout: 5))
+        snap("\(prefix)/account-detail")
+        app.navigationBars["bree_c"].buttons["Done"].tap()
+        app.navigationBars["Edit Player Accounts"].buttons.element(boundBy: 0).tap()
+        tap(app.buttons["Game Nights"])
+        XCTAssertTrue(app.navigationBars["Game Nights"].waitForExistence(timeout: 5))
+        snap("\(prefix)/manage-nights")
+        tap(app.buttons["newGameNight"])
+        XCTAssertTrue(app.navigationBars["New Game Night"].waitForExistence(timeout: 5))
+        snap("\(prefix)/night-editor")
+        app.navigationBars["New Game Night"].buttons["Close"].tap()
+        tap(app.descendants(matching: .any)["manageNightRow"].firstMatch)
+        XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5))
+        snap("\(prefix)/roster")
+    }
 }

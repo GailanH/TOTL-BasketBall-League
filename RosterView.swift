@@ -32,7 +32,7 @@ struct RosterView: View {
     }
 
     var body: some View {
-        List {
+        BrandList {
             if let night {
                 headerSection(night)
                 closeSection(night)
@@ -41,11 +41,9 @@ struct RosterView: View {
                 if !roster.waitlist.isEmpty { waitlistSection }
                 if !isClosed { nextGameSection }
             } else {
-                Text("This game night no longer exists.").foregroundColor(.secondary)
+                Text("This game night no longer exists.").foregroundColor(TOTLColor.textMuted)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Roster")
         .toolbar {
             if night != nil {
@@ -86,15 +84,16 @@ struct RosterView: View {
     private func headerSection(_ night: GameNightRecord) -> some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                Text(GameNightFormat.dayAndTimes(night)).font(.headline)
+                Text(GameNightFormat.dayAndTimes(night))
+                    .font(TOTLFont.heading(24)).foregroundColor(TOTLColor.text)
                     .strikethrough(night.isCancelled)
                 Text(night.venue.name).font(.subheadline)
                 HStack {
                     if night.displayStatus() != .scheduled { StatusBadge(status: night.displayStatus()) }
-                    Text(night.availabilityText).font(.caption).foregroundColor(.secondary)
+                    Text(night.availabilityText).font(.footnote).foregroundColor(TOTLColor.textMuted)
                         .accessibilityIdentifier("rosterAvailability")
                 }
-                Text(checkInNote(night)).font(.caption).foregroundColor(.secondary)
+                Text(checkInNote(night)).font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
         }
     }
@@ -104,12 +103,12 @@ struct RosterView: View {
     @ViewBuilder
     private func closeSection(_ night: GameNightRecord) -> some View {
         if let attendance = night.attendance {
-            Section(header: Text("Night Closed")) {
+            Section(header: BrandSectionHeader("Night Closed")) {
                 Text(attendance.text).font(.subheadline)
                     .accessibilityIdentifier("attendanceSummary")
                 if attendance.attended - attendance.walkIns + attendance.noShows > 0 {
                     Text("\(Int((attendance.showRate * 100).rounded()))% of RSVPs showed up · capacity \(attendance.capacity)")
-                        .font(.caption).foregroundColor(.secondary)
+                        .font(.footnote).foregroundColor(TOTLColor.textMuted)
                 }
                 Button("Reopen Night", action: reopenNight)
                     .accessibilityIdentifier("reopenNight")
@@ -129,21 +128,21 @@ struct RosterView: View {
     }
 
     private var noShowSection: some View {
-        Section(header: Text("No-shows (\(roster.noShows.count))")) {
+        Section(header: BrandSectionHeader("No-shows (\(roster.noShows.count))")) {
             ForEach(roster.noShows) { rsvp in
                 HStack {
                     Text(rsvp.username)
                     Spacer()
-                    Text(rsvp.rank).font(.caption).foregroundColor(.secondary)
+                    Text(rsvp.rank).font(.footnote).foregroundColor(TOTLColor.textMuted)
                 }
             }
         }
     }
 
     private func checkInSection(_ night: GameNightRecord) -> some View {
-        Section(header: Text("Players (\(roster.checkedIn.count) of \(roster.confirmed.count) checked in)")) {
+        Section(header: BrandSectionHeader("Players (\(roster.checkedIn.count) of \(roster.confirmed.count) checked in)")) {
             if roster.confirmed.isEmpty {
-                Text("No RSVPs yet.").foregroundColor(.secondary)
+                Text("No RSVPs yet.").foregroundColor(TOTLColor.textMuted)
             }
             ForEach(roster.confirmed) { rsvp in
                 confirmedRow(rsvp)
@@ -157,7 +156,7 @@ struct RosterView: View {
             .accessibilityIdentifier("addWalkIn")
             if night.spotsLeft == 0 && !night.isCancelled && !isClosed {
                 Text("The night is full. Raise the capacity (Edit) to add walk-ins.")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
         }
     }
@@ -169,7 +168,9 @@ struct RosterView: View {
             } label: {
                 Image(systemName: rsvp.isCheckedIn ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundColor(rsvp.isCheckedIn ? .green : .secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+                    .foregroundColor(rsvp.isCheckedIn ? TOTLColor.positive : TOTLColor.textMuted)
             }
             .buttonStyle(.borderless)
             .disabled(isClosed)
@@ -178,22 +179,16 @@ struct RosterView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(rsvp.username).font(.body)
+                    Text(rsvp.username).font(.body.weight(.semibold)).foregroundColor(TOTLColor.text)
                     if rsvp.isWalkIn {
-                        Text("Walk-in").font(.caption2).bold()
-                            .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(Color.purple.opacity(0.15)).foregroundColor(.purple)
-                            .clipShape(Capsule())
+                        BrandTag(text: "Walk-in")
                     }
                     if rsvp.isLate {
-                        Text("Late").font(.caption2).bold()
-                            .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(Color.orange.opacity(0.15)).foregroundColor(.orange)
-                            .clipShape(Capsule())
+                        BrandTag(text: "Late", color: TOTLColor.warning)
                             .accessibilityIdentifier("late-\(rsvp.username)")
                     }
                 }
-                Text(caption(rsvp)).font(.caption).foregroundColor(.secondary)
+                Text(caption(rsvp)).font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
             Spacer()
             if rsvp.isCheckedIn && !isClosed {
@@ -201,7 +196,10 @@ struct RosterView: View {
                     toggleSelection(rsvp.username)
                 } label: {
                     Image(systemName: selected.contains(rsvp.username) ? "basketball.fill" : "basketball")
-                        .foregroundColor(selected.contains(rsvp.username) ? .orange : .secondary)
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                        .foregroundColor(selected.contains(rsvp.username) ? TOTLColor.accent : TOTLColor.textMuted)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(selected.contains(rsvp.username) ? "In next game: \(rsvp.username)" : "Add \(rsvp.username) to next game")
@@ -211,14 +209,14 @@ struct RosterView: View {
     }
 
     private var waitlistSection: some View {
-        Section(header: Text("Waitlist (\(roster.waitlist.count))"),
+        Section(header: BrandSectionHeader("Waitlist (\(roster.waitlist.count))"),
                 footer: Text("The first player in line moves up automatically when someone cancels or capacity goes up.")) {
             ForEach(Array(roster.waitlist.enumerated()), id: \.element.id) { index, rsvp in
                 HStack {
-                    Text("#\(index + 1)").font(.caption).bold().foregroundColor(.orange).frame(width: 28)
+                    Text("#\(index + 1)").font(TOTLFont.display(16, relativeTo: .body)).foregroundColor(TOTLColor.text).frame(minWidth: 28, alignment: .leading)
                     Text(rsvp.username)
                     Spacer()
-                    Text(rsvp.rank).font(.caption).foregroundColor(.secondary)
+                    Text(rsvp.rank).font(.footnote).foregroundColor(TOTLColor.textMuted)
                 }
             }
         }
@@ -227,7 +225,7 @@ struct RosterView: View {
     @ViewBuilder
     private var nextGameSection: some View {
         let checkedIn = roster.checkedIn.map(\.username)
-        Section(header: Text("Next Game (\(selected.count) selected)"),
+        Section(header: BrandSectionHeader("Next Game (\(selected.count) selected)"),
                 footer: Text("Tap the ball next to checked-in players to pick who plays next. Suggest Teams splits them by RP; tap a player to move them to the other team.")) {
             HStack {
                 Button("Select All Checked In") {
@@ -253,10 +251,11 @@ struct RosterView: View {
             if let split {
                 teamList("Team A", split.teamA, toOther: true)
                 teamList("Team B", split.teamB, toOther: false)
-                Text(balanceText(split)).font(.caption).foregroundColor(.secondary)
+                Text(balanceText(split)).font(.footnote).foregroundColor(TOTLColor.textMuted)
                     .accessibilityIdentifier("teamBalance")
                 NavigationLink(value: DashboardRoute.recordGame(GamePrefill(nightID: nightID, teamA: split.teamA, teamB: split.teamB))) {
-                    Label("Record This Game", systemImage: "square.and.pencil").bold()
+                    Label("Record This Game", systemImage: "square.and.pencil")
+                        .font(TOTLFont.heading(20)).foregroundColor(TOTLColor.accent)
                 }
                 .disabled(split.teamA.isEmpty || split.teamB.isEmpty)
                 .accessibilityIdentifier("recordThisGame")
@@ -266,20 +265,21 @@ struct RosterView: View {
 
     private func teamList(_ title: String, _ members: [String], toOther fromA: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("\(title) · \(total(members)) RP").font(.subheadline).bold()
+            Text("\(title) · \(total(members)) RP")
+                .font(TOTLFont.heading(20)).foregroundColor(TOTLColor.text)
             ForEach(members, id: \.self) { name in
                 Button {
                     move(name, fromA: fromA)
                 } label: {
                     HStack {
-                        Text(name)
+                        Text(name).foregroundColor(TOTLColor.text)
                         Spacer()
-                        Text(rankText(name)).font(.caption).foregroundColor(.secondary)
-                        Image(systemName: fromA ? "arrow.down" : "arrow.up").font(.caption).foregroundColor(.secondary)
+                        Text(rankText(name)).font(.footnote).foregroundColor(TOTLColor.textMuted)
+                        Image(systemName: fromA ? "arrow.down" : "arrow.up").font(.footnote).foregroundColor(TOTLColor.textMuted)
                     }
                 }
                 .buttonStyle(.borderless)
-                .foregroundColor(.primary)
+                .foregroundColor(TOTLColor.text)
                 .accessibilityIdentifier("team-\(name)")
             }
         }
@@ -403,17 +403,20 @@ struct WalkInPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(filtered) { member in
-                Button {
-                    add(member.username)
-                } label: {
-                    HStack {
-                        Text(member.username).foregroundColor(.primary)
-                        Spacer()
-                        Text(member.rank).font(.caption).foregroundColor(.secondary)
+            BrandList {
+                ForEach(filtered) { member in
+                    Button {
+                        add(member.username)
+                    } label: {
+                        HStack {
+                            Text(member.username).foregroundColor(TOTLColor.text)
+                            Spacer()
+                            TierBadge(rankName: member.rank)
+                        }
+                        .frame(minHeight: 32)
                     }
+                    .accessibilityIdentifier("walkIn-\(member.username)")
                 }
-                .accessibilityIdentifier("walkIn-\(member.username)")
             }
             .searchable(text: $search)
             .navigationTitle("Add Walk-in")

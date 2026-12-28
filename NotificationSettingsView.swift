@@ -12,12 +12,12 @@ struct NotificationSettingsView: View {
     @State private var status: UNAuthorizationStatus = .notDetermined
 
     var body: some View {
-        Form {
+        BrandForm {
             Section {
                 switch status {
                 case .denied:
                     Label("Notifications are off for TOTL in iPhone Settings.", systemImage: "bell.slash")
-                        .foregroundColor(.orange)
+                        .foregroundColor(TOTLColor.warning)
                     Button("Open Settings") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
@@ -34,7 +34,7 @@ struct NotificationSettingsView: View {
                 }
             }
 
-            Section(header: Text("Game Night Reminders"),
+            Section(header: BrandSectionHeader("Game Night Reminders"),
                     footer: Text("Reminders say when and where, with the venue's parking notes. Tapping one opens that night. If staff change a night, your reminders update next time you open the app.")) {
                 Toggle("Remind me about nights I'm in", isOn: $preferences.enabled)
                     .accessibilityIdentifier("remindersEnabled")
@@ -44,8 +44,6 @@ struct NotificationSettingsView: View {
                     .disabled(!preferences.enabled)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Notifications")
         .task { await refresh() }
         .onChange(of: preferences) { newValue in

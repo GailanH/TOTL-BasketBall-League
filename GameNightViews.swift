@@ -32,25 +32,30 @@ struct UpcomingGameNightsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Upcoming Game Nights").font(.headline)
+                BrandHeading("Upcoming Game Nights")
                 Spacer()
                 if !nights.isEmpty {
                     NavigationLink("See all", value: DashboardRoute.upcomingGameNights)
-                        .font(.subheadline)
+                        .font(TOTLFont.label(18, relativeTo: .subheadline))
+                        .foregroundColor(TOTLColor.accent)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                 }
             }
 
             if let loadError {
-                Text(loadError).font(.caption).foregroundColor(.red)
+                Text(loadError).font(.footnote).foregroundColor(TOTLColor.negative)
             } else if nights.isEmpty {
                 Text("No game nights scheduled yet. Check back soon. New nights show up here with the time and place.")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(TOTLColor.textMuted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
                     .cardStyle()
             } else {
-                ForEach(nights.prefix(LeagueSettings.dashboardUpcomingCount)) { night in
+                if let next = nights.first {
+                    NextGameNightCard(night: next, myState: myStates[next.id], viewer: viewer)
+                }
+                ForEach(nights.prefix(LeagueSettings.dashboardUpcomingCount).dropFirst()) { night in
                     NavigationLink(value: DashboardRoute.gameNight(id: night.id)) {
                         GameNightRow(night: night, myState: myStates[night.id])
                     }
@@ -88,45 +93,70 @@ struct GameNightRow: View {
 
     var body: some View {
         let status = night.displayStatus()
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 0) {
-                Text(monthAbbrev).font(.caption2).bold().foregroundColor(.red)
-                Text(dayNumber).font(.title2).bold()
-            }
-            .frame(width: 44)
+        HStack(alignment: .top, spacing: 14) {
+            DateTile(date: night.startDate)
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(GameNightFormat.dayAndTimes(night))
-                    .font(.subheadline).bold()
+                    .font(TOTLFont.heading(20, relativeTo: .headline))
+                    .foregroundColor(TOTLColor.text)
                     .strikethrough(status == .cancelled)
-                Text(night.venue.name).font(.subheadline)
-                Text(night.venue.shortAddress).font(.caption).foregroundColor(.secondary)
-                HStack(spacing: 8) {
-                    if status != .scheduled {
+                Text(night.venue.name).font(.subheadline).foregroundColor(TOTLColor.text)
+                Text(night.venue.shortAddress).font(.footnote).foregroundColor(TOTLColor.textMuted)
+                if status == .scheduled || status == .full {
+                    Text(night.availabilityText).font(.footnote).foregroundColor(TOTLColor.textMuted)
+                }
+                HStack(spacing: 6) {
+                    if status == .cancelled || status == .completed || (status == .full && MyRSVPBadge(state: myState) == nil) {
                         StatusBadge(status: status)
                     }
                     if let badge = MyRSVPBadge(state: myState) { badge }
-                    if status == .scheduled || status == .full {
-                        Text(night.availabilityText).font(.caption).foregroundColor(.secondary)
-                    }
                 }
             }
-            Spacer()
-            Image(systemName: "chevron.right").foregroundColor(.secondary).font(.caption)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").foregroundColor(TOTLColor.textMuted)
+                .font(.caption.weight(.semibold)).padding(.top, 4)
         }
-        .padding()
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("gameNightRow")
     }
+}
 
-    private var monthAbbrev: String {
-        let f = DateFormatter(); f.timeZone = LeagueSettings.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "MMM"
-        return f.string(from: night.startDate).uppercased()
+/// The day as a calendar tile: month over an Anton number, in league time.
+struct DateTile: View {
+    let date: Date
+    @ScaledMetric(relativeTo: .title) private var width: CGFloat = 50
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(month)
+                .font(TOTLFont.label(14)).tracking(1)
+                .foregroundColor(TOTLColor.background)
+                .frame(maxWidth: .infinity).padding(.vertical, 2)
+                .background(TOTLColor.text)
+            Text(day)
+                .font(TOTLFont.display(26, relativeTo: .title))
+                .foregroundColor(TOTLColor.text)
+                .padding(.vertical, 3)
+        }
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .frame(width: width)
+        .background(TOTLColor.background)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(TOTLColor.hairline, lineWidth: 1))
+        .accessibilityHidden(true)
     }
-    private var dayNumber: String {
-        String(LeagueSettings.calendar.component(.day, from: night.startDate))
+
+    private var month: String {
+        let f = DateFormatter(); f.timeZone = LeagueSettings.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "MMM"
+        return f.string(from: date).uppercased()
+    }
+    private var day: String {
+        String(LeagueSettings.calendar.component(.day, from: date))
     }
 }
 
@@ -138,26 +168,20 @@ struct MyRSVPBadge: View {
     init?(state: MyRSVPState?) {
         switch state {
         case .confirmed(let checkedIn):
-            text = checkedIn ? "Checked in" : "You're in"; color = .green
+            text = checkedIn ? "Checked in" : "You're in"; color = TOTLColor.positive
         case .waitlisted(let position):
-            text = "Waitlist #\(position)"; color = .orange
+            text = "Waitlist #\(position)"; color = TOTLColor.warning
         case .noShow:
-            text = "No-show"; color = .red
+            text = "No-show"; color = TOTLColor.negative
         case .sittingOut:
-            text = "Sitting out"; color = .red
+            text = "Sitting out"; color = TOTLColor.negative
         case .some(MyRSVPState.none), nil:
             return nil
         }
     }
 
     var body: some View {
-        Text(text)
-            .font(.caption).bold()
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.15))
-            .foregroundColor(color)
-            .clipShape(Capsule())
+        BrandTag(text: text, color: color)
     }
 }
 
@@ -165,21 +189,14 @@ struct StatusBadge: View {
     let status: GameNightStatus
 
     var body: some View {
-        Text(status.label)
-            .font(.caption).bold()
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.15))
-            .foregroundColor(color)
-            .clipShape(Capsule())
+        BrandTag(text: status.label, color: color)
     }
 
     private var color: Color {
         switch status {
-        case .scheduled: return .blue
-        case .full: return .orange
-        case .cancelled: return .red
-        case .completed: return .gray
+        case .scheduled, .completed: return TOTLColor.textMuted
+        case .full: return TOTLColor.warning
+        case .cancelled: return TOTLColor.negative
         }
     }
 }
@@ -196,8 +213,9 @@ struct UpcomingGameNightsView: View {
         ScrollView {
             VStack(spacing: 12) {
                 if nights.isEmpty {
-                    Text("No game nights scheduled yet.")
-                        .foregroundColor(.secondary)
+                    Text("No game nights scheduled yet. New nights show up here with the time and place.")
+                        .foregroundColor(TOTLColor.textMuted)
+                        .multilineTextAlignment(.center)
                         .padding(.top, 40)
                 }
                 ForEach(nights) { night in
@@ -209,7 +227,7 @@ struct UpcomingGameNightsView: View {
             }
             .padding()
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .navigationTitle("Game Nights")
         .onAppear {
             nights = (try? store.upcomingGameNights(now: Date())) ?? []
@@ -240,11 +258,11 @@ struct GameNightDetailView: View {
                     .padding()
             } else {
                 Text("This game night no longer exists.")
-                    .foregroundColor(.secondary)
+                    .foregroundColor(TOTLColor.textMuted)
                     .padding(.top, 40)
             }
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .navigationTitle("Game Night")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: load)
@@ -294,72 +312,109 @@ struct GameNightDetailView: View {
             if status == .cancelled {
                 Label("This game night is cancelled.", systemImage: "xmark.octagon.fill")
                     .font(.headline)
-                    .foregroundColor(.red)
+                    .foregroundColor(TOTLColor.negative)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
-                    .background(Color.red.opacity(0.1))
+                    .background(TOTLColor.negative.opacity(0.12))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(GameNightFormat.day(night.startDate))
-                    .font(.title).bold()
+                    .font(TOTLFont.display(48)).textCase(.uppercase)
+                    .foregroundColor(TOTLColor.text)
+                    .strikethrough(status == .cancelled)
+                    .accessibilityLabel(GameNightFormat.day(night.startDate))
+                    .accessibilityAddTraits(.isHeader)
+                BrandLine().frame(width: 72).padding(.bottom, 4)
                 Text("\(GameNightFormat.time(night.startDate)) – \(GameNightFormat.time(night.endDate))")
-                    .font(.title3)
+                    .font(TOTLFont.heading(28)).foregroundColor(TOTLColor.text)
                 Text("San Antonio time")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                if status != .scheduled { StatusBadge(status: status) }
+                    .font(.footnote)
+                    .foregroundColor(TOTLColor.textMuted)
+                if status != .scheduled { StatusBadge(status: status).padding(.top, 4) }
             }
 
             if let viewer { rsvpCard(night, viewer: viewer) }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Label(night.venue.name, systemImage: "mappin.and.ellipse").font(.headline)
-                Text(night.venue.address).foregroundColor(.secondary)
-                if !night.venue.notes.isEmpty {
-                    Label(night.venue.notes, systemImage: "info.circle")
-                        .font(.subheadline)
-                        .padding(.top, 4)
-                }
+            VStack(alignment: .leading, spacing: 8) {
+                BrandEyebrow("Where")
+                Text(night.venue.name)
+                    .font(TOTLFont.heading(24)).foregroundColor(TOTLColor.text)
+                Text(night.venue.address).font(.subheadline).foregroundColor(TOTLColor.textMuted)
+                if !night.venue.notes.isEmpty { detailLine(night.venue.notes, icon: "info.circle") }
+                Rectangle().fill(TOTLColor.hairline).frame(height: 1).padding(.vertical, 4)
+                detailLine("\(night.courtsInUse) court\(night.courtsInUse == 1 ? "" : "s")", icon: "sportscourt")
+                if let season = night.seasonName { detailLine(season, icon: "trophy") }
+                if !night.notes.isEmpty { detailLine(night.notes, icon: "text.bubble") }
             }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Label("\(night.availabilityText) · \(night.courtsInUse) court\(night.courtsInUse == 1 ? "" : "s")", systemImage: "person.3")
-                if let season = night.seasonName {
-                    Label(season, systemImage: "trophy")
-                }
-                if !night.notes.isEmpty {
-                    Label(night.notes, systemImage: "text.bubble")
-                }
-            }
-            .font(.subheadline)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
 
             VStack(spacing: 10) {
                 if let url = night.venue.mapsURL {
                     Button {
                         openURL(url)
                     } label: {
-                        Label("Open in Maps", systemImage: "map").frame(maxWidth: .infinity)
+                        Label("Open in Maps", systemImage: "map")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .brandButton(primary: isConfirmed && status != .cancelled && status != .completed)
+                    .accessibilityLabel("Open in Maps")
                 }
 
                 if status != .cancelled && status != .completed {
                     Button {
                         showCalendar = true
                     } label: {
-                        Label("Add to Calendar", systemImage: "calendar.badge.plus").frame(maxWidth: .infinity)
+                        Label("Add to Calendar", systemImage: "calendar.badge.plus")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.brandSecondary)
+                    .accessibilityLabel("Add to Calendar")
                 }
 
                 ShareLink(item: GameNightFormat.shareText(night)) {
-                    Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    Label("Share", systemImage: "square.and.arrow.up")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.brandSecondary)
+                .accessibilityLabel("Share")
             }
-            .padding(.top, 6)
+        }
+    }
+
+    private var isConfirmed: Bool {
+        if case .confirmed = myState { return true }
+        return false
+    }
+
+    private func detailLine(_ text: String, icon: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: icon).foregroundColor(TOTLColor.textMuted).frame(width: 22)
+                .accessibilityHidden(true)
+            Text(text).foregroundColor(TOTLColor.text)
+        }
+        .font(.subheadline)
+    }
+
+    /// How full the night is.
+    private func capacityMeter(_ night: GameNightRecord) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(night.availabilityText)
+                    .font(TOTLFont.heading(22)).foregroundColor(TOTLColor.text)
+                Spacer()
+                Text("\(night.confirmedCount) going").font(.subheadline).foregroundColor(TOTLColor.textMuted)
+            }
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(TOTLColor.hairline)
+                    Rectangle().fill(TOTLColor.text)
+                        .frame(width: proxy.size.width * min(1, CGFloat(night.confirmedCount) / CGFloat(max(1, night.capacity))))
+                }
+            }
+            .frame(height: 8)
+            .clipShape(RoundedRectangle(cornerRadius: 2))
+            .accessibilityHidden(true)
         }
     }
 
@@ -369,56 +424,57 @@ struct GameNightDetailView: View {
     private func rsvpCard(_ night: GameNightRecord, viewer: NightViewer) -> some View {
         let refusal = RSVPPolicy.refusalToRSVP(night: night, membership: viewer.membership,
                                                alreadyActive: myState != .none, now: Date())
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
+            if night.displayStatus() == .scheduled || night.displayStatus() == .full { capacityMeter(night) }
             switch myState {
             case .confirmed(let checkedIn):
                 Label(checkedIn ? "You're checked in. Have a good run!" : "You're in.", systemImage: "checkmark.seal.fill")
-                    .font(.headline).foregroundColor(.green)
+                    .font(TOTLFont.heading(20, relativeTo: .headline)).foregroundColor(TOTLColor.positive)
                     .accessibilityIdentifier("rsvpState")
                 if !checkedIn && night.displayStatus() != .completed {
                     Text("Check in with staff when you get there. Can't make it? Cancel so someone on the waitlist gets your spot.")
-                        .font(.caption).foregroundColor(.secondary)
+                        .font(.footnote).foregroundColor(TOTLColor.textMuted)
                     cancelButton
                 }
             case .waitlisted(let position):
                 Label("You're #\(position) on the waitlist.", systemImage: "hourglass")
-                    .font(.headline).foregroundColor(.orange)
+                    .font(TOTLFont.heading(20, relativeTo: .headline)).foregroundColor(TOTLColor.warning)
                     .accessibilityIdentifier("rsvpState")
                 Text("If a spot opens up you move in automatically.")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
                 cancelButton
             case .sittingOut:
                 Label(RSVPPolicy.Refusal.sittingOut.localizedDescription, systemImage: "pause.circle.fill")
-                    .font(.subheadline).foregroundColor(.red)
+                    .font(.subheadline).foregroundColor(TOTLColor.negative)
                     .accessibilityIdentifier("rsvpState")
             case .noShow:
                 Label("You RSVP'd but didn't check in.", systemImage: "person.fill.xmark")
-                    .font(.headline).foregroundColor(.red)
+                    .font(TOTLFont.heading(20, relativeTo: .headline)).foregroundColor(TOTLColor.negative)
                     .accessibilityIdentifier("rsvpState")
                 Text("If you can't make a night, cancel ahead so someone on the waitlist gets your spot.")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
             case .none:
                 if let refusal, refusal != .alreadyIn {
                     Label(refusal.localizedDescription, systemImage: "info.circle")
-                        .font(.subheadline).foregroundColor(.secondary)
+                        .font(.subheadline).foregroundColor(TOTLColor.textMuted)
                         .accessibilityIdentifier("rsvpState")
                 } else {
                     Button(action: rsvp) {
-                        Label(night.spotsLeft > 0 ? "RSVP" : "Join Waitlist", systemImage: "hand.raised.fill")
-                            .frame(maxWidth: .infinity)
+                        Text(night.spotsLeft > 0 ? "RSVP" : "Join Waitlist")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(night.spotsLeft > 0 ? .green : .orange)
+                    .buttonStyle(.brandPrimary)
+                    .accessibilityLabel(night.spotsLeft > 0 ? "RSVP" : "Join Waitlist")
                     .accessibilityIdentifier("rsvpButton")
                     Text("RSVPs close \(GameNightFormat.day(RSVPPolicy.rsvpDeadline(for: night))) at \(GameNightFormat.time(RSVPPolicy.rsvpDeadline(for: night))).")
-                        .font(.caption).foregroundColor(.secondary)
+                        .font(.footnote).foregroundColor(TOTLColor.textMuted)
                 }
             }
             if viewer.isStaff {
                 NavigationLink(value: DashboardRoute.roster(nightID: night.id)) {
-                    Label("Roster & Check-in", systemImage: "list.bullet.clipboard").frame(maxWidth: .infinity)
+                    Label("Roster & Check-in", systemImage: "list.bullet.clipboard")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.brandSecondary)
+                .accessibilityLabel("Roster & Check-in")
                 .accessibilityIdentifier("openRoster")
             }
         }
@@ -431,9 +487,10 @@ struct GameNightDetailView: View {
         Button(role: .destructive) {
             confirmCancelRSVP = true
         } label: {
-            Text("Cancel RSVP").frame(maxWidth: .infinity)
+            Text("Cancel RSVP")
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.brandSecondary)
+        .accessibilityLabel("Cancel RSVP")
         .accessibilityIdentifier("cancelRSVP")
     }
 

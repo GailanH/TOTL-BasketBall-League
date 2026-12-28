@@ -12,13 +12,15 @@ struct PasswordField<Field: Hashable>: View {
 
     @State private var isRevealed = false
 
+    private var prompt: Text { Text(title).foregroundColor(TOTLColor.textMuted) }
+
     var body: some View {
         HStack {
             Group {
                 if isRevealed {
-                    TextField(title, text: $text)
+                    TextField(title, text: $text, prompt: prompt)
                 } else {
-                    SecureField(title, text: $text)
+                    SecureField(title, text: $text, prompt: prompt)
                 }
             }
             .textInputAutocapitalization(.never)
@@ -31,7 +33,9 @@ struct PasswordField<Field: Hashable>: View {
                 isRevealed.toggle()
             } label: {
                 Image(systemName: isRevealed ? "eye.slash" : "eye")
-                    .foregroundColor(.gray)
+                    .foregroundColor(TOTLColor.textMuted)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isRevealed ? "Hide password" : "Show password")

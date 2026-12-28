@@ -19,17 +19,17 @@ struct EditGameView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 if let match = game.match {
                     Section {
                         Text("\(Team(rawValue: game.team ?? "")?.displayName ?? "Team ?") · \(game.won ? "Won" : "Lost")\(game.award.map { " · \($0)" } ?? "")")
                         Text("Saving re-scores all \(MatchRecorder.games(in: match).count) players in this game.")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(TOTLColor.textMuted)
                     }
                 }
 
-                Section(header: Text("Stats")) {
+                Section(header: BrandSectionHeader("Stats")) {
                     TextField("Points", text: $points).keyboardType(.numberPad)
                     TextField("Rebounds", text: $rebounds).keyboardType(.numberPad)
                     TextField("Assists", text: $assists).keyboardType(.numberPad)
@@ -39,15 +39,14 @@ struct EditGameView: View {
 
                 if let errorMessage {
                     Label(errorMessage, systemImage: "xmark.circle.fill")
-                        .foregroundColor(.red)
+                        .foregroundColor(TOTLColor.negative)
                 }
 
                 Button("Save Changes") { save() }
-                    .buttonStyle(.borderedProminent)
+                    .brandFormAction()
+                    .accessibilityLabel("Save Changes")
                     .disabled(!MatchRecorder.isEditable(game, in: viewContext))
             }
-            .scrollContentBackground(.hidden)
-            .background(Color("AppBackground").ignoresSafeArea())
             .navigationTitle("Edit Game")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

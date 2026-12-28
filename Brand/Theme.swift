@@ -129,6 +129,7 @@ struct TierBadge: View {
             .background(TOTLColor.tier(rankName))
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(TOTLColor.textMuted.opacity(0.5), lineWidth: 1))
+            .accessibilityLabel(rankName)
     }
 }
 
