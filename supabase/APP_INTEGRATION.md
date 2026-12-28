@@ -29,7 +29,7 @@ Views already go through `GameNightStore` for venues, nights and RSVPs, so a `Su
 1. **The store becomes `async`.** Every protocol method becomes `async throws`, and views need loading and error states. Do this first, with Core Data still behind it, so it can be tested on its own.
 2. **Ids instead of usernames.** The server identifies players by UUID. Put `profileID` in `RSVPRecord` and `MemberSummary`.
 3. **The server's clock decides.** The `now:` parameters go away.
-4. **Errors.** A refusal arrives with a message that can be shown as is, plus a code in `hint` (`night_full`, `closed`, `sitting_out`, …) that maps to `RSVPPolicy.Refusal`. New ones: `waiver_needed`, `waiver_outdated`, `season_changed`.
+4. **Errors.** A refusal arrives with a message that can be shown as is, plus a code in `hint` (`night_full`, `closed`, `sitting_out`, `night_started`, …) that maps to `RSVPPolicy.Refusal`. New ones: `waiver_needed`, `waiver_outdated`, `season_changed`. `unknown_night` is `RecordError.unknownNight`.
 5. **Sign in by email.** Supabase signs people in by email, not username. A username lookup would expose emails. Password reset by email replaces staff reset codes. The app's "5 wrong passwords" lockout goes away; Supabase limits attempts per network address instead ([limits](https://supabase.com/docs/guides/auth/rate-limits)).
 6. **Sign-up.** Send this as user metadata: `username`, `membership`, `wants_staff_access`, `adult_confirmed`, `waiver_version`. Call `username_available` first, because Supabase may hide the server's own wording when a sign-up fails.
 7. **Deleting an account.** Ask for the password and sign in again before calling `delete_my_account`. The database can't check passwords.
@@ -68,19 +68,14 @@ Not designed yet: profile pictures (needs a storage bucket and rules), live in-g
 2. **Free or Pro when real players join?** Suggested: Pro ($25/month) from the first real waiver, for backups.
 3. **Sign in by email instead of username?** Suggested: yes.
 
-**League rules the server makes real.** The server currently does what the app does. Each of these can change.
+**League rules.** The server does what the app does. These can still change.
 
-4. **Cancelling late.** A player can cancel after RSVPs close, even mid-game-night, and avoid a no-show. The settings file says cancelling should stay open only "until the start". Suggested: stop it at the start, or count it as a late cancel.
-5. **Moving up late.** When someone cancels minutes before the start, the next waitlisted player is confirmed and becomes a no-show if they don't come. Suggested: stop moving people up at the RSVP cutoff and let staff add walk-ins.
-6. **Choosing Competitive.** Anyone can pick it at sign-up without paying or being approved. Should staff approve it?
-7. **Nights before Season 1.** Season 1 begins with the first recorded game. Nights created earlier belong to no season, so their no-shows and attendance stop counting. Suggested: start Season 1 by hand before posting nights.
-8. **Season change.** Nights already scheduled stay in the old season. Move them to the new one?
-9. **Losing Competitive.** A player moved to Casual or Deactivated keeps their upcoming spots. Free them?
-10. **Who can start a season?** Any staff member today. It resets everyone's rank, so administrators only may be safer.
+4. **Choosing Competitive.** Anyone can pick it at sign-up without paying or being approved. Should staff approve it?
+5. **Who can start a season?** Any staff member today. It resets everyone's rank, so administrators only may be safer.
 
 **Privacy and notifications**
 
-11. **Waiver records after deletion.** The record stays but the name and email are erased, so it no longer shows who signed. Ask the attorney.
-12. **Contact details.** Only administrators see members' email and phone. Should staff at the door see them too?
-13. **Push defaults.** Changes and results are on, new nights are off until someone opts in, and "you're in" is always sent. OK?
-14. **Leaderboard on the public website** shows usernames and RP. Should players be able to opt out?
+6. **Waiver records after deletion.** The record stays but the name and email are erased, so it no longer shows who signed. Ask the attorney.
+7. **Contact details.** Only administrators see members' email and phone. Should staff at the door see them too?
+8. **Push defaults.** Changes and results are on, new nights are off until someone opts in, and "you're in" is always sent. OK?
+9. **Leaderboard on the public website** shows usernames and RP. Should players be able to opt out?

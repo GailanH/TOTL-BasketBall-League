@@ -68,9 +68,27 @@ select t.at('2027-01-05 17:00-06');
 select t.refused('late', format('select public.rsvp(%L)', :'n'), 'closed', 'exactly at the cutoff it is closed');
 select t.at('2027-01-05 21:00:00.001-06');
 select t.refused('late', format('select public.rsvp(%L)', :'n'), 'night_over', 'after the end');
-select t.at('2027-01-05 20:00-06');
-select t.is(t.act('comp', format('select public.cancel_rsvp(%L)', :'n')), '{}', 'cancelling works during the night (as in Swift)');
-select t.is(t.status(:'n', 'comp'), 'cancelled', 'and it counts as cancelled');
+
+-- testNobodyMovesUpFromTheWaitlistOnceTheNightStarts
+select t.reset(); select t.people(3); select t.venue() \g /dev/null
+select t.night('2027-01-05 19:00-06', 1) as n \gset
+select t.at('2027-01-04 12:00-06'); select t.join(:'n', t.upto(1, 3));
+select t.at('2027-01-05 19:00-06');
+select t.refused('p_1', format('select public.cancel_rsvp(%L)', :'n'), 'night_started', 'exactly at the start it''s too late to cancel');
+select t.refused('ref', format('select public.cancel_rsvp(%L,%L)', :'n', t.uid('p_1')), 'night_started', 'for staff too');
+select t.is(t.act('p_2', format('select public.cancel_rsvp(%L)', :'n')), '{}', 'someone on the waitlist can still leave it');
+select t.is(t.status(:'n', 'p_1') || t.status(:'n', 'p_2') || t.status(:'n', 'p_3'), 'confirmedcancelledwaitlisted', 'nobody moved');
+select t.is(t.resize(:'n', 5) -> 'promoted', '[]'::jsonb, 'more capacity after the start moves nobody up');
+select t.is((select status from public.game_nights), 'scheduled', 'but the night shows open spots');
+select t.act('ref', format('select public.add_walk_in(%L,%L)', :'n', t.uid('p_3'))) \g /dev/null
+select t.is((select status || is_walk_in from public.rsvps where profile_id = t.uid('p_3')), 'confirmedfalse', 'staff can still let in a waitlisted player who is there');
+select t.night('2027-01-06 19:00-06', 1) as n2 \gset
+select t.join(:'n2', t.upto(1, 2));
+select t.at('2027-01-06 18:59:59.999-06');
+select t.is(t.act('ref', format('select public.cancel_rsvp(%L,%L)', :'n2', t.uid('p_1'))), '{p_2}', 'a moment before the start, cancelling and moving up still work');
+-- testCheckInIsRefusedOnACancelledNight
+select t.act('ref', format('select public.cancel_night(%L)', :'n2')) \g /dev/null
+select t.refused('ref', format('select public.check_in(%L,%L)', :'n2', t.uid('p_2')), 'cancelled_night', 'testCheckInIsRefusedOnACancelledNight');
 
 -- The waiver: no RSVP until the current version is accepted.
 select t.reset(); select t.signup('unsigned', '{"waiver_version":"old"}'); select t.venue() \g /dev/null
@@ -137,3 +155,21 @@ select t.refused('ref', $$select public.save_venue(null, 'Gym', 'x', null, null,
 select t.refused('ref', $$select public.save_venue(null, 'Gym', 'x', null, null, null, 0)$$, 'invalid_venue', 'venue needs a court');
 select t.act('ref', format($$select public.save_venue(%L, ' Ramirez ', '1523 Rigsby Ave', 29.4, -98.4, '', 2, 'Side door', true)$$, :'v')) \g /dev/null
 select t.is((select concat_ws('|', name, address, latitude, coalesce(map_url,'-'), notes, is_active) from public.venues where id = :'v'), 'Ramirez|1523 Rigsby Ave|29.4|-|Side door|t', 'venue updated and trimmed');
+
+-- Losing Competitive frees upcoming spots; nights already started keep theirs.
+select t.reset(); select t.people(3); select t.venue() \g /dev/null
+select t.night('2027-01-05 19:00-06', 1) as past \gset
+select t.night('2027-01-07 19:00-06', 1) as full \gset
+select t.night('2027-01-09 19:00-06', 1) as wait \gset
+select t.at('2027-01-04 12:00-06');
+select t.join(:'past', t.upto(1, 1)); select t.join(:'full', t.upto(1, 2)); select t.join(:'wait', array['p_3', 'p_1']);
+select t.at('2027-01-05 19:30-06');
+select t.act('ref', format('select public.set_membership(%L,%L)', t.uid('p_1'), 'Competitive')) \g /dev/null
+select t.is(t.status(:'full', 'p_1'), 'confirmed', 'saving the same tier releases nothing');
+select t.act('ref', format('select public.set_membership(%L,%L)', t.uid('p_1'), 'Casual')) \g /dev/null
+select t.is(t.status(:'full', 'p_1') || ' ' || t.status(:'full', 'p_2'), 'cancelled confirmed', 'to Casual: spot released, waitlist moves up');
+select t.is(t.status(:'wait', 'p_1') || ' ' || t.status(:'wait', 'p_3'), 'cancelled confirmed', 'waitlist places are released too');
+select t.is(t.status(:'past', 'p_1'), 'confirmed', 'a night that has started is left alone');
+select t.is((select count(*) from public.notification_outbox where kind = 'waitlist_promoted' and profile_id = t.uid('p_2')), 1::bigint, 'the player who moved up is told');
+select t.act('boss', format('select public.set_membership(%L,%L)', t.uid('p_2'), 'Deactivated')) \g /dev/null
+select t.is(t.status(:'full', 'p_2'), 'cancelled', 'to Deactivated: same');

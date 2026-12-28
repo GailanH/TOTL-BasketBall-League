@@ -66,14 +66,32 @@ select t.is((t.game(:'m','abe')).award, 'MVP', 'full tie: alphabetical, not firs
 select t.record('[["abe","A",6,3,2,0,1],["Zoe","A",6,3,2,0,1],["opp","B",5,3,2,0,1]]', 'A') as m \gset
 select t.is((t.game(:'m','Zoe')).award, 'MVP', 'full tie: capitals sort first (as in Swift)');
 
--- Known Swift quirk, matched: re-saving an older game can create RP once a player has been at 0.
-select t.reset(); select t.member('dip', 10), t.member('opp', 300);
-select t.record('[["dip","A",5,3,2,0,1],["opp","B",12,5,3,1,2]]', 'A') as m \gset
-select t.is(t.rp('dip'), 35::bigint, 'floor quirk: 10 + win 10 + MVP 5 + underdog 10');
-select t.record('[["dip","B",0,0,0,0,0],["opp","A",12,5,3,1,2]]', 'A') from generate_series(1, 3) \g /dev/null
-select t.is(t.rp('dip'), 0::bigint, 'floor quirk: losses take them to 0');
-select t.act('ref', format('select public.update_game_stats(%L,5,3,2,0,1)', (t.game(:'m','dip')).id)) \g /dev/null
-select t.is(t.rp('dip'), 25::bigint, 'floor quirk: re-saving the old win unchanged lifts them from 0 to 25 (as in Swift)');
+-- testResavingAnOldGameNeverCreatesRP
+select t.reset(); select t.member('xxx', 0), t.member('yyy', 50);
+select t.record('[["xxx","A",10,5,4,1,2],["yyy","B",5,3,2,0,1]]', 'A') as m \gset
+select t.ok(t.rp('xxx') > 0, 'testResavingAnOldGameNeverCreatesRP: won the first');
+select t.record('[["xxx","A",0,0,0,0,0],["yyy","B",10,5,4,1,2]]', 'B') from generate_series(1, 3) \g /dev/null
+select t.rp('yyy') as ybefore \gset
+select t.is(t.rp('xxx'), 0::bigint, '…then lost everything');
+select t.act('ref', format('select public.update_game_stats(%L,10,5,4,1,2)', (t.game(:'m','xxx')).id)) \g /dev/null
+select t.is(t.rp('xxx') || ',' || t.rp('yyy'), '0,' || :'ybefore', '…re-saving the old win changes nobody');
+select t.act('ref', format('select public.delete_game(%L)', (t.game(:'m','xxx')).id)) \g /dev/null
+select t.is(t.rp('xxx'), 0::bigint, '…and deleting it leaves them at 0, not below');
+-- testResavingAFlooredLossChangesNothing
+select t.reset(); select t.member('www', 60), t.member('lll', 4);
+select t.record('[["www","A",5,3,2,0,1],["lll","B",0,0,0,0,0]]', 'A') as m \gset
+update public.profiles set rank_points = rank_points + 40 where username = 'lll';
+select t.act('ref', format('select public.update_game_stats(%L,0,0,0,0,0)', (t.game(:'m','lll')).id)) \g /dev/null
+select t.is(t.rp('lll') || ' ' || (t.game(:'m','lll')).rp_delta, '40 -4', 'testResavingAFlooredLossChangesNothing');
+-- Editing a teammate doesn't touch a floored line either; editing the line itself re-scores it.
+select t.act('ref', format('select public.update_game_stats(%L,6,3,2,0,1)', (t.game(:'m','www')).id)) \g /dev/null
+select t.is(t.rp('lll') || ' ' || (t.game(:'m','lll')).rp_delta, '40 -4', 'an edit to someone else keeps the stored loss');
+select t.act('ref', format('select public.update_game_stats(%L,5,3,2,0,1)', (t.game(:'m','lll')).id)) \g /dev/null
+select t.is(t.rp('lll') || ' ' || (t.game(:'m','lll')).rp_delta, '37 -7', 'an edit that changes the line re-scores it from the RP without this game');
+-- testUnknownNightIsRejectedWithoutChanges
+select t.reset(); select t.member('aaa', 50), t.member('bbb', 50);
+select t.throws(format($$select t.record('[["aaa","A",1,0,0,0,0],["bbb","B",0,0,0,0,0]]', 'A', null, %L)$$, gen_random_uuid()), 'unknown_night', 'testUnknownNightIsRejectedWithoutChanges');
+select t.is(t.rp('aaa') || ' ' || (select count(*) from public.seasons), '50 0', '…no RP and no season');
 
 -- Rank changes
 select t.reset(); select t.member('up1', 95), t.member('opp', 105);

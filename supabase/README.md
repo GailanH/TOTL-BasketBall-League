@@ -20,7 +20,7 @@ supabase/test.sh
 It starts a throwaway Postgres (the database Supabase uses), builds everything from scratch, runs the checks and deletes it all. It takes about 20 seconds and needs no internet or account. On a Mac: `brew install postgresql@17 node` first. It ends with `TOTAL: … passed, 0 failed`.
 
 **Proven by the tests**
-- **Same scoring as the app.** The cases from `MatchScoringTests.swift` and `MatchRecorderTests.swift` pass. The 41-game sample league, read straight from the Swift file, ends at the RP that `SampleLeagueTests.swift` expects. About 970 more random games, 220 edits and 130 deletes match a second, separately written copy of the rules.
+- **Same scoring as the app.** The cases from `MatchScoringTests.swift` and `MatchRecorderTests.swift` pass. The 41-game sample league, read straight from the Swift file, ends at the RP that `SampleLeagueTests.swift` expects. More than 900 random games, with hundreds of edits and deletes, match a second, separately written copy of the rules.
 - **Rules can't drift apart.** The tests read the rule numbers from the Swift files. Change one side only and they fail.
 - **The last spot goes to one person.** 40 phones going for 5 spots gives exactly 5 confirmed, every time. A game sent 8 times counts once. A mix of about 100 simultaneous actions causes no deadlock and no wrong count.
 - **Cheating fails.** Every rule about who can see or do what was tried as a visitor, a member, another member, a pending staff request, staff and an administrator.
@@ -31,6 +31,15 @@ It starts a throwaway Postgres (the database Supabase uses), builds everything f
 - The scoring was compared with the Swift tests and a Python copy, not with the Swift code running side by side.
 - Push notifications have never reached Apple. `send-push/index.ts` has never run at all.
 - Sign-in emails, password resets and phones on bad gym wifi are untested. So is load beyond about 100 connections.
+
+## Rules worth knowing
+
+- A player can cancel until the night starts. After that a confirmed player who isn't there is a no-show; someone on the waitlist can still leave it.
+- The waitlist stops moving up when the night starts. Staff can still let in a waitlisted player who is there.
+- The no-show penalty never undoes a night the player attended or is checked in to.
+- Moving a player from Competitive to Casual or Deactivated frees their spots on nights that haven't started. No push tells them so.
+- Nights posted before Season 1 join it when it's created. When a new season starts, nights still to come move into it.
+- Correcting a game re-scores it. Anyone the correction doesn't affect keeps their RP exactly.
 
 ## What it costs
 

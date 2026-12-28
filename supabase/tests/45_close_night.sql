@@ -5,9 +5,10 @@ select t.at('2027-01-04 12:00-06');
 select t.act(x, format('select public.rsvp(%L)', :'n')) from unnest(array['p_1','p_2','p_3','p_4']) x \g /dev/null
 select t.at('2027-01-05 18:59-06');
 select t.refused('ref', format('select public.close_night(%L)', :'n'), 'not_started', 'can''t close before the start');
+select t.at('2027-01-05 18:50-06'); select t.act('p_3', format('select public.cancel_rsvp(%L)', :'n')) \g /dev/null
 select t.at('2027-01-05 19:30-06');
+select t.refused('p_4', format('select public.cancel_rsvp(%L)', :'n'), 'night_started', 'too late: the night has started');
 select t.act('ref', format('select public.check_in(%L,%L)', :'n', t.uid(x))) from unnest(array['p_1','p_2']) x \g /dev/null
-select t.act('p_3', format('select public.cancel_rsvp(%L)', :'n')) \g /dev/null
 select t.act('ref', format('select public.add_walk_in(%L,%L)', :'n', t.uid('walker'))) \g /dev/null
 select t.is(t.act('ref', format('select public.close_night(%L)', :'n'))::jsonb,
   '{"attended":3,"walk_ins":1,"no_shows":1,"late":2,"still_waitlisted":0,"games_recorded":0,"capacity":4}'::jsonb, 'testCloseMarksNoShowsAndSavesAttendance');
@@ -63,14 +64,27 @@ update public.game_nights set status = 'cancelled' where id = (select id from nn
 insert into public.rsvps (game_night_id, profile_id, status, created_at) select id, t.uid('flaky'), 'noShow', now() from nn where i in (1, 2, 3, 5, 6, 7);
 select t.is((select string_agg(nn.i::text, ',' order by nn.i) from private.sitting_out_nights(t.uid('flaky')) o join nn on nn.id = o), '5,8', 'testSixthNoShowTriggersAgainAndCancelledNightsAreSkipped');
 
--- Known Swift quirk, matched: nights made before Season 1 exists don't count once it starts.
+
+-- Nights posted before the first season join it, so their no-shows keep counting.
 select t.is(t.act('flaky', 'select public.no_show_status()')::jsonb ->> 'count', '6', 'before any season, every night counts');
-select private.make_season(1, now()) \g /dev/null
-select t.is(t.act('flaky', 'select public.no_show_status()')::jsonb ->> 'count', '0', 'season quirk: they stop counting when Season 1 starts (as in Swift)');
--- Known Swift quirk, matched: closing nights out of order can erase attendance already recorded.
-select t.reset(); select t.member('flaky'); select t.venue() \g /dev/null
-truncate nn; insert into nn select i, t.night('2027-01-01 19:00-06'::timestamptz + i * interval '1 day') from generate_series(1, 4) i;
+select private.ensure_active_season(now()) \g /dev/null
+select t.is(t.act('flaky', 'select public.no_show_status()')::jsonb ->> 'count', '6', 'and still does once Season 1 exists');
+
+-- Closing nights out of order never undoes one they attended, or one they're checked in to.
+select t.reset(); select t.member('flaky'), t.member('w_1'); select t.venue() \g /dev/null
+truncate nn; insert into nn select i, t.night('2027-01-01 19:00-06'::timestamptz + i * interval '1 day', 1) from generate_series(1, 4) i;
 select t.at('2027-01-01 12:00-06'); select t.act('flaky', format('select public.rsvp(%L)', id)) from nn \g /dev/null
-select t.at('2027-01-05 20:00-06'); select t.act('ref', format('select public.check_in(%L,%L)', id, t.uid('flaky'))) from nn where i = 4 \g /dev/null
-select t.act('ref', format('select public.close_night(%L)', (select id from nn where i = x))) from unnest(array[4, 1, 2, 3]) x \g /dev/null
-select t.is(t.status(id, 'flaky'), 'cancelled', 'out-of-order quirk: the night they attended turns into cancelled (as in Swift)') from nn where i = 4;
+select t.act('w_1', format('select public.rsvp(%L)', id)) from nn where i = 4 \g /dev/null
+select t.at('2027-01-05 18:30-06'); select t.act('ref', format('select public.check_in(%L,%L)', id, t.uid('flaky'))) from nn where i = 4 \g /dev/null
+select t.act('ref', format('select public.close_night(%L)', (select id from nn where i = x))) from unnest(array[1, 2, 3]) x \g /dev/null
+select t.is(t.status(id, 'flaky') || ' ' || t.status(id, 'w_1'), 'confirmed waitlisted', 'already checked in: keeps the spot') from nn where i = 4;
+select t.at('2027-01-05 20:00-06');
+select t.act('ref', format('select public.reopen_night(%L)', id)) from nn where i = 3 \g /dev/null
+select t.act('ref', format('select public.close_night(%L)', (select id from nn where i = x))) from unnest(array[4, 3]) x \g /dev/null
+select t.is((select status || (checked_in_at is not null) from public.rsvps where game_night_id = nn.id and profile_id = t.uid('flaky')), 'confirmedtrue', 'already attended and closed: attendance stays') from nn where i = 4;
+select t.reset(); select t.member('flaky'), t.member('w_1'); select t.venue() \g /dev/null
+truncate nn; insert into nn select i, t.night('2027-01-01 19:00-06'::timestamptz + i * interval '1 day', 1) from generate_series(1, 4) i;
+select t.at('2027-01-01 12:00-06'); select t.act('w_1', format('select public.rsvp(%L)', id)) from nn where i = 4 \g /dev/null
+select t.act('flaky', format('select public.rsvp(%L)', id)) from nn \g /dev/null
+select t.at('2027-01-05 20:00-06'); select t.act('ref', format('select public.close_night(%L)', (select id from nn where i = x))) from unnest(array[4, 1, 2, 3]) x \g /dev/null
+select t.is(t.status(id, 'flaky'), 'waitlisted', 'a closed night''s waitlist record isn''t rewritten either') from nn where i = 4;

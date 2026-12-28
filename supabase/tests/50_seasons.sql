@@ -44,3 +44,19 @@ select t.is((select string_agg(p.username || position, ',' order by p.username) 
 select t.reset();
 select t.is(t.act('ref', 'select public.start_new_season(null)')::jsonb ->> 'number', '1', 'first season can be started by hand');
 select t.throws('insert into public.seasons (number, name, start_at, end_at, is_active) values (9, ''x'', now(), now(), true)', '23505', 'the database itself refuses two active seasons');
+
+-- testNightsFollowTheSeasonTheyArePlayedIn
+create or replace function t.season_of(p_night uuid) returns text language sql stable security definer as $$
+  select coalesce(s.name, 'none') from public.game_nights n left join public.seasons s on s.id = n.season_id where n.id = p_night $$;
+select t.reset(); select t.member('aaa', 50), t.member('bbb', 50); select t.venue() \g /dev/null
+select t.night(now() - interval '3 days') as played \gset
+select t.night(now() + interval '3 days') as coming \gset
+select t.is(t.season_of(:'coming'), 'none', 'no season yet');
+select t.record('[["aaa","A",9,4,3,1,1],["bbb","B",9,4,3,1,1]]', 'A') as m \gset
+select t.is(t.season_of(:'played') || ', ' || t.season_of(:'coming'), 'Season 1, Season 1', 'the first game creates Season 1 and waiting nights join it');
+select t.act('ref', 'select public.start_new_season(1)') \g /dev/null
+select t.is(t.season_of(:'played') || ', ' || t.season_of(:'coming'), 'Season 1, Season 2', 'after a rollover, only nights still to come move');
+select t.reset(); select t.venue() \g /dev/null
+select t.night(now() - interval '3 days') as played \gset
+select t.act('ref', 'select public.start_new_season(null)') \g /dev/null
+select t.is(t.season_of(:'played'), 'Season 1', 'Season 1 started by hand also takes in nights with no season');

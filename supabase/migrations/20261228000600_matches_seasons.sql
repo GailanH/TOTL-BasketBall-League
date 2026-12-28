@@ -16,7 +16,10 @@ language plpgsql volatile set search_path = '' as $$
 declare v_id uuid := private.active_season_id();
 begin
   if v_id is not null then return v_id; end if;
-  return private.make_season(coalesce((select max(number) from public.seasons), 0) + 1, p_now);
+  v_id := private.make_season(coalesce((select max(number) from public.seasons), 0) + 1, p_now);
+  -- Nights posted before the first season belong to it, so their no-shows count.
+  update public.game_nights set season_id = v_id where season_id is null;
+  return v_id;
 end $$;
 
 create function private.record_rank_change(p_profile_id uuid, p_old_rank text, p_season_id uuid, p_reason text, p_at timestamptz)
@@ -47,44 +50,65 @@ language sql stable set search_path = '' as $$
   from public.games g join public.profiles p on p.id = g.profile_id where g.match_id = p_match_id
 $$;
 
--- Scores every line from the players' current RP and applies it. Lines are ordered by username,
--- byte by byte, because that's what MatchRecorder.games(in:) does (it decides full MVP ties).
-create function private.apply_match(p_match_id uuid) returns void
-language plpgsql volatile set search_path = '' as $$
-declare
-  v_games uuid[]; v_lines private.participant[]; v_winner text; v record; v_game public.games; v_old bigint; v_new bigint;
+-- Everyone's RP right now, {profile id: RP}: the starting point for scoring a new game.
+create function private.match_points(p_match_id uuid) returns jsonb
+language sql stable set search_path = '' as $$
+  select coalesce(jsonb_object_agg(p.id, p.rank_points), '{}'::jsonb)
+  from public.games g join public.profiles p on p.id = g.profile_id where g.match_id = p_match_id
+$$;
+
+-- Scores a match for players standing at p_points. Lines are ordered by username, byte by byte,
+-- because that's what MatchRecorder.games(in:) does (it decides full MVP ties).
+create function private.score_recorded_match(p_match_id uuid, p_points jsonb)
+returns table (game_id uuid, won boolean, award text, rp_change bigint)
+language plpgsql stable set search_path = '' as $$
+declare v_games uuid[]; v_lines private.participant[];
 begin
-  select winning_team into v_winner from public.matches where id = p_match_id;
   select array_agg(g.id order by p.username collate "C"),
          array_agg(row(g.team, g.points, g.rebounds, g.assists, g.blocks, g.steals,
-                       private.rank_name(p.rank_points), g.is_placement)::private.participant
+                       private.rank_name((p_points ->> p.id::text)::bigint), g.is_placement)::private.participant
                    order by p.username collate "C")
     into v_games, v_lines
   from public.games g join public.profiles p on p.id = g.profile_id where g.match_id = p_match_id;
+  return query select v_games[s.ord], s.won, s.award, s.rp_change
+    from private.score_match(v_lines, (select winning_team from public.matches where id = p_match_id)) s;
+end $$;
 
-  for v in select * from private.score_match(v_lines, v_winner) loop
-    select * into v_game from public.games where id = v_games[v.ord];
-    select rank_points into v_old from public.profiles where id = v_game.profile_id;
-    v_new := greatest(0, v_old + v.rp_change);
+-- Scores every line from p_points and saves the result. p_previous, for edits, is what each line
+-- was worth before: {line id: {"scored": change before the 0 floor, "stored": change saved}}. A
+-- line the edit didn't affect keeps its stored change exactly.
+create function private.apply_match(p_match_id uuid, p_points jsonb, p_previous jsonb default '{}') returns void
+language plpgsql volatile set search_path = '' as $$
+declare v record; v_game public.games; v_old bigint; v_new bigint; v_change bigint;
+begin
+  for v in select * from private.score_recorded_match(p_match_id, p_points) loop
+    select * into v_game from public.games where id = v.game_id;
+    v_old := (p_points ->> v_game.profile_id::text)::bigint;
+    v_change := case when (p_previous -> v.game_id::text ->> 'scored')::bigint = v.rp_change
+                     then (p_previous -> v.game_id::text ->> 'stored')::bigint else v.rp_change end;
+    v_new := greatest(0, v_old + v_change);
     update public.profiles set rank_points = v_new,
       placement_games_remaining = case when v_game.is_placement then greatest(0, placement_games_remaining - 1)
                                        else placement_games_remaining end
     where id = v_game.profile_id;
     -- The real change (the 0 floor can clamp it), so it can be reversed.
-    update public.games set won = v.won, award = v.award, rp_delta = v_new - v_old where id = v_game.id;
+    update public.games set won = v.won, award = v.award, rp_delta = v_new - v_old where id = v.game_id;
   end loop;
 end $$;
 
-create function private.unapply_match(p_match_id uuid) returns void
+-- Gives placement games back and returns everyone's RP without this match. That can be below 0
+-- for a player who has since hit the floor; flooring it here would hand them RP when the match is
+-- applied again. It is only ever passed along: profiles.rank_points itself never goes negative.
+create function private.unapply_match(p_match_id uuid) returns jsonb
 language plpgsql volatile set search_path = '' as $$
+declare v_points jsonb;
 begin
-  update public.profiles p set
-    rank_points = greatest(0, p.rank_points - g.rp_delta),
-    placement_games_remaining = case when g.is_placement
-      then least((select placement_games from public.competitive_rules), p.placement_games_remaining + 1)
-      else p.placement_games_remaining end
-  from public.games g where g.match_id = p_match_id and g.profile_id = p.id;
-  update public.games set rp_delta = 0 where match_id = p_match_id;
+  select coalesce(jsonb_object_agg(p.id, p.rank_points - g.rp_delta), '{}'::jsonb) into v_points
+  from public.games g join public.profiles p on p.id = g.profile_id where g.match_id = p_match_id;
+  update public.profiles p set placement_games_remaining =
+    least((select placement_games from public.competitive_rules), p.placement_games_remaining + 1)
+  from public.games g where g.match_id = p_match_id and g.profile_id = p.id and g.is_placement;
+  return v_points;
 end $$;
 
 -- Rank-change records for everyone in the match, and the summary the app shows.
@@ -141,6 +165,7 @@ begin
     perform private.refuse('invalid_lineup', 'Team A needs at least one player.');
   end if;
 
+  if private.active_season_id() is null then perform private.lock_many_nights(); end if;   -- see ensure_active_season
   perform 1 from public.profiles
   where id in (select x.profile_id from jsonb_to_recordset(p_lines) as x(profile_id uuid)) order by id for no key update;
 
@@ -168,8 +193,13 @@ begin
     end if;
   end loop;
 
+  if p_game_night_id is not null then
+    select id into v_night from public.game_nights where id = p_game_night_id;
+    if not found then
+      perform private.refuse('unknown_night', 'That game night no longer exists. Record the game without it.');
+    end if;
+  end if;
   v_season := private.ensure_active_season(v_at);
-  select id into v_night from public.game_nights where id = p_game_night_id;   -- unknown night: recorded without one
   insert into public.matches (id, season_id, game_night_id, played_at, winning_team, recorded_by)
   values (p_match_id, v_season, v_night, v_at, p_winner, v_me);
   insert into public.games (match_id, profile_id, team, points, rebounds, assists, blocks, steals, is_placement)
@@ -179,7 +209,7 @@ begin
   join public.profiles p on p.id = x.profile_id;
 
   v_ranks := private.match_ranks(p_match_id);
-  perform private.apply_match(p_match_id);
+  perform private.apply_match(p_match_id, private.match_points(p_match_id));
   return jsonb_build_object('match_id', p_match_id, 'already_recorded', false,
                             'results', private.finish_match(p_match_id, v_ranks));
 end $$;
@@ -204,7 +234,7 @@ end $$;
 create function public.update_game_stats(p_game_id uuid, p_points bigint, p_rebounds bigint, p_assists bigint,
                                          p_blocks bigint, p_steals bigint)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare v_match uuid; v_ranks jsonb; v_problem text := private.stat_problem(p_points, p_rebounds, p_assists, p_blocks, p_steals);
+declare v_match uuid; v_ranks jsonb; v_stored jsonb; v_points jsonb; v_previous jsonb; v_problem text := private.stat_problem(p_points, p_rebounds, p_assists, p_blocks, p_steals);
 begin
   perform private.require_staff();
   v_match := private.editable_match(p_game_id);
@@ -213,10 +243,13 @@ begin
       (select p.username from public.games g join public.profiles p on p.id = g.profile_id where g.id = p_game_id), v_problem));
   end if;
   v_ranks := private.match_ranks(v_match);
-  perform private.unapply_match(v_match);
+  select jsonb_object_agg(id, rp_delta) into v_stored from public.games where match_id = v_match;
+  v_points := private.unapply_match(v_match);
+  select jsonb_object_agg(s.game_id, jsonb_build_object('scored', s.rp_change, 'stored', v_stored -> s.game_id::text))
+    into v_previous from private.score_recorded_match(v_match, v_points) s;
   update public.games set points = p_points, rebounds = p_rebounds, assists = p_assists, blocks = p_blocks, steals = p_steals
   where id = p_game_id;
-  perform private.apply_match(v_match);
+  perform private.apply_match(v_match, v_points, v_previous);
   update public.matches set updated_at = private.now() where id = v_match;   -- tells listening phones to refresh
   return jsonb_build_object('match_id', v_match, 'results', private.finish_match(v_match, v_ranks));
 end $$;
@@ -227,17 +260,17 @@ create function public.delete_game(p_game_id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   v_match uuid; v_ranks jsonb; v_removed uuid; v_season uuid; v_now timestamptz := private.now();
-  v_left uuid[]; v_id uuid; v_results jsonb := '[]'; v_playable boolean;
+  v_left uuid[]; v_id uuid; v_points jsonb; v_results jsonb := '[]'; v_playable boolean;
 begin
   perform private.require_staff();
   v_match := private.editable_match(p_game_id);
   select season_id into v_season from public.matches where id = v_match;
   v_ranks := private.match_ranks(v_match);
-  perform private.unapply_match(v_match);
+  v_points := private.unapply_match(v_match);
   delete from public.games where id = p_game_id returning profile_id into v_removed;
   select count(distinct team) = 2 into v_playable from public.games where match_id = v_match;
   if v_playable then
-    perform private.apply_match(v_match);
+    perform private.apply_match(v_match, v_points);
     v_results := private.finish_match(v_match, v_ranks);
     update public.matches set updated_at = private.now() where id = v_match;
     v_left := array[v_removed];
@@ -246,6 +279,7 @@ begin
     delete from public.matches where id = v_match;
   end if;
   foreach v_id in array v_left loop
+    update public.profiles set rank_points = greatest(0, (v_points ->> v_id::text)::bigint) where id = v_id;
     perform private.record_rank_change(v_id, v_ranks ->> v_id::text, v_season, 'game', v_now);
   end loop;
   return jsonb_build_object('match_id', v_match, 'match_removed', not v_playable, 'results', v_results);
@@ -282,6 +316,7 @@ declare v_prev public.seasons; v_new uuid; v_now timestamptz; v_number bigint;
 begin
   perform private.require_staff();
   perform private.lock_league();
+  perform private.lock_many_nights();
   v_now := private.now();
   select * into v_prev from public.seasons where is_active;
   if v_prev.number is distinct from p_ending_season_number then
@@ -294,6 +329,8 @@ begin
   end if;
   v_number := coalesce((select max(number) from public.seasons), 0) + 1;
   v_new := private.make_season(v_number, v_now);
+  -- Nights still to come are played in the new season; nights that never had one join it too.
+  update public.game_nights set season_id = v_new where start_at > v_now or season_id is null;
 
   insert into public.rank_changes (profile_id, season_id, new_rank, reason, changed_at)
   select id, v_new, private.rank_name(private.soft_reset_points(rank_points)), 'seasonReset', v_now

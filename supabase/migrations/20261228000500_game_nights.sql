@@ -36,6 +36,7 @@ begin
     when 'sitting_out'     then format('Sitting out this night: %s no-shows this season. You can RSVP again for the next one.',
                                        s.no_show_penalty_threshold)
     when 'not_started'     then 'A night can be closed once it has started.'
+    when 'night_started'   then 'This night has started, so it''s too late to cancel. Talk to staff at the venue.'
     when 'not_found'       then 'That game night no longer exists.'
     when 'unknown_player'  then 'No such member.'
     when 'waiver_needed'   then 'Accept the current player waiver in the app first.'
@@ -51,14 +52,16 @@ language sql volatile set search_path = '' as $$
     and status <> case when confirmed_count >= capacity then 'full' else 'scheduled' end
 $$;
 
--- Fills open spots from the front of the waitlist. The caller must hold the night's row lock.
-create function private.promote_from_waitlist(p_night_id uuid) returns text[]
+-- Fills open spots from the front of the waitlist, until the night starts: nobody should become a
+-- no-show for a spot they were given mid-night. The caller must hold the night's row lock.
+create function private.promote_from_waitlist(p_night_id uuid, p_now timestamptz default null) returns text[]
 language plpgsql volatile set search_path = '' as $$
 declare v_night public.game_nights; v_names text[] := '{}';
 begin
   select * into v_night from public.game_nights where id = p_night_id;
   if v_night.status in ('cancelled', 'completed') then return v_names; end if;
-  if v_night.capacity > v_night.confirmed_count and v_night.waitlist_count > 0 then
+  if v_night.capacity > v_night.confirmed_count and v_night.waitlist_count > 0
+    and coalesce(p_now, private.now()) < v_night.start_at then
     with moving as (
       select id, profile_id, is_walk_in, created_at from public.rsvps
       where game_night_id = p_night_id and status = 'waitlisted'
@@ -150,19 +153,38 @@ begin
   return v_status;
 end $$;
 
--- Takes a player off a night. Returns who moved up. The caller holds the needed locks order-wise:
--- this locks the night itself.
-create function private.cancel_rsvp(p_night_id uuid, p_profile_id uuid) returns text[]
+-- Takes a player off a night (locking it) and returns who moved up. Cancelling is open until the
+-- start; after that, a confirmed player who isn't there is a no-show.
+create function private.cancel_rsvp(p_night_id uuid, p_profile_id uuid, p_now timestamptz default null) returns text[]
 language plpgsql volatile set search_path = '' as $$
-declare v_night public.game_nights;
+declare v_night public.game_nights; v_status text; v_now timestamptz;
 begin
   select * into v_night from public.game_nights where id = p_night_id for no key update;
   if not found then perform private.refuse_rsvp('not_found'); end if;
+  v_now := coalesce(p_now, private.now());
   if v_night.status = 'completed' then perform private.refuse_rsvp('night_closed'); end if;
-  update public.rsvps set status = 'cancelled', checked_in_at = null
+  select status into v_status from public.rsvps
   where game_night_id = p_night_id and profile_id = p_profile_id and status <> 'cancelled';
   if not found then return '{}'; end if;
-  return private.promote_from_waitlist(p_night_id);
+  if v_now >= v_night.start_at and v_status = 'confirmed' then perform private.refuse_rsvp('night_started'); end if;
+  update public.rsvps set status = 'cancelled', checked_in_at = null
+  where game_night_id = p_night_id and profile_id = p_profile_id;
+  return private.promote_from_waitlist(p_night_id, v_now);
+end $$;
+
+-- Gives up all of a player's spots on nights that haven't started, and moves the waitlists up.
+-- The caller holds lock_many_nights and the player's row.
+create function private.release_upcoming_rsvps(p_profile_id uuid, p_now timestamptz) returns void
+language plpgsql volatile set search_path = '' as $$
+declare v_night uuid;
+begin
+  for v_night in
+    select n.id from public.rsvps r join public.game_nights n on n.id = r.game_night_id
+    where r.profile_id = p_profile_id and r.status in ('confirmed', 'waitlisted') and n.start_at > p_now order by n.id
+  loop
+    perform 1 from public.game_nights where id = v_night and status <> 'completed' and start_at > p_now for no key update;
+    if found then perform private.cancel_rsvp(v_night, p_profile_id, p_now); end if;
+  end loop;
 end $$;
 
 -- Staff get the names that moved up. Members get an empty list: who else is on a night's list
@@ -235,6 +257,7 @@ begin
   select * into v_night from public.game_nights where id = p_night_id for no key update;
   if not found then perform private.refuse_rsvp('not_found'); end if;
   if v_night.status = 'completed' then perform private.refuse_rsvp('night_closed'); end if;
+  if v_night.status = 'cancelled' then perform private.refuse_rsvp('cancelled_night'); end if;
   update public.rsvps set checked_in_at = case when p_checked_in then private.now() end
   where game_night_id = p_night_id and profile_id = p_profile_id and status = 'confirmed';
   if not found then
@@ -330,12 +353,15 @@ begin
 
   -- Anyone who just reached the penalty loses their spot on the night(s) they sit out, and the
   -- waitlist moves up. The other night is locked first, then read, so an RSVP that lands at the
-  -- same moment is seen.
+  -- same moment is seen. Nights can be closed out of order, so one they already
+  -- attended (completed, or checked in) is never undone.
   foreach v_player in array v_new loop
     for v_other in select x from private.sitting_out_nights(v_player) x order by x loop
-      perform 1 from public.game_nights where id = v_other for no key update;
+      perform 1 from public.game_nights where id = v_other and status <> 'completed' for no key update;
+      continue when not found;
       update public.rsvps set status = 'cancelled', checked_in_at = null
-      where game_night_id = v_other and profile_id = v_player and status in ('confirmed', 'waitlisted');
+      where game_night_id = v_other and profile_id = v_player and status in ('confirmed', 'waitlisted')
+        and checked_in_at is null;
       if found then perform private.promote_from_waitlist(v_other); end if;
     end loop;
   end loop;
@@ -447,18 +473,12 @@ end $$;
 -- password again first (sign in once more), because the database can't check passwords.
 create function private.anonymize(p_profile_id uuid) returns void
 language plpgsql volatile set search_path = '' as $$
-declare v_profile public.profiles; v_night uuid; v_now timestamptz := private.now(); v_name text;
+declare v_profile public.profiles; v_now timestamptz := private.now(); v_name text;
 begin
   perform private.lock_many_nights();
   select * into v_profile from public.profiles where id = p_profile_id for no key update;
   if not found or v_profile.deleted_at is not null then return; end if;
-  for v_night in
-    select n.id from public.rsvps r join public.game_nights n on n.id = r.game_night_id
-    where r.profile_id = p_profile_id and r.status in ('confirmed', 'waitlisted') and n.start_at > v_now order by n.id
-  loop
-    perform 1 from public.game_nights where id = v_night and status <> 'completed' for no key update;
-    if found then perform private.cancel_rsvp(v_night, p_profile_id); end if;
-  end loop;
+  perform private.release_upcoming_rsvps(p_profile_id, v_now);
   loop
     v_name := 'deleted_' || left(replace(gen_random_uuid()::text, '-', ''), 8);
     exit when not exists (select 1 from public.profiles where lower(username) = v_name);

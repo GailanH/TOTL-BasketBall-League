@@ -146,10 +146,11 @@ begin
 end $$;
 
 -- Staff change a member's tier (Edit Player Accounts). Nobody can change their own, and only an
--- administrator can touch another staff member.
+-- administrator can touch another staff member. Losing Competitive gives up the player's spots on
+-- nights that haven't started, and the waitlists move up.
 create function public.set_membership(p_profile_id uuid, p_membership text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_me uuid := private.require_staff(); v_role text;
+declare v_me uuid := private.require_staff(); v_role text; v_old text;
 begin
   if p_profile_id = v_me then
     raise exception using errcode = '42501', message = 'You can''t change your own membership.', hint = 'own_account';
@@ -157,10 +158,14 @@ begin
   if p_membership is null or p_membership not in ('Casual', 'Competitive', 'Deactivated') then
     perform private.refuse('invalid_membership', 'Choose Casual, Competitive or Deactivated.');
   end if;
-  select role into v_role from public.profiles where id = p_profile_id and deleted_at is null for no key update;
+  perform private.lock_many_nights();
+  select role, membership into v_role, v_old from public.profiles where id = p_profile_id and deleted_at is null for no key update;
   if not found then perform private.refuse('unknown_player', 'No such member.'); end if;
   if v_role in ('employee', 'administrator') then perform private.require_admin(); end if;
   update public.profiles set membership = p_membership where id = p_profile_id;
+  if v_old = 'Competitive' and p_membership <> 'Competitive' then
+    perform private.release_upcoming_rsvps(p_profile_id, private.now());
+  end if;
 end $$;
 
 create function public.set_role(p_profile_id uuid, p_role text) returns void
