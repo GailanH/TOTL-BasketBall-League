@@ -135,6 +135,7 @@ enum RSVPPolicy {
         case nightClosed
         case sittingOut
         case notStarted
+        case nightStarted
 
         var errorDescription: String? {
             switch self {
@@ -151,6 +152,7 @@ enum RSVPPolicy {
                 let n = LeagueSettings.noShowPenaltyThreshold
                 return "Sitting out this night: \(n) no-shows this season. You can RSVP again for the next one."
             case .notStarted: return "A night can be closed once it has started."
+            case .nightStarted: return "This night has started, so it's too late to cancel. Talk to staff at the venue."
             }
         }
     }

@@ -161,7 +161,8 @@ final class CloseNightTests: XCTestCase {
         XCTAssertThrowsError(try store.closeGameNight(id: nightID, now: start.addingTimeInterval(-60)), "Not started yet")
         try store.setCheckedIn(true, nightID: nightID, username: "p1", now: during)
         try store.setCheckedIn(true, nightID: nightID, username: "p2", now: during)
-        try store.cancelRSVP(nightID: nightID, username: "p3", now: during)
+        try store.cancelRSVP(nightID: nightID, username: "p3", now: start.addingTimeInterval(-600))
+        XCTAssertThrowsError(try store.cancelRSVP(nightID: nightID, username: "p4", now: during), "Too late: the night has started")
         try store.addWalkIn(nightID: nightID, username: "walker", now: during)
 
         let summary = try store.closeGameNight(id: nightID, now: start.addingTimeInterval(7000))
