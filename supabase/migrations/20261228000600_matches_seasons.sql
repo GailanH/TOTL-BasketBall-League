@@ -58,7 +58,8 @@ language sql stable set search_path = '' as $$
 $$;
 
 -- Scores a match for players standing at p_points. Lines are ordered by username, byte by byte,
--- because that's what MatchRecorder.games(in:) does (it decides full MVP ties).
+-- because that's what MatchRecorder.games(in:) does (it decides full MVP ties). Someone below 0
+-- (possible mid-edit) is judged as a Rookie.
 create function private.score_recorded_match(p_match_id uuid, p_points jsonb)
 returns table (game_id uuid, won boolean, award text, rp_change bigint)
 language plpgsql stable set search_path = '' as $$
@@ -66,7 +67,7 @@ declare v_games uuid[]; v_lines private.participant[];
 begin
   select array_agg(g.id order by p.username collate "C"),
          array_agg(row(g.team, g.points, g.rebounds, g.assists, g.blocks, g.steals,
-                       private.rank_name((p_points ->> p.id::text)::bigint), g.is_placement)::private.participant
+                       private.rank_name(greatest(0, (p_points ->> p.id::text)::bigint)), g.is_placement)::private.participant
                    order by p.username collate "C")
     into v_games, v_lines
   from public.games g join public.profiles p on p.id = g.profile_id where g.match_id = p_match_id;

@@ -88,6 +88,14 @@ select t.act('ref', format('select public.update_game_stats(%L,6,3,2,0,1)', (t.g
 select t.is(t.rp('lll') || ' ' || (t.game(:'m','lll')).rp_delta, '40 -4', 'an edit to someone else keeps the stored loss');
 select t.act('ref', format('select public.update_game_stats(%L,5,3,2,0,1)', (t.game(:'m','lll')).id)) \g /dev/null
 select t.is(t.rp('lll') || ' ' || (t.game(:'m','lll')).rp_delta, '37 -7', 'an edit that changes the line re-scores it from the RP without this game');
+-- A player below 0 mid-edit is judged as a Rookie, so correcting someone else can't hand them the MVP.
+select t.reset(); select t.member('xxx', 0), t.member('zzz', 50), t.member('opp', 50);
+select t.record('[["xxx","A",5,3,2,0,1],["zzz","A",8,4,3,0,1],["opp","B",5,3,2,0,1]]', 'A') as m \gset
+select t.record('[["xxx","A",0,0,0,0,0],["opp","B",5,3,2,0,1]]', 'B') \g /dev/null
+select t.is(t.rp('xxx'), 0::bigint, 'below 0 mid-edit: they have since lost it all');
+select t.act('ref', format('select public.update_game_stats(%L,9,4,3,0,1)', (t.game(:'m','opp')).id)) \g /dev/null
+select t.is(t.rp('xxx') || coalesce((t.game(:'m','xxx')).award, '-') || (t.game(:'m','zzz')).award, '0-MVP', 'below 0 mid-edit: scored as a Rookie, MVP stays put');
+
 -- testUnknownNightIsRejectedWithoutChanges
 select t.reset(); select t.member('aaa', 50), t.member('bbb', 50);
 select t.throws(format($$select t.record('[["aaa","A",1,0,0,0,0],["bbb","B",0,0,0,0,0]]', 'A', null, %L)$$, gen_random_uuid()), 'unknown_night', 'testUnknownNightIsRejectedWithoutChanges');

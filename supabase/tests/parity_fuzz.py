@@ -9,8 +9,7 @@ TIERS = [("Rookie",0,100,(5,3,2,0,1)),("Bronze III",101,150,(6,3,2,0,1)),("Bronz
  ("Gold II",451,500,(13,6,4,1,2)),("Gold I",501,550,(14,6,4,1,2)),("Diamond III",551,600,(15,7,4,1,3)),("Diamond II",601,650,(16,7,5,2,3)),
  ("Diamond I",651,700,(17,8,5,2,3)),("Elite",701,2**63-1,(18,9,6,2,4))]
 METALS = ["Rookie","Bronze","Silver","Gold","Diamond","Elite"]
-UNRANKED = ("Unranked", None, None, (0,0,0,0,0))   # below 0, only while a game is being re-scored
-tier = lambda rp: next((t for t in TIERS if t[1] <= rp <= t[2]), UNRANKED)
+tier = lambda rp: next(t for t in TIERS if t[1] <= max(0, rp) <= t[2])   # below 0 (mid-edit) counts as Rookie
 metal = lambda name: METALS.index(name.split(" ")[0])
 trunc = lambda a, b: int(a / b)          # Swift: toward zero
 
@@ -29,9 +28,8 @@ def score(lines, winner):                # lines: (team, stats, tier, placement)
             if l[0] == team and (top is None or (perf[i], l[1][0]) > (perf[top], lines[top][1][0])): top = i
         return top
     mvp, svp = best(winner), best("B" if winner == "A" else "A")
-    known = [l for l in lines if l[2] is not UNRANKED]
-    wins = [metal(l[2][0]) for l in known if l[0] == winner]; losses = [metal(l[2][0]) for l in known if l[0] != winner]
-    bonus = min(max(0, min(losses) - max(wins)) * 5, 10) if wins and losses else 0
+    wins = [metal(l[2][0]) for l in lines if l[0] == winner]; losses = [metal(l[2][0]) for l in lines if l[0] != winner]
+    bonus = min(max(0, min(losses) - max(wins)) * 5, 10)
     out = []
     for i, (team, _, _, placement) in enumerate(lines):
         part, award = trunc(min(max(perf[i], -20), 50), 2), None
