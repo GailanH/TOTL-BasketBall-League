@@ -107,6 +107,49 @@ final class MatchRecorderTests: XCTestCase {
         XCTAssertEqual(players.map(\.rankPoints), before)
     }
 
+    /// A player who has since hit 0 RP must not gain from an old game being saved again.
+    func testResavingAnOldGameNeverCreatesRP() throws {
+        let x = makePlayer("x", rp: 0), y = makePlayer("y", rp: 50)
+        func play(winner: Team, x xLine: StatLine, y yLine: StatLine) throws {
+            try MatchRecorder.record([MatchEntry(player: x, team: .a, stats: xLine), MatchEntry(player: y, team: .b, stats: yLine)],
+                                     winner: winner, in: context)
+        }
+        try play(winner: .a, x: line(10, 5, 4, 1, 2), y: line(5, 3, 2, 0, 1))
+        XCTAssertGreaterThan(x.rankPoints, 0)
+        let firstWin = try XCTUnwrap((x.games as? Set<Game>)?.first)
+        for _ in 0..<3 { try play(winner: .b, x: line(0, 0, 0, 0, 0), y: line(10, 5, 4, 1, 2)) }
+        XCTAssertEqual(x.rankPoints, 0)
+        let yBefore = y.rankPoints
+
+        try MatchRecorder.updateStats(of: firstWin, to: MatchRecorder.stats(of: firstWin), in: context)
+        XCTAssertEqual(x.rankPoints, 0)
+        XCTAssertEqual(y.rankPoints, yBefore)
+
+        try MatchRecorder.delete(firstWin, in: context)
+        XCTAssertEqual(x.rankPoints, 0)
+    }
+
+    /// Re-saving the loss that hit the floor keeps the smaller stored loss.
+    func testResavingAFlooredLossChangesNothing() throws {
+        let w = makePlayer("w", rp: 60), l = makePlayer("l", rp: 4)
+        try MatchRecorder.record([MatchEntry(player: w, team: .a, stats: line(5, 3, 2, 0, 1)),
+                                  MatchEntry(player: l, team: .b, stats: line(0, 0, 0, 0, 0))], winner: .a, in: context)
+        l.rankPoints += 40  // later games
+        let game = try XCTUnwrap((l.games as? Set<Game>)?.first)
+        try MatchRecorder.updateStats(of: game, to: MatchRecorder.stats(of: game), in: context)
+        XCTAssertEqual(l.rankPoints, 40)
+        XCTAssertEqual(game.rpDelta, -4)
+    }
+
+    func testUnknownNightIsRejectedWithoutChanges() {
+        let a = makePlayer("a"), b = makePlayer("b")
+        XCTAssertThrowsError(try MatchRecorder.record([MatchEntry(player: a, team: .a, stats: line(1, 0, 0, 0, 0)),
+                                                       MatchEntry(player: b, team: .b, stats: line(0, 0, 0, 0, 0))],
+                                                      winner: .a, gameNightID: UUID(), in: context))
+        XCTAssertEqual(a.rankPoints, 50)
+        XCTAssertNil(SeasonManager.activeSeason(in: context))
+    }
+
     func testEditingCanMoveMVP() throws {
         let players = try recordBasicGame()
         let a2Game = (players[1].games as? Set<Game>)!.first!
