@@ -23,6 +23,30 @@ Changed:
 Decided: Gailan: make the app truly robust, whatever would make it better.
 Open: attorney-approved waiver text (bump the version); push alerts need the backend (D5); Apple Developer account for TestFlight.
 
+## Iteration 25: 2026-12-23: Fundraising campaign plan
+Track: Funding
+Changed:
+- Wrote the "TOTL Fundraising Campaign Plan" Claude Doc (https://claude.ai/artifact/3ATfNMMMSffrALecDYL2mS). Covers:
+  - Platform: a $16,000 GoFundMe business fundraiser for Stage 1 (no platform fee; 2.9% + $0.30 per donation). Indiegogo, which is now all-or-nothing only, is for Stage 2 founding memberships. Equity crowdfunding (Reg CF) is for Stage 3.
+  - Campaign page: title, 90-second video beats, story order, a budget table from the cost model, optional thank-you levels, updates and FAQ.
+  - App prototype checklist: what's built, and what's still needed before a public beta (shared backend D5, 24h/2h reminders, waiver sign-off, TestFlight public link, demo season).
+  - A drawn 5-phase marketing timeline with a go-live gate.
+  - A pre-launch checklist (LLC/EIN, business bank account, TrueLoyal check, accountant on taxes and perks, waiver review).
+Decided: none yet (asked how a public funding request should look and what the app prototype needs).
+Open: goal amount ($16k vs about $13k at a city gym); perks or pure donation; backend D5 (blocks the public beta); launch before or after a test game night; who films the video.
+
+## Iteration 24: 2026-11-16: LLC steps, name meaning, logo drafts
+Track: Business
+Changed:
+- Laid out the Texas LLC steps (TrueLoyal check, name search, registered agent, Form 205 $300, EIN, bank, operating agreement, May 15 annual report; federal BOI reporting no longer applies to US LLCs).
+- Recorded the name meaning: TOTL = "Toe On The Line", from how basketball practices start with your toe on the line.
+- Logo drafts canvas "TOTL Logo Drafts" (https://claude.ai/artifact/Efmi9LYsgoj9aNjDjfDptu): three directions (A Baseline: black/orange condensed wordmark on a line; B Ranked ladder: gold italic wordmark over the six tier colors; C Free-throw line: lowercase green wordmark under a dashed free-throw arc), each as lockup, app icon, jersey with rank tag, website header. A tweak switches the subline between "Competitive Basketball" (now) and "Competitive Basketball Gym" (later).
+Decided: wants "TOTL" as the wordmark with "Toe On The Line · Competitive Basketball" as the subheader (Gym added once there's a building).
+Later the same night: added an "A · Colorways" board (core, one-color, tier-color lines). Decided: the official logo is A, ink black with the orange line; the other colorways are for merch and rank graphics.
+Then: started the "TOTL Brand" design system (https://claude.ai/artifact/XeYA2GRC7a4CqF9Y4P2Kgk) as the home for every brand decision: name meaning, three-line lockup, Gym rule, official logo + colorways, color tokens incl. tier colors, Anton + Barlow Condensed (OFL), voice, decision log. Six outlined SVG logo files (primary, on-dark, on-light, one-color black, mark, app icon) uploaded there and saved to Project Comp-B/Brand/.
+Then: built the "TOTL Brand Hub" page (https://claude.ai/artifact/6AJbLDm43hQJWVKbaha5Wq) as the interactive brand dashboard: court header, left nav, the why, logo levels with a Gym preview switch, usage rules, colorways, copyable color swatches, a rank-tier picker (logo line + jersey tag stripes), a type tester, voice, decision log.
+Open: keep the hub and the design system in step on every brand change; jersey tier tags; designer pass on the wordmark; name test and clearance before filing the LLC.
+
 ## Iteration 23: 2026-11-16: Stream overlay for Twitch and YouTube
 Track: Both (App + Business/marketing)
 Changed:
