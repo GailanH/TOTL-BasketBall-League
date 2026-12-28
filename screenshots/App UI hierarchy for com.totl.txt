@@ -1,0 +1,179 @@
+Application, 0x10449e310, pid: 48340, label: 'TOTL' <App element pid: 48340>
+  Window (Main), 0x10449f7a0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4350641568.3>
+    Other, 0x1044dfc70, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4351704064.4>
+      Other, 0x1044dfd90, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4350643520.5>
+        Other, 0x10449fc50, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4350637296.6>
+          Other, 0x10449d840, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4350937632.7>
+            Other, 0x1044deb60, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4347607792.8>
+              Other, 0x1044dec80, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4347607280.9>
+                Other, 0x1044def80, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4347689568.11>
+                  Other, 0x1044df0a0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4347646368.65>
+                    Other, 0x1044df3a0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4350497872.67>
+                      Other, 0x1044df4c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4350497136.68>
+                        Other, 0x1044e0640, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4347554864.69>
+                          NavigationBar, 0x1044e0760, {{0.0, 56.3}, {402.0, 44.0}}, identifier: 'Record Game' <AX element pid: 48340, elementOrHash.elementID: 4350227952.70>
+                            Button, 0x116424430, {{0.0, 56.3}, {80.0, 44.0}}, identifier: 'BackButton', label: 'Roster' <AX element pid: 48340, elementOrHash.elementID: 105553141087808.147>
+                            StaticText, 0x116424550, {{147.7, 68.0}, {107.0, 20.3}}, label: 'Record Game' <AX element pid: 48340, elementOrHash.elementID: 4712423376.710>
+                          Other, 0x1044df7c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4347555312.71>
+                            Other, 0x1044df8e0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4347701264.73>
+                              Other, 0x1044dfa00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4350519616.523>
+                                Other, 0x1044a0880, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4713738160.524>
+                                  CollectionView, 0x1044a09a0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4371496960.525>
+                                    Other, 0x1044a0ac0, {{-16.0, -1789.3}, {434.0, 1864.3}} <AX element pid: 48340, elementOrHash.elementID: 4713746240.526>
+                                    Cell, 0x1044a0be0, {{16.0, -2.7}, {370.0, 60.0}} <AX element pid: 48340, elementOrHash.elementID: 4397929984.528>
+                                      Other, 0x1044a0d00, {{16.0, -2.7}, {370.0, 60.0}} <AX element pid: 48340, elementOrHash.elementID: 4713427360.549>
+                                        Other, 0x1044a0e20, {{16.0, -2.7}, {370.0, 60.0}} <AX element pid: 48340, elementOrHash.elementID: 4713427856.573>
+                                      Other, 0x1044a0f40, {{16.0, -2.7}, {370.0, 60.0}} <AX element pid: 48340, elementOrHash.elementID: 4713371536.550>
+                                        Other, 0x1044a1060, {{16.0, -2.7}, {370.0, 60.0}} <AX element pid: 48340, elementOrHash.elementID: 4389652992.574>
+                                          Other, 0x1044a1180, {{16.0, -2.7}, {370.0, 60.0}} <AX element pid: 48340, elementOrHash.elementID: 4351351648.593>
+                                            Image, 0x1044a12a0, {{36.7, 18.7}, {19.0, 17.3}}, identifier: 'linkedGameNight', label: 'Calendar' <AX element pid: 48340, elementOrHash.elementID: 4351399360.605>
+                                            StaticText, 0x1044a13c0, {{16.0, -2.7}, {370.0, 60.0}}, identifier: 'linkedGameNight', label: 'Tue, Dec 29 · 7:00 – 9:00 PM · Sample Rec Center (test data)' <AX element pid: 48340, elementOrHash.elementID: 4351357872.606>
+                                    Other, 0x1044a14e0, {{-16.0, 75.0}, {434.0, 144.3}} <AX element pid: 48340, elementOrHash.elementID: 4730470064.714>
+                                    Cell, 0x1044a1600, {{16.0, 75.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4381467136.527>
+                                      Other, 0x1044a1720, {{16.0, 75.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4521995856.547>
+                                      Other, 0x1044a1840, {{16.0, 75.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4521994480.548>
+                                        Other, 0x1044a1960, {{16.0, 75.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4372924928.572>
+                                          Other, 0x1044a1a80, {{16.0, 75.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4351542432.592>
+                                            StaticText, 0x1044a1ba0, {{16.0, 75.0}, {370.0, 38.7}}, label: 'SEASON' <AX element pid: 48340, elementOrHash.elementID: 4730177680.759>
+                                    Cell, 0x1044a1cc0, {{16.0, 113.3}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4389521408.531>
+                                      Other, 0x1044a1de0, {{16.0, 113.3}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4351450512.553>
+                                        Other, 0x1044a1f00, {{16.0, 113.3}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4351451008.576>
+                                      Other, 0x1044a2020, {{16.0, 113.3}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4351483248.554>
+                                        Other, 0x1044a2140, {{16.0, 113.3}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4389669376.577>
+                                          Other, 0x1044a2260, {{16.0, 113.3}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4522429504.755>
+                                            StaticText, 0x1044a2380, {{16.0, 113.3}, {370.0, 44.0}}, label: 'Season 1' <AX element pid: 48340, elementOrHash.elementID: 4522020448.760>
+                                    Cell, 0x1044a24a0, {{16.0, 157.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4371999232.532>
+                                      Other, 0x1044a25c0, {{16.0, 157.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4712481760.555>
+                                        Other, 0x1044a26e0, {{16.0, 157.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4712482256.578>
+                                      Other, 0x1044a2800, {{16.0, 157.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4712480832.556>
+                                        Other, 0x1044a2920, {{16.0, 157.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4398523904.579>
+                                          Other, 0x1044a2a40, {{16.0, 157.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4712764176.756>
+                                            Image, 0x1044a2b60, {{38.0, 172.7}, {16.0, 14.3}}, identifier: 'exclamationmark.triangle.fill', label: 'Warning' <AX element pid: 48340, elementOrHash.elementID: 4712982864.761>
+                                            StaticText, 0x1044a2c80, {{16.0, 157.7}, {370.0, 44.0}}, label: 'This season's 3 months are up. Start a new season from the Seasons screen.' <AX element pid: 48340, elementOrHash.elementID: 4712990832.762>
+                                    Other, 0x1044a2da0, {{32.0, 157.3}, {354.0, 0.3}} <AX element pid: 48340, elementOrHash.elementID: 4713747536.533>
+                                    Other, 0x1044a2ec0, {{-16.0, 219.0}, {434.0, 348.3}} <AX element pid: 48340, elementOrHash.elementID: 4713724832.534>
+                                    Cell, 0x1044a2fe0, {{16.0, 219.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4398694400.530>
+                                      Other, 0x1044a3100, {{16.0, 219.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4351587648.551>
+                                      Other, 0x1044a3220, {{16.0, 219.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4713533072.552>
+                                        Other, 0x1044a3340, {{16.0, 219.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4370518016.575>
+                                          Other, 0x1044a3460, {{16.0, 219.0}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4351361408.594>
+                                            StaticText, 0x1044a3580, {{16.0, 219.0}, {370.0, 38.7}}, label: 'Team A' <AX element pid: 48340, elementOrHash.elementID: 4351482416.763>
+                                    Cell, 0x1044a36a0, {{16.0, 257.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4379211776.536>
+                                      Other, 0x1044a37c0, {{16.0, 257.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4521810432.559>
+                                        Other, 0x1044a38e0, {{16.0, 257.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4521810928.581>
+                                      Other, 0x1044a3a00, {{16.0, 257.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4521815152.560>
+                                        Other, 0x1044a3b20, {{16.0, 257.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4379307520.582>
+                                          Other, 0x1044a3c40, {{16.0, 257.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4350692032.598>
+                                            StaticText, 0x1044a3d60, {{32.0, 272.7}, {74.7, 20.3}}, label: 'marcus_j' <AX element pid: 48340, elementOrHash.elementID: 4730157296.612>
+                                            StaticText, 0x1044a3e80, {{32.0, 295.0}, {75.0, 14.3}}, label: 'Elite · 748 RP' <AX element pid: 48340, elementOrHash.elementID: 4730157728.613>
+                                            Button, 0x1044a3fa0, {{350.3, 281.7}, {19.7, 19.0}}, identifier: 'minus.circle.fill', label: 'Remove' <AX element pid: 48340, elementOrHash.elementID: 4351530896.614>
+                                            StaticText, 0x1044a40c0, {{52.7, 317.3}, {21.3, 13.3}}, label: 'PTS' <AX element pid: 48340, elementOrHash.elementID: 4350691600.615>
+                                            TextField, 0x1044a41e0, {{32.0, 332.7}, {62.7, 34.0}}, identifier: 'stat-marcus_j-PTS', placeholderValue: '0', value: 12 <AX element pid: 48340, elementOrHash.elementID: 4372509696.616>
+                                            StaticText, 0x1044a4300, {{121.5, 317.3}, {21.3, 13.3}}, label: 'REB' <AX element pid: 48340, elementOrHash.elementID: 4351546848.617>
+                                            TextField, 0x1044a4420, {{100.7, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-REB', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4372136448.618>
+                                            StaticText, 0x1044a4540, {{190.2, 317.3}, {21.7, 13.3}}, label: 'AST' <AX element pid: 48340, elementOrHash.elementID: 4347602352.619>
+                                            TextField, 0x1044a4660, {{169.7, 332.7}, {62.7, 34.0}}, identifier: 'stat-marcus_j-AST', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4372825088.620>
+                                            StaticText, 0x1044a4780, {{259.3, 317.3}, {21.0, 13.3}}, label: 'BLK' <AX element pid: 48340, elementOrHash.elementID: 4712398432.621>
+                                            TextField, 0x1044a48a0, {{238.3, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-BLK', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4398615552.622>
+                                            StaticText, 0x1044a49c0, {{328.3, 317.3}, {20.7, 13.3}}, label: 'STL' <AX element pid: 48340, elementOrHash.elementID: 4351383824.623>
+                                            TextField, 0x1044a4ae0, {{307.3, 332.7}, {62.7, 34.0}}, identifier: 'stat-marcus_j-STL', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4389245440.624>
+                                    Cell, 0x1044a4c00, {{16.0, 381.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4398651904.537>
+                                      Other, 0x1044a4d20, {{16.0, 381.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4713639024.561>
+                                        Other, 0x1044a4e40, {{16.0, 381.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4713639520.583>
+                                      Other, 0x1044a4f60, {{16.0, 381.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4713628960.562>
+                                        Other, 0x1044a5080, {{16.0, 381.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4398637568.584>
+                                          Other, 0x1044a51a0, {{16.0, 381.7}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4713008864.777>
+                                            StaticText, 0x1044a52c0, {{32.0, 396.7}, {47.3, 20.3}}, label: 'dev_o' <AX element pid: 48340, elementOrHash.elementID: 4713854864.764>
+                                            StaticText, 0x1044a53e0, {{32.0, 419.0}, {115.3, 14.3}}, label: 'Diamond III · 588 RP' <AX element pid: 48340, elementOrHash.elementID: 4713798112.765>
+                                            Button, 0x1044a5500, {{350.3, 405.7}, {19.7, 19.0}}, identifier: 'minus.circle.fill', label: 'Remove' <AX element pid: 48340, elementOrHash.elementID: 4713662848.766>
+                                            StaticText, 0x1044a5620, {{52.7, 441.3}, {21.3, 13.3}}, label: 'PTS' <AX element pid: 48340, elementOrHash.elementID: 4713778096.767>
+                                            TextField, 0x1044a5740, {{32.0, 456.7}, {62.7, 34.0}}, identifier: 'stat-dev_o-PTS', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4398684160.629>
+                                            StaticText, 0x1044a5860, {{121.5, 441.3}, {21.3, 13.3}}, label: 'REB' <AX element pid: 48340, elementOrHash.elementID: 4713840992.768>
+                                            TextField, 0x1044a5980, {{100.7, 456.7}, {63.0, 34.0}}, identifier: 'stat-dev_o-REB', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4398664192.631>
+                                            StaticText, 0x1044a5aa0, {{190.2, 441.3}, {21.7, 13.3}}, label: 'AST' <AX element pid: 48340, elementOrHash.elementID: 4713844528.769>
+                                            TextField, 0x1044a5bc0, {{169.7, 456.7}, {62.7, 34.0}}, identifier: 'stat-dev_o-AST', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4380664320.633>
+                                            StaticText, 0x1044a5ce0, {{259.3, 441.3}, {21.0, 13.3}}, label: 'BLK' <AX element pid: 48340, elementOrHash.elementID: 4713721952.770>
+                                            TextField, 0x1044a5e00, {{238.3, 456.7}, {63.0, 34.0}}, identifier: 'stat-dev_o-BLK', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4381020160.635>
+                                            StaticText, 0x1044a5f20, {{328.3, 441.3}, {20.7, 13.3}}, label: 'STL' <AX element pid: 48340, elementOrHash.elementID: 4713687184.771>
+                                            TextField, 0x1044a6040, {{307.3, 456.7}, {62.7, 34.0}}, identifier: 'stat-dev_o-STL', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4372462080.637>
+                                    Other, 0x1044a6160, {{32.0, 381.3}, {354.0, 0.3}} <AX element pid: 48340, elementOrHash.elementID: 4713815744.545>
+                                    Cell, 0x1044a6280, {{16.0, 505.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4398685696.539>
+                                      Other, 0x1044a63a0, {{16.0, 505.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4713753536.563>
+                                        Other, 0x1044a64c0, {{16.0, 505.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4713754032.585>
+                                      Other, 0x1044a65e0, {{16.0, 505.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4713752544.564>
+                                        Other, 0x1044a6700, {{16.0, 505.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4378915328.586>
+                                          Other, 0x1044a6820, {{16.0, 505.7}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4730523216.778>
+                                            Button, 0x1044a6940, {{16.0, 505.7}, {370.0, 44.0}}, identifier: 'addPlayer-A', label: 'Add Player' <AX element pid: 48340, elementOrHash.elementID: 4730469616.779>
+                                              Image, 0x1044a6a60, {{35.3, 517.0}, {21.7, 21.7}}, identifier: 'plus.circle', label: 'Add' <AX element pid: 48340, elementOrHash.elementID: 4712946192.773>
+                                              StaticText, 0x1044a6b80, {{35.3, 517.0}, {122.3, 21.7}}, label: 'Add Player' <AX element pid: 48340, elementOrHash.elementID: 4348078448.774>
+                                    Other, 0x1044a6ca0, {{32.0, 505.3}, {354.0, 0.3}} <AX element pid: 48340, elementOrHash.elementID: 4713779952.540>
+                                    Other, 0x1044a6dc0, {{-16.0, 567.3}, {434.0, 348.3}} <AX element pid: 48340, elementOrHash.elementID: 4713801376.541>
+                                    Cell, 0x1044a6ee0, {{16.0, 567.3}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4398476288.542>
+                                      Other, 0x1044a7000, {{16.0, 567.3}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4713755056.565>
+                                      Other, 0x1044a7120, {{16.0, 567.3}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4713749088.566>
+                                        Other, 0x1044a7240, {{16.0, 567.3}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4398477824.587>
+                                          Other, 0x1044a7360, {{16.0, 567.3}, {370.0, 38.7}} <AX element pid: 48340, elementOrHash.elementID: 4712775504.601>
+                                            StaticText, 0x1044a7480, {{16.0, 567.3}, {370.0, 38.7}}, label: 'Team B' <AX element pid: 48340, elementOrHash.elementID: 4712447136.639>
+                                    Cell, 0x1044a75a0, {{16.0, 606.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4380932096.543>
+                                      Other, 0x1044a76c0, {{16.0, 606.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4521927968.567>
+                                        Other, 0x1044a77e0, {{16.0, 606.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4521928464.588>
+                                      Other, 0x1044a7900, {{16.0, 606.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4521861792.568>
+                                        Other, 0x1044a7a20, {{16.0, 606.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4389235200.589>
+                                          Other, 0x1044a7b40, {{16.0, 606.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4713389792.602>
+                                            StaticText, 0x1044a7c60, {{32.0, 621.0}, {64.3, 20.3}}, label: 'tasha_b' <AX element pid: 48340, elementOrHash.elementID: 4712541008.640>
+                                            StaticText, 0x1044a7d80, {{32.0, 643.3}, {107.7, 14.3}}, label: 'Diamond I · 677 RP' <AX element pid: 48340, elementOrHash.elementID: 4712713264.641>
+                                            Button, 0x1044a7ea0, {{350.3, 630.0}, {19.7, 19.0}}, identifier: 'minus.circle.fill', label: 'Remove' <AX element pid: 48340, elementOrHash.elementID: 4712706256.642>
+                                            StaticText, 0x1044a7fc0, {{52.7, 665.7}, {21.3, 13.3}}, label: 'PTS' <AX element pid: 48340, elementOrHash.elementID: 4348433952.643>
+                                            TextField, 0x1044a80e0, {{32.0, 681.0}, {62.7, 34.0}}, identifier: 'stat-tasha_b-PTS', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4370573312.644>
+                                            StaticText, 0x1044a8200, {{121.5, 665.7}, {21.3, 13.3}}, label: 'REB' <AX element pid: 48340, elementOrHash.elementID: 4347707696.645>
+                                            TextField, 0x1044a8320, {{100.7, 681.0}, {63.0, 34.0}}, identifier: 'stat-tasha_b-REB', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4372457984.646>
+                                            StaticText, 0x1044a8440, {{190.2, 665.7}, {21.7, 13.3}}, label: 'AST' <AX element pid: 48340, elementOrHash.elementID: 4712465488.647>
+                                            TextField, 0x1044a8560, {{169.7, 681.0}, {62.7, 34.0}}, identifier: 'stat-tasha_b-AST', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4372839936.648>
+                                            StaticText, 0x1044a8680, {{259.3, 665.7}, {21.0, 13.3}}, label: 'BLK' <AX element pid: 48340, elementOrHash.elementID: 4713658704.649>
+                                            TextField, 0x1044a87a0, {{238.3, 681.0}, {63.0, 34.0}}, identifier: 'stat-tasha_b-BLK', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4372829184.650>
+                                            StaticText, 0x1044a88c0, {{328.3, 665.7}, {20.7, 13.3}}, label: 'STL' <AX element pid: 48340, elementOrHash.elementID: 4713622880.651>
+                                            TextField, 0x1044a89e0, {{307.3, 681.0}, {62.7, 34.0}}, identifier: 'stat-tasha_b-STL', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4372934656.652>
+                                    Cell, 0x1044a8b00, {{16.0, 730.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4389236736.544>
+                                      Other, 0x1044a8c20, {{16.0, 730.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4351525776.569>
+                                        Other, 0x1044a8d40, {{16.0, 730.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4351526272.590>
+                                      Other, 0x1044a8e60, {{16.0, 730.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4351519472.570>
+                                        Other, 0x1044a8f80, {{16.0, 730.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4387924992.591>
+                                          Other, 0x1044a90a0, {{16.0, 730.0}, {370.0, 124.0}} <AX element pid: 48340, elementOrHash.elementID: 4712863280.780>
+                                            StaticText, 0x1044a91c0, {{32.0, 745.0}, {51.3, 20.3}}, label: 'kev_m' <AX element pid: 48340, elementOrHash.elementID: 4352248688.653>
+                                            StaticText, 0x1044a92e0, {{32.0, 767.3}, {112.0, 14.3}}, label: 'Diamond II · 629 RP' <AX element pid: 48340, elementOrHash.elementID: 4713366576.654>
+                                            Button, 0x1044a9400, {{350.3, 754.0}, {19.7, 19.0}}, identifier: 'minus.circle.fill', label: 'Remove' <AX element pid: 48340, elementOrHash.elementID: 4713367008.655>
+                                            StaticText, 0x1044a9520, {{52.7, 789.7}, {21.3, 13.3}}, label: 'PTS' <AX element pid: 48340, elementOrHash.elementID: 4713367440.656>
+                                            TextField, 0x1044a9640, {{32.0, 805.0}, {62.7, 34.0}}, identifier: 'stat-kev_m-PTS', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4398710784.657>
+                                            StaticText, 0x1044a9760, {{121.5, 789.7}, {21.3, 13.3}}, label: 'REB' <AX element pid: 48340, elementOrHash.elementID: 4730162208.658>
+                                            TextField, 0x1044a9880, {{100.7, 805.0}, {63.0, 34.0}}, identifier: 'stat-kev_m-REB', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4389692416.659>
+                                            StaticText, 0x1044a99a0, {{190.2, 789.7}, {21.7, 13.3}}, label: 'AST' <AX element pid: 48340, elementOrHash.elementID: 4730160144.660>
+                                            TextField, 0x1044a9ac0, {{169.7, 805.0}, {62.7, 34.0}}, identifier: 'stat-kev_m-AST', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4398594048.661>
+                                            StaticText, 0x1044a9be0, {{259.3, 789.7}, {21.0, 13.3}}, label: 'BLK' <AX element pid: 48340, elementOrHash.elementID: 4352495392.662>
+                                            TextField, 0x1044a9d00, {{238.3, 805.0}, {63.0, 34.0}}, identifier: 'stat-kev_m-BLK', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4381376512.663>
+                                            StaticText, 0x1044a9e20, {{328.3, 789.7}, {20.7, 13.3}}, label: 'STL' <AX element pid: 48340, elementOrHash.elementID: 4713917200.664>
+                                            TextField, 0x1044a9f40, {{307.3, 805.0}, {62.7, 34.0}}, identifier: 'stat-kev_m-STL', placeholderValue: '0' <AX element pid: 48340, elementOrHash.elementID: 4398583808.665>
+                                    Other, 0x1044aa060, {{32.0, 729.7}, {354.0, 0.3}} <AX element pid: 48340, elementOrHash.elementID: 4713779136.538>
+                                    Cell, 0x1044aa180, {{16.0, 854.0}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4372966912.711>
+                                      Other, 0x1044aa2a0, {{16.0, 854.0}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4712692000.717>
+                                        Other, 0x1044aa3c0, {{16.0, 854.0}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4712692496.725>
+                                      Other, 0x1044aa4e0, {{16.0, 854.0}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4712690816.718>
+                                        Other, 0x1044aa600, {{16.0, 854.0}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4372923392.726>
+                                          Other, 0x1044aa720, {{16.0, 854.0}, {370.0, 44.0}} <AX element pid: 48340, elementOrHash.elementID: 4522406304.734>
+                                            Button, 0x1044aa840, {{16.0, 854.0}, {370.0, 44.0}}, identifier: 'addPlayer-B', label: 'Add Player' <AX element pid: 48340, elementOrHash.elementID: 4522405408.738>
+                                              Image, 0x1044aa960, {{35.3, 865.3}, {21.7, 21.7}}, identifier: 'plus.circle', label: 'Add' <AX element pid: 48340, elementOrHash.elementID: 4522402848.744>
+                                              StaticText, 0x1044aaa80, {{35.3, 865.3}, {122.3, 21.7}}, label: 'Add Player' <AX element pid: 48340, elementOrHash.elementID: 4522404304.745>
+                                    Other, 0x1044aaba0, {{32.0, 853.7}, {354.0, 0.3}} <AX element pid: 48340, elementOrHash.elementID: 4714094032.712>
+                                    Other, 0x1044aacc0, {{369.0, 106.0}, {30.0, 685.0}}, label: 'Vertical scroll bar, 2 pages', value: 22% <AX element pid: 48340, elementOrHash.elementID: 4351410416.546>
+                                      Other, 0x1044aade0, {{396.0, 172.3}, {3.0, 389.7}} <AX element pid: 48340, elementOrHash.elementID: 4351388160.571>
+                                    Other, 0x1044aaf00, {{369.0, 106.0}, {30.0, 685.0}}, label: 'Vertical scroll bar, 2 pages', value: 22% <AX element pid: 48340, elementOrHash.elementID: 4351410416.546>
+                                      Other, 0x1044ab020, {{396.0, 172.3}, {3.0, 389.7}} <AX element pid: 48340, elementOrHash.elementID: 4351388160.571>
+              TabBar, 0x1044ab140, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar' <AX element pid: 48340, elementOrHash.elementID: 4347610176.10>
+                Button, 0x1044ab260, {{2.0, 792.0}, {76.0, 48.0}}, identifier: 'house.fill', label: 'Home' <AX element pid: 48340, elementOrHash.elementID: 4347658400.12>
+                Button, 0x1044ab380, {{82.0, 792.0}, {77.0, 48.0}}, identifier: 'calendar', label: 'Nights' <AX element pid: 48340, elementOrHash.elementID: 4351846032.13>
+                Button, 0x1044ab4a0, {{163.0, 792.0}, {76.0, 48.0}}, identifier: 'trophy.fill', label: 'Ranks' <AX element pid: 48340, elementOrHash.elementID: 4349992912.14>
+                Button, 0x1044ab5c0, {{243.0, 792.0}, {77.0, 48.0}}, identifier: 'person.crop.circle', label: 'Profile' <AX element pid: 48340, elementOrHash.elementID: 4349573552.15>
+                Button, 0x1044ab6e0, {{324.0, 792.0}, {76.0, 48.0}}, identifier: 'list.bullet.clipboard', label: 'Staff', Selected <AX element pid: 48340, elementOrHash.elementID: 4350118912.16>
+                  Image, 0x1044ab800, {{349.0, 791.7}, {25.3, 33.0}}, identifier: 'list.bullet.clipboard.fill', label: 'list.bullet.clipboard.fill' <AX element pid: 48340, elementOrHash.elementID: 4350162016.66>
+  Window, 0x1044ab920, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4398787072.668>
+    Other, 0x1044aba40, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4522230032.670>
+      Other, 0x1044abb60, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 48340, elementOrHash.elementID: 4730219872.672>

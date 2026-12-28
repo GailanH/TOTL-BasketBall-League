@@ -1,0 +1,61 @@
+Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: TextField, {{100.7, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-REB', placeholderValue: '0', value: 0
+Element debug description:
+Attributes: TextField, 0x1047655b0, {{100.7, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-REB', placeholderValue: '0', value: 0
+Element subtree:
+ →TextField, 0x1047655b0, {{100.7, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-REB', placeholderValue: '0', value: 0
+Path to element:
+ →Application, 0x10477dc00, pid: 48340, label: 'TOTL'
+  ↳Window (Main), 0x1047779a0, {{0.0, 0.0}, {402.0, 874.0}}
+   ↳Other, 0x10478aff0, {{0.0, 0.0}, {402.0, 874.0}}
+    ↳Other, 0x104789e50, {{0.0, 0.0}, {402.0, 874.0}}
+     ↳Other, 0x10478bd90, {{0.0, 0.0}, {402.0, 874.0}}
+      ↳Other, 0x10477fe70, {{0.0, 0.0}, {402.0, 874.0}}
+       ↳Other, 0x1047630a0, {{0.0, 0.0}, {402.0, 874.0}}
+        ↳Other, 0x10476f890, {{0.0, 0.0}, {402.0, 874.0}}
+         ↳Other, 0x10478d5b0, {{0.0, 0.0}, {402.0, 874.0}}
+          ↳Other, 0x10476dd30, {{0.0, 0.0}, {402.0, 874.0}}
+           ↳Other, 0x10478c110, {{0.0, 0.0}, {402.0, 874.0}}
+            ↳Other, 0x1047871b0, {{0.0, 0.0}, {402.0, 874.0}}
+             ↳Other, 0x10476b6b0, {{0.0, 0.0}, {402.0, 874.0}}
+              ↳Other, 0x104788cf0, {{0.0, 0.0}, {402.0, 874.0}}
+               ↳Other, 0x10478eda0, {{0.0, 0.0}, {402.0, 874.0}}
+                ↳Other, 0x1047882b0, {{0.0, 0.0}, {402.0, 874.0}}
+                 ↳Other, 0x104786ad0, {{0.0, 0.0}, {402.0, 874.0}}
+                  ↳CollectionView, 0x104782510, {{0.0, 0.0}, {402.0, 874.0}}
+                   ↳Cell, 0x10477d890, {{16.0, 257.7}, {370.0, 124.0}}
+                    ↳Other, 0x104772ca0, {{16.0, 257.7}, {370.0, 124.0}}
+                     ↳Other, 0x104776800, {{16.0, 257.7}, {370.0, 124.0}}
+                      ↳Other, 0x104777d20, {{16.0, 257.7}, {370.0, 124.0}}
+                       ↳TextField, 0x1047655b0, {{100.7, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-REB', placeholderValue: '0', value: 0
+Query chain:
+ →Find: Target Application 'com.totl.ProjectCompB'
+  Output: {
+    Application, 0x11630a850, pid: 48340, label: 'TOTL'
+  }
+  ↪︎Find: Descendants matching type TextField
+    Output: {
+      TextField, 0x1044e1d40, {{32.0, 332.7}, {62.7, 34.0}}, identifier: 'stat-marcus_j-PTS', placeholderValue: '0', value: 12
+      TextField, 0x1044e1f80, {{100.7, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-REB', placeholderValue: '0', value: 0
+      TextField, 0x1044e21c0, {{169.7, 332.7}, {62.7, 34.0}}, identifier: 'stat-marcus_j-AST', placeholderValue: '0', value: 0
+      TextField, 0x1044e2400, {{238.3, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-BLK', placeholderValue: '0', value: 0
+      TextField, 0x1044e2640, {{307.3, 332.7}, {62.7, 34.0}}, identifier: 'stat-marcus_j-STL', placeholderValue: '0', value: 0
+      TextField, 0x1044e32a0, {{32.0, 456.7}, {62.7, 34.0}}, identifier: 'stat-dev_o-PTS', placeholderValue: '0', value: 0
+      TextField, 0x1044e34e0, {{100.7, 456.7}, {63.0, 34.0}}, identifier: 'stat-dev_o-REB', placeholderValue: '0', value: 0
+      TextField, 0x1044e3720, {{169.7, 456.7}, {62.7, 34.0}}, identifier: 'stat-dev_o-AST', placeholderValue: '0', value: 0
+      TextField, 0x1044e3960, {{238.3, 456.7}, {63.0, 34.0}}, identifier: 'stat-dev_o-BLK', placeholderValue: '0', value: 0
+      TextField, 0x1044e3ba0, {{307.3, 456.7}, {62.7, 34.0}}, identifier: 'stat-dev_o-STL', placeholderValue: '0', value: 0
+      TextField, 0x1044e5c40, {{32.0, 681.0}, {62.7, 34.0}}, identifier: 'stat-tasha_b-PTS', placeholderValue: '0', value: 0
+      TextField, 0x1044e5e80, {{100.7, 681.0}, {63.0, 34.0}}, identifier: 'stat-tasha_b-REB', placeholderValue: '0', value: 0
+      TextField, 0x1044e60c0, {{169.7, 681.0}, {62.7, 34.0}}, identifier: 'stat-tasha_b-AST', placeholderValue: '0', value: 0
+      TextField, 0x1044e6300, {{238.3, 681.0}, {63.0, 34.0}}, identifier: 'stat-tasha_b-BLK', placeholderValue: '0', value: 0
+      TextField, 0x1044e6540, {{307.3, 681.0}, {62.7, 34.0}}, identifier: 'stat-tasha_b-STL', placeholderValue: '0', value: 0
+      TextField, 0x1044e71a0, {{32.0, 805.0}, {62.7, 34.0}}, identifier: 'stat-kev_m-PTS', placeholderValue: '0', value: 0
+      TextField, 0x1044e73e0, {{100.7, 805.0}, {63.0, 34.0}}, identifier: 'stat-kev_m-REB', placeholderValue: '0', value: 0
+      TextField, 0x1044e7620, {{169.7, 805.0}, {62.7, 34.0}}, identifier: 'stat-kev_m-AST', placeholderValue: '0', value: 0
+      TextField, 0x1044e7860, {{238.3, 805.0}, {63.0, 34.0}}, identifier: 'stat-kev_m-BLK', placeholderValue: '0', value: 0
+      TextField, 0x1044e7aa0, {{307.3, 805.0}, {62.7, 34.0}}, identifier: 'stat-kev_m-STL', placeholderValue: '0', value: 0
+    }
+    ↪︎Find: Elements matching predicate '"stat-marcus_j-REB" IN identifiers'
+      Output: {
+        TextField, 0x1047fb550, {{100.7, 332.7}, {63.0, 34.0}}, identifier: 'stat-marcus_j-REB', placeholderValue: '0', value: 0
+      }

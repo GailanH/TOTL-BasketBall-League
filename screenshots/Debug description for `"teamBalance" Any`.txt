@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'com.totl.ProjectCompB'
+  ↪︎Find: Descendants matching type Any
+    ↪︎Find: Elements matching predicate '"teamBalance" IN identifiers'
+      ↪︎Find: First Match

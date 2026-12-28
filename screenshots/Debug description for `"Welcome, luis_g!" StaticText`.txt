@@ -1,0 +1,4 @@
+Query chain:
+ →Find: Target Application 'com.totl.ProjectCompB'
+  ↪︎Find: Descendants matching type StaticText
+    ↪︎Find: Elements matching predicate '"Welcome, luis_g!" IN identifiers'
