@@ -231,4 +231,30 @@ final class RSVPStoreTests: XCTestCase {
         member("nobody")
         XCTAssertThrowsError(try store.setCheckedIn(true, nightID: nightID, username: "nobody", now: Date()))
     }
+
+    func testNobodyMovesUpFromTheWaitlistOnceTheNightStarts() throws {
+        for name in names(11) { member(name) }
+        var t = Date()
+        for name in names(11) { t += 1; try store.rsvp(nightID: nightID, username: name, now: t) }
+        let start = try XCTUnwrap(store.gameNight(id: nightID)).startDate
+        XCTAssertThrowsError(try store.cancelRSVP(nightID: nightID, username: "p1", now: start))
+        XCTAssertEqual(try store.roster(nightID: nightID).waitlist.map(\.username), ["p11"])
+        // Someone on the waitlist can still leave it.
+        XCTAssertEqual(try store.cancelRSVP(nightID: nightID, username: "p11", now: start), [])
+    }
+
+    func testCheckInIsRefusedOnACancelledNight() throws {
+        member("p1")
+        try store.rsvp(nightID: nightID, username: "p1", now: Date())
+        try store.cancelGameNight(id: nightID)
+        XCTAssertThrowsError(try store.setCheckedIn(true, nightID: nightID, username: "p1", now: Date()))
+    }
+
+    func testNightsFollowTheSeasonTheyArePlayedIn() throws {
+        XCTAssertNil(try store.gameNight(id: nightID)?.seasonName)
+        SeasonManager.ensureActiveSeason(in: context)
+        XCTAssertEqual(try store.gameNight(id: nightID)?.seasonName, "Season 1")
+        try SeasonManager.startNewSeason(in: context)
+        XCTAssertEqual(try store.gameNight(id: nightID)?.seasonName, "Season 2", "The night hasn't been played yet")
+    }
 }

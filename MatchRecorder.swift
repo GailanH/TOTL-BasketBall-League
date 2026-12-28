@@ -19,7 +19,8 @@ enum RankChangeReason: String {
 /// RP changes are stored per game (`Game.rpDelta`), so a game can be reversed exactly. Editing
 /// or deleting a game re-scores its whole game (MVP/SVP can move). That re-score uses each
 /// player's rank as it was without this game. Later games aren't replayed, so it's exact for the
-/// most recent game and a close approximation for older ones.
+/// most recent game and a close approximation for older ones. A line the edit doesn't affect
+/// keeps its stored RP exactly, so re-saving an old game never changes anyone's RP.
 enum MatchRecorder {
 
     enum RecordError: LocalizedError {
@@ -28,6 +29,7 @@ enum MatchRecorder {
         case notCompetitive(String)
         case invalidStats(String, String)
         case pastSeason
+        case unknownNight
 
         var errorDescription: String? {
             switch self {
@@ -36,6 +38,7 @@ enum MatchRecorder {
             case .notCompetitive(let name): return "\(name) isn't a Competitive member. Only Competitive members play ranked games."
             case .invalidStats(let name, let message): return "\(name): \(message)"
             case .pastSeason: return "This game belongs to a finished season and can't be changed."
+            case .unknownNight: return "That game night no longer exists. Record the game without it."
             }
         }
     }
@@ -61,6 +64,14 @@ enum MatchRecorder {
         matchID: UUID = UUID(), in context: NSManagedObjectContext
     ) throws -> [PlayerResult] {
         try validate(entries)
+        var night: GameNight?
+        if let gameNightID {
+            let request: NSFetchRequest<GameNight> = GameNight.fetchRequest()
+            request.predicate = NSPredicate(format: "id == %@", gameNightID as CVarArg)
+            request.fetchLimit = 1
+            night = try context.fetch(request).first
+            guard night != nil else { throw RecordError.unknownNight }
+        }
 
         let season = SeasonManager.ensureActiveSeason(in: context, now: date)
         let match = Match(context: context)
@@ -68,12 +79,7 @@ enum MatchRecorder {
         match.date = date
         match.winningTeam = winner.rawValue
         match.season = season
-        if let gameNightID {
-            let request: NSFetchRequest<GameNight> = GameNight.fetchRequest()
-            request.predicate = NSPredicate(format: "id == %@", gameNightID as CVarArg)
-            request.fetchLimit = 1
-            match.gameNight = try context.fetch(request).first
-        }
+        match.gameNight = night
 
         for entry in entries {
             let game = Game(context: context)
@@ -138,15 +144,18 @@ enum MatchRecorder {
             let ranksBefore = legacyUnapply(game)
             write(stats, to: game)
             legacyApply(game)
+            floorAtZero(game.player)
             if let player = game.player {
                 recordRankChangeIfNeeded(for: player, from: ranksBefore, season: SeasonManager.activeSeason(in: context), reason: .game, date: Date(), in: context)
             }
             return
         }
 
+        let storedDeltas = Dictionary(uniqueKeysWithValues: games(in: match).map { ($0.objectID, $0.rpDelta) })
         let ranksBefore = unapply(match)
+        let previous = Previous(outcomes: outcomes(of: match), deltas: storedDeltas)
         write(stats, to: game)
-        apply(match)
+        apply(match, previous: previous)
         _ = finish(match, ranksBefore: ranksBefore, reason: .game, in: context)
     }
 
@@ -158,6 +167,7 @@ enum MatchRecorder {
         guard let match = game.match else {
             let rankBefore = legacyUnapply(game)
             let player = game.player
+            floorAtZero(player)
             context.delete(game)
             if let player {
                 recordRankChangeIfNeeded(for: player, from: rankBefore, season: SeasonManager.activeSeason(in: context), reason: .game, date: Date(), in: context)
@@ -180,7 +190,9 @@ enum MatchRecorder {
             playersNotYetChecked = []
         } else {
             context.delete(match)  // cascades to the remaining lines
+            playersNotYetChecked.forEach { floorAtZero($0) }
         }
+        floorAtZero(removedPlayer)
         if let removedPlayer { playersNotYetChecked.append(removedPlayer) }
         for player in playersNotYetChecked {
             if let before = ranksBefore[player.objectID] {
@@ -196,8 +208,15 @@ enum MatchRecorder {
             .sorted { ($0.player?.username ?? "") < ($1.player?.username ?? "") }
     }
 
-    /// Scores every game line in `match` from the players' current RP and applies the result.
-    private static func apply(_ match: Match) {
+    /// What each line of a game was worth before an edit.
+    private struct Previous {
+        /// The scored RP change per line, before the 0 floor.
+        let outcomes: [NSManagedObjectID: Int64]
+        /// The RP change actually stored per line.
+        let deltas: [NSManagedObjectID: Int64]
+    }
+
+    private static func score(_ match: Match) -> [MatchScoring.Outcome] {
         let lines = games(in: match)
         let winner = Team(rawValue: match.winningTeam ?? "") ?? .a
         let participants = lines.map { game in
@@ -208,14 +227,28 @@ enum MatchRecorder {
                 isPlacement: game.isPlacement
             )
         }
-        let outcomes = MatchScoring.score(participants, winner: winner)
+        return MatchScoring.score(participants, winner: winner)
+    }
+
+    private static func outcomes(of match: Match) -> [NSManagedObjectID: Int64] {
+        Dictionary(uniqueKeysWithValues: zip(games(in: match), score(match)).map { ($0.objectID, $1.rpChange) })
+    }
+
+    /// Scores every game line in `match` from the players' current RP and applies the result.
+    private static func apply(_ match: Match, previous: Previous? = nil) {
+        let lines = games(in: match)
+        let outcomes = score(match)
 
         for (game, outcome) in zip(lines, outcomes) {
             game.won = outcome.won
             game.award = outcome.award?.rawValue
             guard let player = game.player else { game.rpDelta = 0; continue }
             let old = player.rankPoints
-            player.rankPoints = max(0, old + outcome.rpChange)
+            var change = outcome.rpChange
+            if let previous, previous.outcomes[game.objectID] == change, let stored = previous.deltas[game.objectID] {
+                change = stored  // the edit didn't affect this line
+            }
+            player.rankPoints = max(0, old + change)
             // Store the real change (the 0 floor can clamp it) so it reverses exactly.
             game.rpDelta = player.rankPoints - old
             if game.isPlacement {
@@ -226,12 +259,16 @@ enum MatchRecorder {
 
     /// Reverses every line's stored RP change and placement use. Returns each player's rank
     /// before the reversal (that is, their rank as currently displayed).
+    ///
+    /// RP can go below 0 here for a moment: a player who has since hit the 0 floor has less RP
+    /// than this game gave them. Flooring it now would hand them RP when the game is applied
+    /// again. `apply` and `floorAtZero` bring everyone back to 0 or more.
     private static func unapply(_ match: Match) -> [NSManagedObjectID: String] {
         var ranksBefore: [NSManagedObjectID: String] = [:]
         for game in games(in: match) {
             guard let player = game.player else { continue }
             ranksBefore[player.objectID] = RankSystem.rankName(for: player.rankPoints)
-            player.rankPoints = max(0, player.rankPoints - game.rpDelta)
+            player.rankPoints -= game.rpDelta
             if game.isPlacement {
                 player.placementGamesRemaining = min(CompetitiveRules.placementGames, player.placementGamesRemaining + 1)
             }
@@ -276,9 +313,14 @@ enum MatchRecorder {
     private static func legacyUnapply(_ game: Game) -> String {
         guard let player = game.player else { return "Rookie" }
         let before = RankSystem.rankName(for: player.rankPoints)
-        player.rankPoints = max(0, player.rankPoints - game.rpDelta)
+        player.rankPoints -= game.rpDelta
         game.rpDelta = 0
         return before
+    }
+
+    private static func floorAtZero(_ player: Player?) {
+        guard let player, player.rankPoints < 0 else { return }
+        player.rankPoints = 0
     }
 
     private static func legacyApply(_ game: Game) {

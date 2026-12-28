@@ -253,6 +253,10 @@ final class CoreDataGameNightStore: GameNightStore {
               let rsvp = activeRSVPs(of: night).first(where: { $0.player == player }) else {
             return []
         }
+        // Cancelling is open until the start. After that, not showing up is a no-show.
+        if let start = night.startDate, now >= start, rsvp.status == RSVPStatus.confirmed.rawValue {
+            throw GameNightStoreError.refused(.nightStarted)
+        }
         rsvp.status = RSVPStatus.cancelled.rawValue
         rsvp.checkedInAt = nil
         rsvp.updatedAt = now
@@ -264,6 +268,7 @@ final class CoreDataGameNightStore: GameNightStore {
     func setCheckedIn(_ checkedIn: Bool, nightID: UUID, username: String, now: Date) throws {
         guard let night = try fetchNight(id: nightID) else { throw GameNightStoreError.notFound }
         if night.status == GameNightStatus.completed.rawValue { throw GameNightStoreError.refused(.nightClosed) }
+        if night.status == GameNightStatus.cancelled.rawValue { throw GameNightStoreError.refused(.cancelledNight) }
         guard let rsvp = activeRSVPs(of: night).first(where: {
             $0.status == RSVPStatus.confirmed.rawValue
                 && ($0.player?.username ?? "").caseInsensitiveCompare(username) == .orderedSame
@@ -338,7 +343,9 @@ final class CoreDataGameNightStore: GameNightStore {
             let out = sittingOutNightIDs(for: player)
             guard !out.isEmpty else { continue }
             for rsvp in (player.rsvps as? Set<RSVP>) ?? [] {
+                // Nights can be closed out of order: never undo one they already attended.
                 guard let other = rsvp.gameNight, let otherID = other.id, out.contains(otherID),
+                      other.status != GameNightStatus.completed.rawValue, rsvp.checkedInAt == nil,
                       rsvp.status == RSVPStatus.confirmed.rawValue || rsvp.status == RSVPStatus.waitlisted.rawValue
                 else { continue }
                 rsvp.status = RSVPStatus.cancelled.rawValue
@@ -434,10 +441,16 @@ final class CoreDataGameNightStore: GameNightStore {
     }
 
     /// Fills open spots from the front of the waitlist and updates the night's status. Doesn't
-    /// save. Returns the usernames moved up.
+    /// save. Returns the usernames moved up. Stops at the start of the night: nobody should be
+    /// marked a no-show for a spot they were given mid-night. Staff can still add a waitlisted
+    /// player who is there.
     private func promoteFromWaitlist(_ night: GameNight, now: Date) -> [String] {
         guard night.status != GameNightStatus.cancelled.rawValue,
               night.status != GameNightStatus.completed.rawValue else { return [] }
+        if let start = night.startDate, now >= start {
+            updateStatus(night)
+            return []
+        }
         let active = activeRSVPs(of: night)
         let confirmed = active.filter { $0.status == RSVPStatus.confirmed.rawValue }.count
         let waitlist = active.filter { $0.status == RSVPStatus.waitlisted.rawValue }.sorted(by: Self.rosterOrder)

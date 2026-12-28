@@ -82,7 +82,7 @@ enum MatchScoring {
             participants.indices
                 .filter { participants[$0].team == team }
                 .max { lhs, rhs in
-                    // Full tie: the earlier-listed player ranks higher.
+                    // Full tie: the earlier-listed player ranks higher (games list players by username).
                     if performances[lhs] != performances[rhs] { return performances[lhs] < performances[rhs] }
                     if participants[lhs].stats.points != participants[rhs].stats.points {
                         return participants[lhs].stats.points < participants[rhs].stats.points
