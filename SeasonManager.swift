@@ -54,7 +54,7 @@ enum SeasonManager {
         let nextNumber = (allSeasons(in: context).first?.number ?? 0) + 1
         let season = makeSeason(number: nextNumber, start: now, in: context)
         // Nights still to come are played in the new season.
-        nights("startDate > %@", now as NSDate, in: context).forEach { $0.season = season }
+        nights("startDate > %@ OR season == nil", now as NSDate, in: context).forEach { $0.season = season }
 
         let request: NSFetchRequest<Player> = Player.fetchRequest()
         let players = (try? context.fetch(request)) ?? []
