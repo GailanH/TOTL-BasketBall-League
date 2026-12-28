@@ -24,6 +24,9 @@ struct RosterView: View {
     @State private var showWalkIns = false
     @State private var editing = false
     @State private var confirmClose = false
+    @Environment(\.managedObjectContext) private var viewContext
+    @State private var liveRequest: LiveScoringRequest?
+    @State private var unfinishedGames: [LiveGame] = []
 
     /// Teams as usernames so staff can move players between them.
     struct TeamSplit: Equatable {
@@ -35,6 +38,13 @@ struct RosterView: View {
         List {
             if let night {
                 headerSection(night)
+                if !unfinishedGames.isEmpty {
+                    Section(header: Text("Unfinished Game")) {
+                        ForEach(unfinishedGames) { game in
+                            ResumeGameRow(game: game) { liveRequest = .resume(game) }
+                        }
+                    }
+                }
                 closeSection(night)
                 checkInSection(night)
                 if !roster.noShows.isEmpty { noShowSection }
@@ -56,6 +66,7 @@ struct RosterView: View {
             }
         }
         .onAppear(perform: load)
+        .liveScorer($liveRequest, onRecorded: { selected = []; split = nil }, onDismiss: load)
         .sheet(isPresented: $editing, onDismiss: load) {
             if let night {
                 GameNightEditorView(night: night, isNew: false, staffUsername: staffUsername)
@@ -260,6 +271,13 @@ struct RosterView: View {
                 }
                 .disabled(split.teamA.isEmpty || split.teamB.isEmpty)
                 .accessibilityIdentifier("recordThisGame")
+                Button {
+                    liveRequest = .new(GamePrefill(nightID: nightID, teamA: split.teamA, teamB: split.teamB))
+                } label: {
+                    Label("Score It Live", systemImage: "hand.tap").bold()
+                }
+                .disabled(split.teamA.isEmpty || split.teamB.isEmpty)
+                .accessibilityIdentifier("scoreLive")
             }
         }
     }
@@ -293,6 +311,7 @@ struct RosterView: View {
             night = try store.gameNight(id: nightID)
             roster = try store.roster(nightID: nightID)
             played = try store.gamesPlayed(nightID: nightID)
+            unfinishedGames = LiveGameRecorder.resumable(in: viewContext).filter { $0.nightID == nightID }
             let checkedIn = Set(roster.checkedIn.map(\.username))
             selected = selected.intersection(checkedIn)
             if let current = split, !Set(current.teamA + current.teamB).isSubset(of: checkedIn) { split = nil }

@@ -109,6 +109,11 @@ final class LeagueFlowUITests: XCTestCase {
         element.typeText(text)
     }
 
+    /// Any element with this accessibility identifier.
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any)[identifier].firstMatch
+    }
+
     private func dismissKeyboard() {
         let done = app.toolbars.buttons["Done"]
         if done.exists && done.isHittable { done.tap() }
@@ -152,13 +157,18 @@ final class LeagueFlowUITests: XCTestCase {
         tap(app.buttons["Team A won"])
         tap(app.buttons["Submit Game"])
 
-        let resultAlert = app.alerts["Team A Wins"]
-        XCTAssertTrue(resultAlert.waitForExistence(timeout: 5), "No result alert after submitting")
-        snap("game/result-alert")
-        let alertText = resultAlert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: "\n")
-        XCTAssertTrue(alertText.contains("(MVP)"), "Expected an MVP in: \(alertText)")
-        XCTAssertTrue(alertText.contains("(SVP)"), "Expected an SVP in: \(alertText)")
-        resultAlert.buttons["OK"].tap()
+        XCTAssertTrue(element("resultTitle").waitForExistence(timeout: 5), "No result screen after submitting")
+        XCTAssertEqual(element("resultTitle").label, "Team A wins")
+        XCTAssertEqual(element("resultScore").label, "Team A 24, Team B 18")
+        snap("game/result-screen")
+        // Exact changes: MVP on the winning team, SVP on the losing team, doubled placement RP,
+        // one rank-up and one rank-down.
+        XCTAssertTrue(element("result-jordan_g").label.hasPrefix("jordan_g, MVP, +21 RP, up to Gold I,"), element("result-jordan_g").label)
+        XCTAssertTrue(element("result-newbie_p").label.hasPrefix("newbie_p, +30 RP, placement,"), element("result-newbie_p").label)
+        XCTAssertTrue(element("result-maya_r").label.hasPrefix("maya_r, SVP, -2 RP,"), element("result-maya_r").label)
+        XCTAssertTrue(element("result-dre_w").label.hasPrefix("dre_w, -25 RP, down to Bronze I,"), element("result-dre_w").label)
+        app.buttons["resultDone"].tap()
+        XCTAssertTrue(app.buttons["resultDone"].waitForNonExistence(timeout: 5), "Result screen didn't close")
 
         openTab("Ranks")
         XCTAssertTrue(app.staticTexts["Season 1"].waitForExistence(timeout: 5))
@@ -372,14 +382,194 @@ final class LeagueFlowUITests: XCTestCase {
         }
         dismissKeyboard()
         tap(app.buttons["Submit Game"])
-        let result = app.alerts["Team A Wins"]
-        XCTAssertTrue(result.waitForExistence(timeout: 5), "No result alert")
-        result.buttons["OK"].tap()
+        XCTAssertTrue(element("resultTitle").waitForExistence(timeout: 5), "No result screen")
+        XCTAssertEqual(element("resultTitle").label, "Team A wins")
+        for name in players { XCTAssertTrue(element("result-\(name)").exists, "\(name) isn't in the result") }
+        app.buttons["resultDone"].tap()
 
         XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5), "Didn't return to the roster")
         XCTAssertTrue(find(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'played 1'")).firstMatch),
                       "Roster doesn't show games played tonight")
         snap("roster/after-game")
+    }
+
+    // MARK: Live scorekeeper
+
+    /// Opens the sample kickoff night's roster as staff, checks players in, suggests teams and
+    /// starts scoring live.
+    private func startLiveGame(_ players: [String]) {
+        launch(["-seedDemoData", "-loadSampleLeague", "-loginAs", "coach_demo"])
+        XCTAssertTrue(app.staticTexts["Welcome, coach_demo!"].waitForExistence(timeout: 10))
+        openTab("Staff")
+        tap(app.buttons["Game Nights"])
+        tap(element("manageNightRow"))
+        XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5))
+        for name in players { tap(app.buttons["checkIn-\(name)"]) }
+        tap(app.buttons["selectAllCheckedIn"])
+        tap(app.buttons["suggestTeams"])
+        tap(app.buttons["scoreLive"])
+        XCTAssertTrue(app.buttons["undoEvent"].waitForExistence(timeout: 5), "Scorekeeper didn't open")
+    }
+
+    private func score(_ stat: String, for player: String, file: StaticString = #filePath, line: UInt = #line) {
+        app.buttons["livePlayer-\(player)"].tap()
+        XCTAssertTrue(app.buttons["stat-\(stat)"].isEnabled, "Stat pad is off after picking \(player)", file: file, line: line)
+        app.buttons["stat-\(stat)"].tap()
+    }
+
+    /// Roster → Score It Live → events → undo → a tie can't be submitted → fix a line → submit →
+    /// result → back on the roster.
+    func testScoreGameLiveFromRoster() {
+        // Suggested teams: marcus_j and dev_o (A) v tasha_b and kev_m (B).
+        startLiveGame(["marcus_j", "tasha_b", "dev_o", "kev_m"])
+        XCTAssertEqual(app.buttons["livePlayer-marcus_j"].label, "marcus_j, Team A")
+        XCTAssertEqual(app.buttons["livePlayer-tasha_b"].label, "tasha_b, Team B")
+        XCTAssertFalse(app.buttons["stat-two"].isEnabled, "A stat needs a player first")
+        XCTAssertFalse(app.buttons["undoEvent"].isEnabled)
+        for id in ["livePlayer-marcus_j", "stat-one", "stat-steal", "undoEvent"] {
+            XCTAssertGreaterThanOrEqual(app.buttons[id].frame.height, 56, "\(id) is too small to hit courtside")
+        }
+        snap("live/start")
+
+        tap(app.buttons["liveClock"])
+        score("two", for: "marcus_j")
+        score("rebound", for: "marcus_j")
+        score("three", for: "tasha_b")
+        score("assist", for: "kev_m")
+        score("two", for: "dev_o")
+        XCTAssertEqual(element("liveScore-A").label, "Team A 4")
+        XCTAssertEqual(element("liveScore-B").label, "Team B 3")
+
+        // Credited to the wrong player: undo takes exactly that back.
+        score("three", for: "dev_o")
+        XCTAssertEqual(element("liveScore-A").label, "Team A 7")
+        app.buttons["undoEvent"].tap()
+        XCTAssertEqual(element("liveScore-A").label, "Team A 4")
+        XCTAssertEqual(app.buttons["livePlayer-dev_o"].value as? String, "2 points, 0 rebounds, 0 assists, 0 blocks, 0 steals")
+        app.buttons["livePlayer-kev_m"].tap()
+        snap("live/player-selected")
+        app.buttons["stat-one"].tap()
+
+        // 4-4: a tie can't be submitted.
+        app.buttons["finishLiveGame"].tap()
+        XCTAssertTrue(element("reviewOutcome").waitForExistence(timeout: 5))
+        XCTAssertEqual(element("reviewOutcome").label, "Tied")
+        XCTAssertFalse(app.buttons["submitLiveGame"].isEnabled, "A tied game must not be submittable")
+        snap("live/review-tied")
+
+        // Fix a missed free throw on the box score.
+        tap(app.buttons["reviewLine-marcus_j"])
+        app.buttons["plus-points"].tap()
+        snap("live/line-editor")
+        app.buttons["saveLine"].tap()
+        XCTAssertTrue(app.buttons["saveLine"].waitForNonExistence(timeout: 5))
+        XCTAssertEqual(element("reviewOutcome").label, "Team A wins")
+        snap("live/review")
+        app.buttons["submitLiveGame"].tap()
+
+        XCTAssertTrue(element("resultTitle").waitForExistence(timeout: 5), "No result screen")
+        XCTAssertEqual(element("resultTitle").label, "Team A wins")
+        XCTAssertEqual(element("resultScore").label, "Team A 5, Team B 4")
+        XCTAssertTrue(element("result-marcus_j").label.contains("3 points, 1 rebound,"), element("result-marcus_j").label)
+        let labels = ["marcus_j", "tasha_b", "dev_o", "kev_m"].map { element("result-\($0)").label }
+        XCTAssertEqual(labels.filter { $0.contains("MVP") }.count, 1, "\(labels)")
+        XCTAssertEqual(labels.filter { $0.contains("SVP") }.count, 1, "\(labels)")
+        snap("live/result")
+        app.buttons["resultDone"].tap()
+
+        XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5), "Didn't return to the roster")
+        XCTAssertFalse(app.buttons["resumeLiveGame"].exists, "A submitted game must not be offered again")
+        XCTAssertTrue(find(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'played 1'")).firstMatch),
+                      "Roster doesn't show the live game")
+        snap("live/roster-after")
+    }
+
+    /// The app is killed mid-game: the next launch offers the game with everything logged.
+    func testLiveGameSurvivesTheAppBeingKilled() {
+        startLiveGame(["marcus_j", "tasha_b", "dev_o", "kev_m", "rico_s", "jaylen_w", "bree_c", "omar_h", "nina_p", "tyler_r"])
+        snap("live5/five-on-five")
+        for (stat, player) in [("three", "marcus_j"), ("two", "tasha_b"), ("rebound", "nina_p"), ("steal", "omar_h")] {
+            score(stat, for: player)
+        }
+        let scoreA = element("liveScore-A").label, scoreB = element("liveScore-B").label
+        app.terminate()
+
+        // The argument also turns on projected RP, to see it in the screenshots.
+        launch(["-seedDemoData", "-loadSampleLeague", "-loginAs", "coach_demo", "-keepLiveGames",
+                "-liveScorer.showProjectedRP", "YES"])
+        let alert = app.alerts["Unfinished game"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "The unfinished game wasn't offered")
+        snap("live5/resume-offer")
+        alert.buttons["Resume Game"].tap()
+        XCTAssertTrue(app.buttons["undoEvent"].waitForExistence(timeout: 5), "The game didn't reopen")
+        XCTAssertEqual(element("liveScore-A").label, scoreA)
+        XCTAssertEqual(element("liveScore-B").label, scoreB)
+        XCTAssertTrue((app.buttons["livePlayer-omar_h"].value as? String ?? "").contains("1 steal"))
+        snap("live5/resumed-projected-rp")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        snap("live5/landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(1)
+
+        // Leaving keeps it, under Staff → Live Games.
+        app.buttons["leaveLiveGame"].tap()
+        tap(app.buttons["Save and Leave"].firstMatch)
+        XCTAssertTrue(app.staticTexts["Welcome, coach_demo!"].waitForExistence(timeout: 5))
+        openTab("Staff")
+        tap(app.buttons["Live Games"])
+        XCTAssertTrue(element("resumeLiveGame").waitForExistence(timeout: 5), "The saved game isn't on Live Games")
+        snap("live5/live-games")
+    }
+
+    // MARK: Result reveal
+
+    /// bree_c's last sample game was an MVP win that moved them up to Silver II. The reveal shows
+    /// once, and can be replayed.
+    func testPlayerOpensAppToResultReveal() {
+        launch(["-loadSampleLeague", "-loginAs", "bree_c", "-showResultReveal", "1"])
+        XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 10), "No reveal for an unseen game")
+        XCTAssertEqual(element("revealOutcome").label, "Win")
+        XCTAssertEqual(element("revealStats").label, "13 points, 6 rebounds, 4 assists, 1 block, 2 steals")
+        XCTAssertEqual(element("revealMeter").label, "+28 RP. Silver II, 327 RP.")
+        sleep(3)  // let the count finish
+        XCTAssertEqual(element("revealRank").label, "Ranked up to Silver II")
+        snap("reveal/rank-up")
+        app.buttons["revealContinue"].tap()
+        XCTAssertTrue(app.buttons["revealContinue"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Welcome, bree_c!"].waitForExistence(timeout: 5))
+        snap("reveal/home-after")
+
+        // Coming back to the app doesn't show it again.
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Welcome, bree_c!"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["revealContinue"].waitForExistence(timeout: 2), "The same game was revealed twice")
+
+        tap(app.buttons["replayLatestResult"])
+        XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 5), "Replay didn't open")
+        XCTAssertEqual(element("revealMeter").label, "+28 RP. Silver II, 327 RP.")
+        app.buttons["revealContinue"].tap()
+    }
+
+    /// A loss that costs a tier, and several unseen games at once.
+    func testRevealForALossAndForSeveralGames() {
+        launch(["-loadSampleLeague", "-loginAs", "dev_o", "-showResultReveal", "1"])
+        XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 10))
+        XCTAssertEqual(element("revealOutcome").label, "Loss")
+        XCTAssertEqual(element("revealMeter").label, "-22 RP. Diamond III, 588 RP.")
+        sleep(3)
+        XCTAssertEqual(element("revealRank").label, "Now Diamond III. 13 RP to get back to Diamond II.")
+        snap("reveal2/loss")
+        app.terminate()
+
+        launch(["-loadSampleLeague", "-loginAs", "nina_p", "-showResultReveal", "3"])
+        XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 10))
+        XCTAssertEqual(element("revealOutcome").label, "3 games: 2 won, 1 lost")
+        XCTAssertEqual(element("revealMeter").label, "+27 RP. Silver II, 302 RP.")
+        sleep(3)
+        snap("reveal2/several-games")
     }
 
     // MARK: Player view
