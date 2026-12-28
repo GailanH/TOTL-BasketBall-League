@@ -39,7 +39,7 @@ private struct LiveScorerLauncher: View {
     var body: some View {
         ZStack {
             TOTLColor.background.ignoresSafeArea()
-            if let game { LiveScorerView(game: game, onRecorded: onRecorded) }
+            if let game { LiveScorerView(game: game, store: .store(for: viewContext), onRecorded: onRecorded) }
         }
         .onAppear {
             guard game == nil else { return }
@@ -114,7 +114,7 @@ struct LiveGamesView: View {
         .alert("Discard this game?", isPresented: Binding(get: { discarding != nil }, set: { if !$0 { discarding = nil } }),
                presenting: discarding) { game in
             Button("Discard", role: .destructive) {
-                LiveGameStore.shared.delete(game.id)
+                LiveGameStore.store(for: viewContext).delete(game.id)
                 load()
             }
             Button("Keep Game", role: .cancel) {}

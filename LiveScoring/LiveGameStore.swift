@@ -1,4 +1,5 @@
 import Foundation
+import CoreData
 
 /// Keeps games in progress on this device, one file each, so a closed or crashed app never
 /// loses one. Written after every tap.
@@ -9,6 +10,15 @@ struct LiveGameStore {
         directory: (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                     ?? FileManager.default.temporaryDirectory).appendingPathComponent("LiveGames", isDirectory: true)
     )
+
+    /// The store that goes with a league's data. The real league uses `shared`. A throwaway league
+    /// (one whose context has been given a name, like a demo) gets its own temporary folder, so
+    /// its games are never offered in the real one.
+    static func store(for context: NSManagedObjectContext) -> LiveGameStore {
+        guard let name = context.name else { return shared }
+        let folder = "LiveGames-\(name)-\(UInt(bitPattern: ObjectIdentifier(context).hashValue))"
+        return LiveGameStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(folder, isDirectory: true))
+    }
 
     private func file(_ id: UUID) -> URL { directory.appendingPathComponent("\(id.uuidString).json") }
 

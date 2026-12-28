@@ -32,9 +32,9 @@ struct LiveScorerView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    init(game: LiveGame, onRecorded: @escaping () -> Void = {}) {
+    init(game: LiveGame, store: LiveGameStore = .shared, onRecorded: @escaping () -> Void = {}) {
         self.onRecorded = onRecorded
-        _model = StateObject(wrappedValue: LiveScorerModel(game: game))
+        _model = StateObject(wrappedValue: LiveScorerModel(game: game, store: store))
     }
 
     private var game: LiveGame { model.game }

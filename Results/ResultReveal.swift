@@ -140,6 +140,8 @@ enum ResultReveals {
     /// starts their record.
     static func pending(for player: Player, tracker: RevealTracker = .shared, now: Date = Date(),
                         in context: NSManagedObjectContext) -> ResultReveal? {
+        // A throwaway league (a named context, like a demo) isn't this player's real history.
+        guard context.name == nil else { return nil }
         let baseline = tracker.baseline(now: now)
         guard AppConstants.isRanked(player.membership), let username = player.username else { return nil }
         let games = recordedGames(of: player)

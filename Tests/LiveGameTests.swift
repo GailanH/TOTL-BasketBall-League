@@ -424,6 +424,19 @@ final class LiveGameRecorderTests: XCTestCase {
         XCTAssertNil(store.load(game.id))
     }
 
+    func testAThrowawayLeagueKeepsItsGamesToItself() throws {
+        XCTAssertEqual(LiveGameStore.store(for: context).directory, LiveGameStore.shared.directory)
+        context.name = "Demo"
+        let demoStore = LiveGameStore.store(for: context)
+        defer { demoStore.deleteAll() }
+        XCTAssertNotEqual(demoStore.directory, LiveGameStore.shared.directory)
+        _ = addMembers(to: context)
+        let game = try playedGame()
+        try demoStore.save(game)
+        XCTAssertEqual(LiveGameRecorder.resumable(in: context).map(\.id), [game.id])
+        XCTAssertFalse(LiveGameStore.shared.inProgress().contains { $0.id == game.id })
+    }
+
     func testGameIsLinkedToItsNightAndNumbered() throws {
         _ = addMembers(to: context)
         let nights = CoreDataGameNightStore(context: context)

@@ -33,7 +33,8 @@ enum LiveGameRecorder {
 
     /// Records the game (winner from the score), then removes its saved file. If anything fails
     /// the file stays, so nothing is lost.
-    static func submit(_ game: LiveGame, store: LiveGameStore = .shared, in context: NSManagedObjectContext) throws -> GameResult {
+    static func submit(_ game: LiveGame, store: LiveGameStore? = nil, in context: NSManagedObjectContext) throws -> GameResult {
+        let store = store ?? .store(for: context)
         if let problem = game.finishProblem { throw MatchRecorder.RecordError.lineup(problem) }
         guard let winner = game.leader else { throw MatchRecorder.RecordError.lineup("The game is tied.") }
         let result = try GameSubmission.submit(entries(for: game, in: context), winner: winner,
@@ -44,8 +45,9 @@ enum LiveGameRecorder {
 
     /// Unfinished games on this device. One that was recorded just before the app closed is
     /// cleaned up here instead of being offered again.
-    static func resumable(store: LiveGameStore = .shared, in context: NSManagedObjectContext) -> [LiveGame] {
-        store.inProgress().filter { game in
+    static func resumable(store: LiveGameStore? = nil, in context: NSManagedObjectContext) -> [LiveGame] {
+        let store = store ?? .store(for: context)
+        return store.inProgress().filter { game in
             guard GameSubmission.isRecorded(game.id, in: context) else { return true }
             store.delete(game.id)
             return false
