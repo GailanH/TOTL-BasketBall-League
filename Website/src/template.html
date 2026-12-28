@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOTL (Toe On The Line): ranked basketball in San Antonio</title>
+<meta name="description" content="TOTL (Toe On The Line) is a ranked basketball league for adults in San Antonio. Everyone starts at the same line, and every game moves you on a 14-tier ladder. See game nights, the leaderboard and the waitlist.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3Crect x='4' y='21' width='24' height='5' fill='%23E2672A'/%3E%3C/svg%3E">
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-skip>Skip to content</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="sole" viewBox="0 0 40 104">
+    <path class="sole-rubber" d="M22 0C32 0 38 11 38 26c0 14-5 21-5 35 0 9 2 14 2 23 0 13-6 20-14 20S8 97 8 84c0-9 1-15 0-24C6 47 2 40 2 27 2 11 11 0 22 0Z"/>
+    <path class="sole-tread" d="M9 14q6-5 12 0t12 0M5 23q7.500-5 15 0t15 0M5 41q7.500-5 14 0t14 0M8 50q6-5 12 0t12 0M11 76q5-4 10 0t10 0M11 84q5-4 10 0t10 0M12 92q4.500-4 9 0t9 0"/>
+    <circle class="sole-tread" cx="20" cy="32" r="4"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <p class="proto"><strong>Prototype</strong> · sample data</p>
+  <div class="bar wrap">
+    <a class="home-link" href="#/" aria-label="TOTL home">{{mark}}</a>
+    <nav aria-label="Main">
+      <a href="#/schedule" data-nav="schedule">Schedule</a>
+      <a href="#/leaderboard" data-nav="leaderboard">Leaderboard</a>
+      <a href="#/join" data-nav="join" class="nav-join"><span class="wide">Join the waitlist</span><span class="narrow">Join</span></a>
+    </nav>
+  </div>
+</header>
+
+<noscript><p class="wrap noscript">This page needs JavaScript to show the schedule, the leaderboard and the waitlist form.</p></noscript>
+
+<main id="main" tabindex="-1">
+
+<!-- ============ HOME ============ -->
+<div class="page" data-page="home">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-type"><h1 id="hero-title" tabindex="-1"><span>Toe on</span> <span>the line</span></h1></div>
+    <div class="floor">
+      <div class="shoes shoes-left" aria-hidden="true">
+        <svg class="pair" viewBox="0 0 100 106"><use href="#sole" x="4" y="0" width="40" height="104" transform="matrix(-1 0 0 1 48 0) rotate(3 24 0)"/><use href="#sole" x="54" y="0" width="40" height="104" transform="rotate(3 74 0)"/></svg>
+        <svg class="pair" viewBox="0 0 100 106"><use href="#sole" x="4" y="0" width="40" height="104" transform="matrix(-1 0 0 1 48 0)"/><use href="#sole" x="54" y="0" width="40" height="104"/></svg>
+      </div>
+      <div class="key">
+        <p class="lede">TOTL (Toe On The Line) is a ranked basketball league for adults in San Antonio.</p>
+        <p>Practice starts with your toe on the line. So does this. Everyone starts at the same line, zero points, and earns the climb one game at a time.</p>
+        <p class="actions"><a class="btn btn-main" href="#/join">Join the waitlist</a><a class="btn" href="#/schedule">See game nights</a></p>
+        <p class="next-line" id="hero-next"></p>
+      </div>
+      <div class="shoes shoes-right" aria-hidden="true">
+        <svg class="pair" viewBox="0 0 100 106"><use href="#sole" x="4" y="0" width="40" height="104" transform="matrix(-1 0 0 1 48 0) rotate(5 24 0)"/><use href="#sole" x="54" y="0" width="40" height="104" transform="rotate(4 74 0)"/></svg>
+        <svg class="pair" viewBox="0 0 100 106"><use href="#sole" x="4" y="0" width="40" height="104" transform="matrix(-1 0 0 1 48 0)"/><use href="#sole" x="54" y="0" width="40" height="104" transform="rotate(2 74 0)"/></svg>
+      </div>
+      <div class="arc" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol class="stairs">
+      <li><h3>Show up</h3><p>Pick a night on the schedule. It lists the day, the time, the gym and the spots left. Come alone or with friends.</p></li>
+      <li><h3>Play</h3><p>We balance the teams by rank. A statistician logs your points, rebounds, assists, blocks and steals.</p></li>
+      <li><h3>Climb</h3><p>Your game turns into Ranked Points (RP). Win and you always gain. Lose and you usually drop. Seasons run three months.</p></li>
+    </ol>
+  </section>
+
+  <section class="band on-dark" id="ranks" aria-labelledby="ranks-title">
+    <div class="wrap">
+      <div class="band-head">
+        <h2 id="ranks-title">What’s your game worth?</h2>
+        <p>Your stat line is judged against the average for your own tier, so a Rookie and an Elite player both have to beat their level. Set a tier and a game to see the RP. This is an example, scored with the league’s real rules.</p>
+      </div>
+
+      <div class="ladder">
+        <div class="steps" id="steps">
+          <div class="step-bars" aria-hidden="true"></div>
+          <input type="range" id="tier" min="0" max="13" step="1" value="7" aria-label="Your tier">
+        </div>
+        <div class="metals" aria-hidden="true"><span>Rookie</span><span>Bronze</span><span>Silver</span><span>Gold</span><span>Diamond</span><span>Elite</span></div>
+        <p class="tier-now" id="tier-now"></p>
+      </div>
+
+      <div class="calc">
+        <form class="calc-in" id="calc" aria-label="Example game">
+          <fieldset class="seg"><legend>Result</legend>
+            <label><input type="radio" name="won" value="1" checked><span>Win</span></label>
+            <label><input type="radio" name="won" value="0"><span>Loss</span></label>
+          </fieldset>
+          <div class="stat-rows" id="stat-rows"></div>
+          <div class="ticks">
+            <label class="check"><input type="checkbox" name="best" checked><span id="best-label"></span></label>
+            <label class="check"><input type="checkbox" name="underdog"><span>Underdog win: every opponent was one metal above your team</span></label>
+            <label class="check"><input type="checkbox" name="placement"><span>Placement game: one of your first five this season, counts double</span></label>
+          </div>
+        </form>
+        <div class="calc-out">
+          <p class="rp" id="rp" aria-hidden="true"></p>
+          <p class="move" id="move"></p>
+          <dl class="sum" id="sum"></dl>
+          <p class="sr" id="calc-live" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="nights-title">
+    <div class="head-row"><h2 id="nights-title">Next game nights</h2><a href="#/schedule">Full schedule</a></div>
+    <div id="home-nights"></div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="top-title">
+    <div class="head-row"><h2 id="top-title">Top of the ladder</h2><a href="#/leaderboard">Full leaderboard</a></div>
+    <ol class="top-list" id="home-top"></ol>
+  </section>
+
+  <section class="app-section" id="app" aria-labelledby="app-title">
+    <div class="wrap app-grid">
+      <div class="app-copy">
+        <h2 id="app-title">Your rank, in your pocket</h2>
+        <p>Open the TOTL iPhone app after a game night and it tells you if you moved up. The app is also where you:</p>
+        <ul class="plain">
+          <li>RSVP, or hold a place on the waitlist when a night is full</li>
+          <li>Get reminders 24 hours and 2 hours before tip-off, with the gym’s address</li>
+          <li>See every game’s RP change across the season</li>
+        </ul>
+        <p>It isn’t in the App Store yet. On Android, use this website for the schedule and the leaderboard.</p>
+        <p><button class="btn" type="button" id="replay">Play the rank-up again</button></p>
+      </div>
+      <div class="phone-stage">
+        <div class="phone" id="phone"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="membership" aria-labelledby="mem-title">
+    <h2 id="mem-title">Membership</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3>Casual</h3>
+        <p class="price">[PRICE]</p>
+        <p>Play at your own pace. No rank and no season to keep up with. New to organized basketball is fine.</p>
+        <ul class="plain"><li>Not ranked, no RP</li><li>Same app and schedule</li><li>Switch to Competitive when you’re ready</li></ul>
+        <a class="btn" href="#/join" data-side="Casual">Join as Casual</a>
+      </div>
+      <div class="plan">
+        <h3>Competitive</h3>
+        <p class="price">[PRICE]</p>
+        <p>Play ranked game nights. Every game counts toward your place on the ladder, from Rookie to Elite.</p>
+        <ul class="plain"><li>Ranked game nights with stats</li><li>A spot on the leaderboard after five placement games</li><li>Season history in the app</li></ul>
+        <a class="btn" href="#/join" data-side="Competitive">Join as Competitive</a>
+      </div>
+    </div>
+    <p class="note">Prices aren’t set yet. The first seasons are ranked nights on rented courts, so Competitive opens first. Casual play dates will go on the schedule when they’re booked.</p>
+  </section>
+
+  <section class="wrap block faq" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+    <div class="faq-list">
+      <details><summary>How old do I have to be?</summary><p>18 or older. You confirm it on the waitlist and again when you accept the waiver.</p></details>
+      <details><summary>What should I bring?</summary><p>Indoor court shoes and water. We plan to bring the game balls and reversible jerseys.</p></details>
+      <details><summary>Do I need to be good?</summary><p>No. Everyone starts at zero RP as a Rookie, and your stats are only compared with your own tier. Teams are balanced by rank. If you don’t want a rank at all, choose Casual.</p></details>
+      <details><summary>I have an Android phone. Can I play?</summary><p>Yes. The app is iPhone only for now, so use this website for the schedule and the leaderboard. We’re still working out how Android players will RSVP, and will say so here before the first game night.</p></details>
+      <details><summary>What is the waiver?</summary><p>An agreement you accept before you play. It says basketball is a contact sport and injuries can happen, that you take part voluntarily and accept that risk, and that you release TOTL and the gyms from injury claims as far as the law allows. It also covers filming and the use of your name and stats. The wording is a draft until an attorney has reviewed it.</p></details>
+      <details><summary>What if I can’t make a night I signed up for?</summary><p>Cancel in the app any time before the start and the next person on the waitlist gets your spot. Three no-shows in a season means you sit out the next night. Arriving late doesn’t count as a no-show.</p></details>
+      <details><summary>Will games be filmed?</summary><p>Yes, the plan is to stream them on Twitch and YouTube with live box scores.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap block campaign" id="campaign" aria-labelledby="camp-title">
+    <div>
+      <h2 id="camp-title">Back the league</h2>
+      <p>We’re preparing a fundraising campaign to get TOTL on the floor. The link will go here on the day it opens. People on the waitlist who ask for news hear first.</p>
+    </div>
+    <span class="btn btn-off" role="link" aria-disabled="true">Campaign link: Coming soon</span>
+  </section>
+</div>
+
+<!-- ============ SCHEDULE ============ -->
+<div class="page" data-page="schedule" hidden>
+  <div class="wrap page-head">
+    <h1 tabindex="-1">Game nights</h1>
+    <p>Times are San Antonio time. RSVP in the app up to 2 hours before the start. The gyms below are placeholders until courts are booked.</p>
+  </div>
+  <div class="wrap">
+    <div class="chips" id="venue-filter" role="group" aria-label="Filter by gym"></div>
+    <p class="sr" id="night-count" aria-live="polite"></p>
+    <div id="nights"></div>
+    <div class="foot-cta"><p>Not playing yet? The waitlist gets the first real dates before anyone else.</p><a class="btn btn-main" href="#/join">Join the waitlist</a></div>
+  </div>
+</div>
+
+<!-- ============ LEADERBOARD ============ -->
+<div class="page" data-page="leaderboard" hidden>
+  <div class="wrap page-head">
+    <h1 tabindex="-1">Leaderboard</h1>
+    <p id="season-note"></p>
+  </div>
+  <div class="wrap">
+    <div class="podium" id="podium"></div>
+    <div class="board-tools">
+      <div class="field"><label for="season">Season</label><select id="season"></select></div>
+      <div class="field"><label for="search">Find a player</label><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Name or tier"></div>
+    </div>
+    <p class="sr" id="board-count" aria-live="polite"></p>
+    <table class="board">
+      <caption class="sr">Season standings. Choose a player to see their season.</caption>
+      <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Tier</th><th scope="col" class="num opt">W–L</th><th scope="col" class="num opt">MVP</th><th scope="col" class="num">RP</th></tr></thead>
+      <tbody id="board"></tbody>
+    </table>
+    <p class="note" id="placement-note"></p>
+  </div>
+</div>
+
+<!-- ============ JOIN ============ -->
+<div class="page" data-page="join" hidden>
+  <div class="wrap join">
+    <div class="page-head">
+      <h1 tabindex="-1">Get on the line</h1>
+      <p>Join the waitlist and tell us how you play. When the first dates and gyms are booked, you’ll get the day, the time and the address.</p>
+      <p>Joining is free and doesn’t commit you to anything.</p>
+    </div>
+    <div>
+      <form id="join-form" class="join-form" novalidate>
+        <p class="proto-note"><strong>This is a prototype.</strong> The form checks your answers but doesn’t send or store them.</p>
+        <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-err"><p class="err" id="name-err"></p></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="email-err"><p class="err" id="email-err"></p></div>
+        <fieldset class="field seg" id="side" aria-describedby="side-err"><legend>How do you want to play?</legend>
+          <label><input type="radio" name="side" value="Competitive" required><span>Competitive</span></label>
+          <label><input type="radio" name="side" value="Casual"><span>Casual</span></label>
+          <p class="err" id="side-err"></p>
+        </fieldset>
+        <fieldset class="field levels" id="level" aria-describedby="level-err"><legend>Your level, by your own call</legend>
+          <label class="check"><input type="radio" name="level" value="New to organized basketball" required><span>New to organized basketball</span></label>
+          <label class="check"><input type="radio" name="level" value="I play pickup now and then"><span>I play pickup now and then</span></label>
+          <label class="check"><input type="radio" name="level" value="I play every week"><span>I play every week</span></label>
+          <label class="check"><input type="radio" name="level" value="I’ve played on a school, club or league team"><span>I’ve played on a school, club or league team</span></label>
+          <p class="err" id="level-err"></p>
+        </fieldset>
+        <div class="field"><label class="check"><input type="checkbox" id="adult" name="adult" required aria-describedby="adult-err"><span>I’m 18 or older</span></label><p class="err" id="adult-err"></p></div>
+        <div class="field"><label class="check"><input type="checkbox" id="news" name="news"><span>Send me TOTL news and the campaign launch too (optional)</span></label></div>
+        <button class="btn btn-main" type="submit">Join the waitlist</button>
+      </form>
+      <div id="join-done" class="join-done" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NOT FOUND ============ -->
+<div class="page" data-page="missing" hidden>
+  <div class="wrap page-head"><h1 tabindex="-1">Out of bounds</h1><p>There’s no page at this address. <a href="#/">Go to the home page</a> or <a href="#/schedule">see game nights</a>.</p></div>
+</div>
+
+</main>
+
+<footer class="foot on-dark">
+  <div class="wrap foot-grid">
+    <div class="lockup">{{lockup-on-dark}}</div>
+    <nav aria-label="Footer">
+      <a href="#/">Home</a><a href="#/schedule">Schedule</a><a href="#/leaderboard">Leaderboard</a><a href="#/join">Join the waitlist</a>
+      <a href="#/how">How it works</a><a href="#/membership">Membership</a><a href="#/faq">Questions</a><a href="#/campaign">Campaign</a>
+    </nav>
+    <p>San Antonio, Texas. 18 and older.<br>This is a prototype. Every player, gym, date and result on it is invented.</p>
+  </div>
+</footer>
+
+<script>
+{{js}}
+</script>
+</body>
+</html>
