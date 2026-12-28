@@ -5,29 +5,38 @@ import UIKit
 /// The app's sheets, alerts and keyboard then stay inside that window, so the demo bar above it
 /// is never covered, whichever screen is open.
 struct DemoWindow: UIViewRepresentable {
+    /// Which content this is. The window only swaps its content when this changes; the screens
+    /// inside keep themselves up to date.
+    let id: AnyHashable
     let content: AnyView
 
-    func makeUIView(context: Context) -> DemoWindowAnchor { DemoWindowAnchor(content: content) }
+    func makeUIView(context: Context) -> DemoWindowAnchor { DemoWindowAnchor(id: id, content: content) }
 
-    func updateUIView(_ anchor: DemoWindowAnchor, context: Context) { anchor.show(content) }
+    func updateUIView(_ anchor: DemoWindowAnchor, context: Context) { anchor.show(id: id, content: content) }
 
     static func dismantleUIView(_ anchor: DemoWindowAnchor, coordinator: ()) { anchor.close() }
 }
 
 final class DemoWindowAnchor: UIView {
-    private var host: UIHostingController<AnyView>?
+    private var contentID: AnyHashable
+    private var host: DemoHostingController?
     private var overlay: UIWindow?
     private weak var previousKeyWindow: UIWindow?
 
-    init(content: AnyView) {
-        host = UIHostingController(rootView: content)
+    init(id: AnyHashable, content: AnyView) {
+        contentID = id
+        host = DemoHostingController(rootView: content)
         super.init(frame: .zero)
         backgroundColor = .clear
     }
 
     required init?(coder: NSCoder) { fatalError("Not used from a storyboard") }
 
-    func show(_ content: AnyView) { host?.rootView = content }
+    func show(id: AnyHashable, content: AnyView) {
+        guard id != contentID else { return }
+        contentID = id
+        host?.rootView = content
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -60,5 +69,15 @@ final class DemoWindowAnchor: UIView {
         self.overlay = nil
         host = nil
         previousKeyWindow?.makeKey()
+    }
+}
+
+/// The window starts below the status bar, but UIKit still gives it the full screen's top safe
+/// area. This takes that back off, so there's no gap under the demo bar.
+final class DemoHostingController: UIHostingController<AnyView> {
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        let top = -(view.window?.safeAreaInsets.top ?? 0)
+        if additionalSafeAreaInsets.top != top { additionalSafeAreaInsets.top = top }
     }
 }

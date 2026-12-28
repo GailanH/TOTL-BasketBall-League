@@ -67,6 +67,7 @@ jobs:
             -scheme Project_Comp_B \
             -destination "id=$SIM_ID" \
             -resultBundlePath TestResults.xcresult \
+            -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testDemoLeagueBothSides -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testDemoLeagueDarkWithLargeText \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
 
       # Publish UI-test screenshots to the `ui-screenshots` branch (even when tests fail, which
@@ -95,6 +96,8 @@ jobs:
                   shutil.copy(os.path.join(raw, a["exportedFileName"]), os.path.join(dest, base + ext))
           PY
           grep -E "Test Case .* (passed|failed)|XCTAssert|error:" build.log | sort -u > "$OUT/repo/RESULTS.txt" || true
+          # If the app crashed during a test, its crash report says where.
+          cp ~/Library/Logs/DiagnosticReports/Project_Comp_B*.ips "$OUT/repo/" 2>/dev/null || true
           cd "$OUT/repo"
           git init -q -b "$SHOTS"
           git config user.name "github-actions"

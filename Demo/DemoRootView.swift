@@ -34,7 +34,7 @@ struct DemoRootView: View {
         VStack(spacing: 0) {
             DemoBar(session: session, onExit: onExit)
             if let side = session.side, let league = session.league {
-                DemoWindow(content: AnyView(leagueScreens(league, side: side)))
+                DemoWindow(id: side, content: AnyView(leagueScreens(league, side: side)))
                     .ignoresSafeArea(.all, edges: [.bottom, .horizontal])
             } else if session.side != nil || session.errorMessage != nil {
                 DemoLoadingView(session: session)

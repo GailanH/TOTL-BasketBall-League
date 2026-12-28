@@ -524,6 +524,8 @@ extension LeagueFlowUITests {
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }
         launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        XCUIDevice.shared.appearance = .dark  // again once running: the first set can be missed
+        sleep(1)
         tap(app.buttons["enterDemo"])
         XCTAssertTrue(app.buttons["demoStaff"].waitForExistence(timeout: 5))
         snap("demodark/chooser")
