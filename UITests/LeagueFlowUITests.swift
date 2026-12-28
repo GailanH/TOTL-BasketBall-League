@@ -429,3 +429,111 @@ final class LeagueFlowUITests: XCTestCase {
         snap("signup/dashboard-new-player")
     }
 }
+
+// MARK: Demo mode
+
+extension LeagueFlowUITests {
+
+    /// From the login screen with no account: RSVP as the player, find that RSVP as staff,
+    /// record a game with the player in it, and leave.
+    func testDemoLeagueBothSides() {
+        launch([])
+        tap(app.buttons["enterDemo"])
+        XCTAssertTrue(app.buttons["demoPlayer"].waitForExistence(timeout: 5))
+        snap("demo/chooser")
+
+        // Player side.
+        app.buttons["demoPlayer"].tap()
+        XCTAssertTrue(app.buttons["demoStep-journey"].waitForExistence(timeout: 20), "The demo league didn't open")
+        XCTAssertTrue(app.staticTexts["demoBar"].exists)
+        snap("demo/player-home")
+
+        tap(app.buttons["demoStep-journey"])
+        XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
+        snap("demo/player-journey")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        tap(app.buttons["demoStep-rsvp"])
+        tap(app.buttons["rsvpButton"])
+        XCTAssertTrue(app.descendants(matching: .any)["rsvpState"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1), "The demo must not ask for notifications")
+        snap("demo/player-rsvp")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["demoStep-rsvp"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["demoStep-rsvp"].value as? String, "Done")
+
+        openTab("Nights")
+        snap("demo/player-nights")
+        openTab("Ranks")
+        XCTAssertTrue(app.descendants(matching: .any)["standingCard"].firstMatch.waitForExistence(timeout: 5))
+        snap("demo/player-ranks")
+        openTab("Profile")
+        XCTAssertTrue(app.buttons["Edit Profile"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["notificationSettings"].exists)
+        tap(app.buttons["Edit Profile"])
+        XCTAssertTrue(app.navigationBars["Edit Profile"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["deleteAccount"].exists, "No account to delete in the demo")
+
+        // Staff side: the RSVP made as the player is on that night's roster.
+        app.buttons["demoSwitchSide"].tap()
+        XCTAssertTrue(app.buttons["demoStep-checkIn"].waitForExistence(timeout: 5))
+        snap("demo/staff-home")
+        openTab("Staff")
+        tap(app.buttons["Game Nights"])
+        let openNight = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS '12 of 24 spots left'")).firstMatch
+        tap(openNight)
+        XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5))
+        XCTAssertTrue(find(app.buttons["checkIn-demo_jordan"]), "The player's RSVP isn't on the staff roster")
+        snap("demo/staff-roster-shows-rsvp")
+
+        // Tonight: check the player in, get teams, record.
+        openTab("Home")
+        tap(app.buttons["demoStep-checkIn"])
+        XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5))
+        tap(app.buttons["checkIn-demo_jordan"])
+        snap("demo/staff-tonight")
+        app.buttons["editGameNight"].tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["exitDemo"].isHittable, "A sheet covers the demo bar")
+        snap("demo/sheet-under-bar")
+        app.buttons["Close"].tap()
+        tap(app.buttons["selectAllCheckedIn"])
+        tap(app.buttons["suggestTeams"])
+        XCTAssertTrue(find(app.descendants(matching: .any)["teamBalance"].firstMatch))
+        snap("demo/staff-teams")
+        tap(app.buttons["recordThisGame"])
+        XCTAssertTrue(app.navigationBars["Record Game"].waitForExistence(timeout: 5))
+        snap("demo/staff-record")
+        tap(app.buttons["Submit Game"])
+        let result = app.alerts["Team A Wins"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5), "The filled-in game didn't record")
+        snap("demo/staff-result")
+        result.buttons["OK"].tap()
+
+        // Back to the login screen, with nobody logged in.
+        app.buttons["exitDemo"].tap()
+        XCTAssertTrue(app.buttons["enterDemo"].waitForExistence(timeout: 5), "Exit didn't return to login")
+        XCTAssertFalse(app.staticTexts["demoBar"].exists)
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        snap("demo/back-at-login")
+    }
+
+    /// Dark mode at an accessibility text size: the bar still shows its label and both buttons.
+    func testDemoLeagueDarkWithLargeText() {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        tap(app.buttons["enterDemo"])
+        XCTAssertTrue(app.buttons["demoStaff"].waitForExistence(timeout: 5))
+        snap("demodark/chooser")
+        tap(app.buttons["demoStaff"])
+        XCTAssertTrue(app.buttons["demoStep-checkIn"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["demoSwitchSide"].isHittable)
+        XCTAssertTrue(app.buttons["exitDemo"].isHittable)
+        snap("demodark/staff-home")
+        app.buttons["demoSwitchSide"].tap()
+        XCTAssertTrue(app.buttons["demoStep-journey"].waitForExistence(timeout: 5))
+        snap("demodark/player-home")
+    }
+}

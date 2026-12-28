@@ -27,6 +27,7 @@ struct ReminderPreferences: Equatable {
     }
 
     func save() {
+        if DemoMode.isActive { return } // Demo mode hook
         Self.defaults.set(enabled, forKey: Key.enabled)
         Self.defaults.set(dayBefore, forKey: Key.dayBefore)
         Self.defaults.set(shortlyBefore, forKey: Key.shortlyBefore)
@@ -180,6 +181,7 @@ final class NotificationScheduler {
 
     @discardableResult
     func sync(username: String?, store: GameNightStore, now: Date = Date()) async -> ReminderPlanner.Changes {
+        if DemoMode.isActive || DemoMode.owns(store) { return ReminderPlanner.Changes(toRemove: [], toAdd: []) } // Demo mode hook
         var planned: [PlannedReminder] = []
         if let username, await center.authorizationStatus() != .denied {
             let nights = (try? store.upcomingGameNights(now: now)) ?? []
@@ -202,10 +204,12 @@ final class NotificationScheduler {
     }
 
     func authorizationStatus() async -> UNAuthorizationStatus {
-        await center.authorizationStatus()
+        if DemoMode.isActive { return .authorized } // Demo mode hook: nothing to ask for
+        return await center.authorizationStatus()
     }
 
     func requestAuthorization() async -> Bool {
+        if DemoMode.isActive { return false } // Demo mode hook
         ReminderPreferences.hasAskedForPermission = true
         return await center.requestAuthorization()
     }

@@ -87,7 +87,7 @@ enum GameNightStoreError: LocalizedError {
 
 // MARK: - Core Data implementation
 
-final class CoreDataGameNightStore: GameNightStore {
+class CoreDataGameNightStore: GameNightStore { // Demo mode hook: not final, DemoGameNightStore is a subclass
     private let context: NSManagedObjectContext
 
     init(context: NSManagedObjectContext) {

@@ -360,6 +360,7 @@ struct GameNightDetailView: View {
                 .buttonStyle(.bordered)
             }
             .padding(.top, 6)
+            .demoHidden() // Demo mode hook: made-up addresses and dates
         }
     }
 

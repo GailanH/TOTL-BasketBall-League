@@ -95,6 +95,8 @@ struct LoginView: View {
                 showRegistration = true
                 username = ""; password = ""; loginError = nil; notice = nil
             }
+
+            DemoEntryButton() // Demo mode hook
         }
     }
 

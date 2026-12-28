@@ -128,6 +128,7 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
+                DemoGuideSlot() // Demo mode hook
                 VStack(spacing: 4) {
                     Text("Welcome, \(player.username ?? "User")!")
                         .font(.title).bold()
@@ -248,6 +249,7 @@ struct ProfileView: View {
                     Label("Notifications", systemImage: "bell.badge")
                 }
                 .accessibilityIdentifier("notificationSettings")
+                .demoHidden() // Demo mode hook
                 Button(role: .destructive) {
                     confirmLogout = true
                 } label: {
