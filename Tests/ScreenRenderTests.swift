@@ -22,11 +22,13 @@ final class ScreenRenderTests: XCTestCase {
         window.rootViewController = host
         window.isHidden = false
         // The size is already the usable area: cancel the simulator's own notch and home bar.
-        let insets = window.safeAreaInsets
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))  // insets arrive with the first layout
+        let insets = host.view.safeAreaInsets
         host.additionalSafeAreaInsets = UIEdgeInsets(top: -insets.top, left: 0, bottom: -insets.bottom, right: 0)
         defer { window.isHidden = true }
         RunLoop.main.run(until: Date().addingTimeInterval(wait))
 
+        XCTAssertEqual(host.view.safeAreaInsets.top, 0, accuracy: 1, "The notch still takes space, so this isn't a small phone")
         let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
         }

@@ -133,7 +133,8 @@ struct ConfettiBurst: View {
         }
         .onAppear {
             start = Date()
-            let palette: [Color] = [accent, accent, TOTLColor.orange, TOTLColor.maple, TOTLColor.text]
+            // Never the text color: pieces behind letters would change their shape.
+            let palette: [Color] = [accent, accent, TOTLColor.orange, TOTLColor.maple]
             pieces = (0..<70).map { _ in
                 Piece(x: .random(in: 0...1), delay: .random(in: 0...0.8), speed: .random(in: 0.35...0.7),
                       drift: .random(in: 0...6), spin: .random(in: -8...8), size: .random(in: 6...11),
