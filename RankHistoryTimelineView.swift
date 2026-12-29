@@ -36,8 +36,7 @@ struct RankHistoryTimelineView: View {
                     if !seasonName.isEmpty {
                         BrandEyebrow(isPastSeason ? "\(seasonName) · Finished" : "\(seasonName) · Current")
                     }
-                    (ProcessInfo.processInfo.arguments.contains("-xVerbatim") ? Text(verbatim: "\(player.username ?? "Player")'s Rank Journey")
-                        : Text("\(player.username ?? "Player")'s Rank Journey"))
+                    Text("\(player.username ?? "Player")'s Rank Journey")
                         .font(TOTLFont.heading(30, relativeTo: .title)).foregroundColor(TOTLColor.text)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -46,10 +45,10 @@ struct RankHistoryTimelineView: View {
                     Text("The rank timeline is only available for Competitive members.")
                         .foregroundColor(TOTLColor.textMuted)
                 } else {
-                    if !ProcessInfo.processInfo.arguments.contains("-xNoSeason") { seasonSection }
-                    if !ProcessInfo.processInfo.arguments.contains("-xNoStats") { SeasonStatsCard(stats: stats, nightsAttended: nightsAttended) }
-                    if !ProcessInfo.processInfo.arguments.contains("-xNoChanges") { rankChangesSection } else { Text("Rank Changes") }
-                    if season == nil && hasHistory && !ProcessInfo.processInfo.arguments.contains("-xNoHistory") {
+                    seasonSection
+                    SeasonStatsCard(stats: stats, nightsAttended: nightsAttended)
+                    rankChangesSection
+                    if season == nil && hasHistory {
                         NavigationLink(value: DashboardRoute.seasonHistory(player: player)) {
                             BrandLabel("Past Seasons", systemImage: "clock.arrow.circlepath")
                         }
@@ -79,13 +78,7 @@ struct RankHistoryTimelineView: View {
         if let journey, journey.points.count >= 2 {
             VStack(alignment: .leading, spacing: 14) {
                 summary(journey)
-                Group {
-                    let args = ProcessInfo.processInfo.arguments
-                    if args.contains("-xNoChart") { Color.red }
-                    else if args.contains("-xChartIgnore") {
-                        JourneyChart(journey: journey).accessibilityElement(children: .ignore).accessibilityLabel("Chart")
-                    } else { JourneyChart(journey: journey) }
-                }
+                JourneyChart(journey: journey)
                     .frame(height: 280)
                     // The plot has a fixed height, so its labels stop growing before they collide.
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)

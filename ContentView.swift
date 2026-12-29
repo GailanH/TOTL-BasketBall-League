@@ -7,15 +7,12 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var loggedInPlayer: Player?
     @State private var didAttemptRestore = false
-    @StateObject private var xSession = DemoSession()
     /// Bumped when the waiver gate is passed, so the gate re-checks.
     @State private var waiverCheck = 0
 
     var body: some View {
         Group {
-            if ProcessInfo.processInfo.arguments.contains("-xDirect") {
-                DemoRootView(session: xSession) {}
-            } else if let player = loggedInPlayer {
+            if let player = loggedInPlayer {
                 if AccountService.needsWaiver(player) {
                     WaiverGateView(player: player,
                                    onAccepted: { waiverCheck += 1 },
@@ -33,12 +30,6 @@ struct ContentView: View {
             didAttemptRestore = true
             #if DEBUG // DebugTools: UI-test / demo launch arguments. Not in release builds.
             if let testPlayer = DemoData.prepareLaunch(in: viewContext) {
-                if ProcessInfo.processInfo.arguments.contains("-xReset") {
-                    let id = testPlayer.objectID
-                    viewContext.reset()
-                    loggedInPlayer = try? viewContext.existingObject(with: id) as? Player
-                    return
-                }
                 loggedInPlayer = testPlayer
                 return
             }

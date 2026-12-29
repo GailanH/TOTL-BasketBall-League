@@ -5,7 +5,7 @@ struct DemoGuideSlot: View {
     @Environment(\.demoSession) private var session
 
     var body: some View {
-        if !ProcessInfo.processInfo.arguments.contains("-xNoGuide"), let session, let league = session.league, let side = session.side, let player = league.player {
+        if let session, let league = session.league, let side = session.side, let player = league.player {
             DemoGuideCard(session: session, league: league, side: side, player: player)
         }
     }
@@ -80,24 +80,11 @@ struct DemoGuideCard: View {
                     .accessibilityIdentifier("hideDemoGuide")
                 }
                 ForEach(items) { item in
-                    let args = ProcessInfo.processInfo.arguments
-                    if args.contains("-xNoGesture") {
-                    NavigationLink(value: item.route) { row(item) }
-                        .buttonStyle(.plain)
-                        .accessibilityValue(session.done.contains(item.step) ? "Done" : "")
-                        .accessibilityIdentifier(item.identifier)
-                    } else if args.contains("-xNoValue") {
-                    NavigationLink(value: item.route) { row(item) }
-                        .buttonStyle(.plain)
-                        .simultaneousGesture(TapGesture().onEnded { if item.isVisit { session.mark(item.step) } })
-                        .accessibilityIdentifier(item.identifier)
-                    } else {
                     NavigationLink(value: item.route) { row(item) }
                         .buttonStyle(.plain)
                         .simultaneousGesture(TapGesture().onEnded { if item.isVisit { session.mark(item.step) } })
                         .accessibilityValue(session.done.contains(item.step) ? "Done" : "")
                         .accessibilityIdentifier(item.identifier)
-                    }
                 }
                 if side == .player {
                     Text("Next: switch to Staff view at the top and record \(player.username ?? "your")'s next game.")
