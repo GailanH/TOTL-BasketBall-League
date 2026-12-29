@@ -25,28 +25,31 @@ struct ManageGameNightsView: View {
     }
 
     var body: some View {
-        List {
+        BrandList {
             Section {
                 if activeVenues.isEmpty {
                     Text("Add a venue first. Game nights need a place.")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(TOTLColor.textMuted)
                 } else {
                     Button {
                         let day = LeagueSettings.calendar.date(byAdding: .day, value: 1, to: Date()) ?? Date()
                         editing = EditorTarget(night: .newNight(on: day, at: activeVenues[0]), isNew: true)
                     } label: {
-                        Label("New Game Night", systemImage: "plus.circle.fill")
+                        BrandLabel("New Game Night", systemImage: "plus")
                     }
+                    .brandFormAction()
                     .accessibilityIdentifier("newGameNight")
                 }
+            }
+            Section {
                 NavigationLink(value: DashboardRoute.venues) {
-                    Label("Venues", systemImage: "building.2")
+                    Label("Venues", systemImage: "mappin.and.ellipse").labelStyle(BrandRowLabelStyle())
                 }
             }
 
-            Section(header: Text("Upcoming")) {
+            Section(header: BrandSectionHeader("Upcoming")) {
                 if upcoming.isEmpty {
-                    Text("No upcoming game nights.").foregroundColor(.secondary)
+                    Text("No upcoming game nights.").foregroundColor(TOTLColor.textMuted)
                 }
                 ForEach(upcoming) { night in
                     row(night)
@@ -54,13 +57,11 @@ struct ManageGameNightsView: View {
             }
 
             if !past.isEmpty {
-                Section(header: Text("Past")) {
+                Section(header: BrandSectionHeader("Past")) {
                     ForEach(past) { night in row(night) }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Game Nights")
         .onAppear(perform: load)
         .sheet(item: $editing, onDismiss: load) { target in
@@ -72,17 +73,18 @@ struct ManageGameNightsView: View {
         NavigationLink(value: DashboardRoute.roster(nightID: night.id)) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(GameNightFormat.dayAndTimes(night)).font(.subheadline).bold()
+                    Text(GameNightFormat.dayAndTimes(night))
+                        .font(TOTLFont.heading(20, relativeTo: .headline)).foregroundColor(TOTLColor.text)
                         .strikethrough(night.isCancelled)
                     Spacer()
-                    if night.displayStatus() != .scheduled { StatusBadge(status: night.displayStatus()) }
+                    if night.displayStatus() == .cancelled || night.displayStatus() == .completed { StatusBadge(status: night.displayStatus()) }
                 }
                 Text("\(night.venue.name) · \(rowDetail(night))")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
         }
         .swipeActions(edge: .trailing) {
-            Button("Edit") { editing = EditorTarget(night: night, isNew: false) }.tint(.blue)
+            Button("Edit") { editing = EditorTarget(night: night, isNew: false) }.tint(TOTLColor.ink)
         }
         .accessibilityIdentifier("manageNightRow")
     }
@@ -115,21 +117,21 @@ struct GameNightEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section(header: Text("Where")) {
+            BrandForm {
+                Section(header: BrandSectionHeader("Where")) {
                     Picker("Venue", selection: $night.venue) {
                         ForEach(venueChoices) { venue in
                             Text(venue.isActive ? venue.name : "\(venue.name) (inactive)").tag(venue)
                         }
                     }
                     if !night.venue.address.isEmpty {
-                        Text(night.venue.address).font(.caption).foregroundColor(.secondary)
+                        Text(night.venue.address).font(.footnote).foregroundColor(TOTLColor.textMuted)
                     }
                     Stepper("Courts: \(night.courtsInUse) of \(night.venue.courtCount)",
                             value: $night.courtsInUse, in: 1...max(1, night.venue.courtCount))
                 }
 
-                Section(header: Text("When (San Antonio time)")) {
+                Section(header: BrandSectionHeader("When (San Antonio time)")) {
                     DatePicker("Starts", selection: $night.startDate)
                         .onChange(of: night.startDate) { newStart in
                             // Keep the same length when the start moves.
@@ -141,30 +143,31 @@ struct GameNightEditorView: View {
                 }
                 .environment(\.timeZone, LeagueSettings.timeZone)
 
-                Section(header: Text("Players")) {
+                Section(header: BrandSectionHeader("Players")) {
                     HStack {
                         Text("Capacity")
                         Spacer()
-                        TextField("20", text: $capacityText)
+                        TextField("20", text: $capacityText, prompt: Text.brandPrompt("20"))
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
                             .accessibilityIdentifier("capacityField")
                     }
-                    TextField("Notes for players (optional)", text: $night.notes, axis: .vertical)
+                    TextField("Notes for players (optional)", text: $night.notes, prompt: Text.brandPrompt("Notes for players (optional)"), axis: .vertical)
                 }
 
                 if let errorMessage {
                     Section {
-                        Label(errorMessage, systemImage: "xmark.circle.fill").foregroundColor(.red)
+                        Label(errorMessage, systemImage: "xmark.circle.fill").foregroundColor(TOTLColor.negative)
                     }
                 }
 
                 if !isNew && !night.isCancelled {
                     Section {
                         Button("Cancel This Game Night", role: .destructive) { confirmCancel = true }
+                            .foregroundColor(TOTLColor.negative)
                     } footer: {
-                        Text("Players who were planning to come will be told it's cancelled once notifications are set up.")
+                        BrandSectionFooter("Players who were planning to come will be told it's cancelled once notifications are set up.")
                     }
                 }
             }
@@ -172,10 +175,10 @@ struct GameNightEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button("Close") { dismiss() }.brandToolbarButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isNew ? "Create" : "Save") { save() }
+                    Button(isNew ? "Create" : "Save") { save() }.brandToolbarButton()
                         .accessibilityIdentifier("saveGameNight")
                 }
             }
@@ -239,18 +242,19 @@ struct VenuesView: View {
     @State private var editing: VenueRecord?
 
     var body: some View {
-        List {
+        BrandList {
             Section {
                 Button {
                     editing = VenueRecord()
                 } label: {
-                    Label("Add Venue", systemImage: "plus.circle.fill")
+                    BrandLabel("Add Venue", systemImage: "plus")
                 }
+                .brandFormAction()
                 .accessibilityIdentifier("addVenue")
             }
             Section {
                 if venues.isEmpty {
-                    Text("No venues yet.").foregroundColor(.secondary)
+                    Text("No venues yet.").foregroundColor(TOTLColor.textMuted)
                 }
                 ForEach(venues) { venue in
                     Button {
@@ -258,21 +262,19 @@ struct VenuesView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
-                                Text(venue.name).font(.headline)
+                                Text(venue.name).font(TOTLFont.heading(20, relativeTo: .headline))
                                 if !venue.isActive {
-                                    Text("Inactive").font(.caption).foregroundColor(.secondary)
+                                    BrandTag(text: "Inactive")
                                 }
                             }
-                            Text(venue.address).font(.caption).foregroundColor(.secondary)
-                            Text("\(venue.courtCount) court\(venue.courtCount == 1 ? "" : "s")").font(.caption)
+                            Text(venue.address).font(.footnote).foregroundColor(TOTLColor.textMuted)
+                            Text("\(venue.courtCount) court\(venue.courtCount == 1 ? "" : "s")").font(.footnote)
                         }
-                        .foregroundColor(.primary)
+                        .foregroundColor(TOTLColor.text)
                     }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Venues")
         .onAppear(perform: load)
         .sheet(item: $editing, onDismiss: load) { venue in
@@ -295,21 +297,21 @@ struct VenueEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section(header: Text("Venue")) {
-                    TextField("Name", text: $venue.name)
+            BrandForm {
+                Section(header: BrandSectionHeader("Venue")) {
+                    TextField("Name", text: $venue.name, prompt: Text.brandPrompt("Name"))
                         .accessibilityIdentifier("venueName")
-                    TextField("Address", text: $venue.address, axis: .vertical)
+                    TextField("Address", text: $venue.address, prompt: Text.brandPrompt("Address"), axis: .vertical)
                         .textContentType(.fullStreetAddress)
                         .accessibilityIdentifier("venueAddress")
                     Stepper("Courts: \(venue.courtCount)", value: $venue.courtCount, in: 1...20)
                 }
-                Section(header: Text("For players"), footer: Text("Parking, which entrance, anything that helps players find the court.")) {
-                    TextField("Notes (optional)", text: $venue.notes, axis: .vertical)
+                Section(header: BrandSectionHeader("For players"), footer: BrandSectionFooter("Parking, which entrance, anything that helps players find the court.")) {
+                    TextField("Notes (optional)", text: $venue.notes, prompt: Text.brandPrompt("Notes (optional)"), axis: .vertical)
                     TextField("Map link (optional)", text: Binding(
                         get: { venue.mapURL ?? "" },
                         set: { venue.mapURL = $0.isEmpty ? nil : $0 }
-                    ))
+                    ), prompt: Text.brandPrompt("Map link (optional)"))
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -317,20 +319,20 @@ struct VenueEditorView: View {
                 Section {
                     Toggle("Active", isOn: $venue.isActive)
                 } footer: {
-                    Text("Inactive venues can't be picked for new game nights. Past nights keep their venue.")
+                    BrandSectionFooter("Inactive venues can't be picked for new game nights. Past nights keep their venue.")
                 }
                 if let errorMessage {
                     Section {
-                        Label(errorMessage, systemImage: "xmark.circle.fill").foregroundColor(.red)
+                        Label(errorMessage, systemImage: "xmark.circle.fill").foregroundColor(TOTLColor.negative)
                     }
                 }
             }
             .navigationTitle(venue.name.isEmpty ? "New Venue" : venue.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.brandToolbarButton() }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.accessibilityIdentifier("saveVenue")
+                    Button("Save") { save() }.brandToolbarButton().accessibilityIdentifier("saveVenue")
                 }
             }
         }

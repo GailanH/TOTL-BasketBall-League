@@ -31,7 +31,7 @@ struct LoginView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color("AppBackground").ignoresSafeArea()
+                TOTLColor.background.ignoresSafeArea()
                     .onTapGesture { focusedField = nil }
 
                 ScrollView {
@@ -39,9 +39,10 @@ struct LoginView: View {
                         if showRegistration { registrationForm } else { loginForm }
                     }
                     .padding()
-                    .padding(.top, 40)
+                    .padding(.top, showRegistration ? 8 : 40)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .brandStatusBarCover()
             }
             .sheet(isPresented: $showWaiver) { WaiverTextSheet() }
             .sheet(isPresented: $showReset) {
@@ -57,44 +58,52 @@ struct LoginView: View {
 
     private var loginForm: some View {
         VStack(spacing: 18) {
-            Text("TOTL").font(.largeTitle).bold()
-            Text("Login").font(.title2).bold()
+            Image("TOTLLogo")
+                .resizable().scaledToFit()
+                .frame(maxWidth: 300)
+                .accessibilityLabel("TOTL")
+                .padding(.bottom, 20)
 
-            TextField("Username", text: $username)
-                .textFieldStyle(.roundedBorder)
+            TextField("Username", text: $username, prompt: Text.brandPrompt("Username"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textContentType(.username)
                 .focused($focusedField, equals: .loginUsername)
                 .submitLabel(.next)
                 .onSubmit { focusedField = .loginPassword }
+                .brandField()
 
             PasswordField(
                 title: "Password", text: $password,
                 focusedField: $focusedField, fieldID: .loginPassword,
                 submitLabel: .done, onSubmit: { focusedField = nil; login() }
             )
-            .textFieldStyle(.roundedBorder)
+            .brandField()
 
             if let notice {
-                Label(notice, systemImage: "checkmark.circle.fill").foregroundColor(.green).font(.subheadline)
+                Label(notice, systemImage: "checkmark.circle.fill").foregroundColor(TOTLColor.positive).font(.subheadline)
             }
             if let error = loginError {
-                Text(error).foregroundColor(.red).multilineTextAlignment(.center)
+                Text(error).foregroundColor(TOTLColor.negative).multilineTextAlignment(.center)
                     .accessibilityIdentifier("loginError")
             }
 
-            Button("Login") { login() }
-                .buttonStyle(.borderedProminent)
+            Button { login() } label: { BrandLabel("Login") }
+                .buttonStyle(.brandPrimary)
 
             Button("Forgot password?") { showReset = true }
                 .font(.subheadline)
+                .foregroundColor(TOTLColor.accent)
+                .frame(minHeight: 44)
                 .accessibilityIdentifier("forgotPassword")
 
-            Button("Create Account") {
+            Button {
                 showRegistration = true
                 username = ""; password = ""; loginError = nil; notice = nil
+            } label: {
+                BrandLabel("Create Account")
             }
+            .buttonStyle(.brandSecondary)
         }
     }
 
@@ -112,19 +121,22 @@ struct LoginView: View {
 
     private var registrationForm: some View {
         VStack(spacing: 16) {
-            Text("Create Account").font(.title2).bold()
+            VStack(alignment: .leading, spacing: 8) {
+                Image("TOTLMark").resizable().scaledToFit().frame(height: 48).accessibilityLabel("TOTL")
+                BrandHeading("Create Account", size: 34)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            TextField("Username", text: $form.username)
-                .textFieldStyle(.roundedBorder)
+            TextField("Username", text: $form.username, prompt: Text.brandPrompt("Username"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textContentType(.username)
                 .focused($focusedField, equals: .regUsername)
                 .submitLabel(.next)
                 .onSubmit { focusedField = .regEmail }
+                .brandField()
 
-            TextField("Email", text: $form.email)
-                .textFieldStyle(.roundedBorder)
+            TextField("Email", text: $form.email, prompt: Text.brandPrompt("Email"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.emailAddress)
@@ -132,44 +144,47 @@ struct LoginView: View {
                 .focused($focusedField, equals: .regEmail)
                 .submitLabel(.next)
                 .onSubmit { focusedField = .regPassword }
+                .brandField()
 
             PasswordField(
                 title: "Password", text: $form.password,
                 focusedField: $focusedField, fieldID: .regPassword,
                 submitLabel: .next, onSubmit: { focusedField = .regConfirmPassword }
             )
-            .textFieldStyle(.roundedBorder)
+            .brandField()
 
             PasswordField(
                 title: "Confirm Password", text: $form.confirmPassword,
                 focusedField: $focusedField, fieldID: .regConfirmPassword,
                 submitLabel: .done, onSubmit: { focusedField = nil }
             )
-            .textFieldStyle(.roundedBorder)
+            .brandField()
 
             Text(AccountValidation.passwordRule)
-                .font(.caption).foregroundColor(.secondary)
+                .font(.footnote).foregroundColor(TOTLColor.textMuted)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: 4) {
-                Text("Membership")
-                    .font(.caption).foregroundColor(.secondary)
+                BrandEyebrow("Membership")
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Picker("Membership", selection: $membershipChoice) {
                     ForEach(membershipOptions, id: \.self) { Text($0) }
                 }
                 .pickerStyle(.menu)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .tint(TOTLColor.text)
+                .padding(.leading, -12)  // the menu's own inset
+                .brandField()
             }
 
             Text("Payment isn't collected yet; membership billing is coming later. \"No membership\" still gets you an account with minimal access.")
-                .font(.footnote).foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+                .font(.footnote).foregroundColor(TOTLColor.textMuted)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             Toggle("Register as Employee", isOn: $form.wantsStaffAccess)
+                .tint(TOTLColor.positive)
             if form.wantsStaffAccess {
                 Text("Employee accounts need approval from an existing staff member before staff features unlock.")
-                    .font(.footnote).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
 
             WaiverAcceptanceSection(acceptedWaiver: $form.acceptedWaiver,
@@ -177,21 +192,23 @@ struct LoginView: View {
                                     showFullText: $showWaiver)
 
             if let error = registrationError {
-                Text(error).foregroundColor(.red).multilineTextAlignment(.center)
+                Text(error).foregroundColor(TOTLColor.negative).multilineTextAlignment(.center)
                     .accessibilityIdentifier("registrationError")
             }
 
             HStack(spacing: 16) {
-                Button("Back") {
+                Button {
                     showRegistration = false
                     form = AccountService.Registration()
                     membershipChoice = Self.noMembershipOption
                     registrationError = nil
+                } label: {
+                    BrandLabel("Back")
                 }
-                .foregroundColor(.secondary)
+                .buttonStyle(.brandSecondary)
 
-                Button("Register") { register() }
-                    .buttonStyle(.borderedProminent)
+                Button { register() } label: { BrandLabel("Register") }
+                    .buttonStyle(.brandPrimary)
             }
         }
     }
@@ -218,15 +235,17 @@ struct WaiverAcceptanceSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(Waiver.title).font(.headline)
+            Text(Waiver.title).font(TOTLFont.heading(22)).foregroundColor(TOTLColor.text)
             ForEach(Waiver.summary, id: \.self) { point in
                 HStack(alignment: .top, spacing: 8) {
-                    Text("•")
+                    Text("•").accessibilityHidden(true)
                     Text(point).font(.subheadline)
                 }
             }
             Button("Read the full waiver") { showFullText = true }
-                .font(.subheadline)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(TOTLColor.accent)
+                .frame(minHeight: 44)
                 .accessibilityIdentifier("readWaiver")
 
             CheckboxRow(isOn: $confirmedAdult, label: "I'm at least \(Waiver.minimumAge) years old.")
@@ -252,8 +271,8 @@ struct CheckboxRow: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: isOn ? "checkmark.square.fill" : "square")
                     .font(.title3)
-                    .foregroundColor(isOn ? .orange : .secondary)
-                Text(label).font(.subheadline).foregroundColor(.primary)
+                    .foregroundColor(isOn ? TOTLColor.positive : TOTLColor.textMuted)
+                Text(label).font(.subheadline).foregroundColor(TOTLColor.text)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
@@ -277,13 +296,14 @@ struct WaiverTextSheet: View {
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Version \(Waiver.currentVersion)")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
                     .padding(.horizontal)
             }
+            .brandScreen()
             .navigationTitle("Player Waiver")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.brandToolbarButton() }
             }
         }
     }
@@ -304,23 +324,26 @@ struct WaiverGateView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
-                    Text(player.waiverVersion == nil ? "One more step" : "The waiver has been updated")
-                        .font(.title2).bold()
-                    Text("Before you play, please read and accept the player waiver.")
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: 18) {
+                    Image("TOTLMark").resizable().scaledToFit().frame(height: 48).accessibilityLabel("TOTL")
+                    VStack(alignment: .leading, spacing: 6) {
+                        BrandHeading(player.waiverVersion == nil ? "One more step" : "The waiver has been updated", size: 34)
+                        Text("Before you play, read and accept the player waiver.")
+                            .foregroundColor(TOTLColor.textMuted)
+                    }
                     WaiverAcceptanceSection(acceptedWaiver: $acceptedWaiver, confirmedAdult: $confirmedAdult,
                                             showFullText: $showFullText)
-                    if let error { Text(error).foregroundColor(.red) }
-                    Button("Accept and Continue") { accept() }
-                        .buttonStyle(.borderedProminent)
+                    if let error { Text(error).foregroundColor(TOTLColor.negative) }
+                    Button { accept() } label: { BrandLabel("Accept and Continue") }
+                        .buttonStyle(.brandPrimary)
                         .accessibilityIdentifier("acceptWaiverContinue")
-                    Button("Log Out", role: .destructive, action: onLogout)
+                    Button(action: onLogout) { BrandLabel("Log Out") }
+                        .buttonStyle(.brandSecondary)
                 }
                 .padding()
             }
-            .background(Color("AppBackground").ignoresSafeArea())
+            .brandScreen()
+            .brandStatusBarCover()
             .sheet(isPresented: $showFullText) { WaiverTextSheet() }
         }
     }
@@ -355,32 +378,33 @@ struct ResetPasswordView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section(footer: Text("Ask a staff member at the gym for a reset code. Codes last \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes.")) {
-                    TextField("Username", text: $username)
+            BrandForm {
+                Section(footer: BrandSectionFooter("Ask a staff member at the gym for a reset code. Codes last \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes.")) {
+                    TextField("Username", text: $username, prompt: Text.brandPrompt("Username"))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TextField("Reset code", text: $code)
+                    TextField("Reset code", text: $code, prompt: Text.brandPrompt("Reset code"))
                         .keyboardType(.numberPad)
                         .textContentType(.oneTimeCode)
                         .accessibilityIdentifier("resetCode")
                 }
-                Section(footer: Text(AccountValidation.passwordRule)) {
+                Section(footer: BrandSectionFooter(AccountValidation.passwordRule)) {
                     PasswordField(title: "New password", text: $newPassword, focusedField: $focused, fieldID: .new,
                                   submitLabel: .next, onSubmit: { focused = .confirm })
                     PasswordField(title: "Confirm new password", text: $confirm, focusedField: $focused, fieldID: .confirm,
                                   submitLabel: .done, onSubmit: { focused = nil })
                 }
                 if let error {
-                    Text(error).foregroundColor(.red)
+                    Text(error).foregroundColor(TOTLColor.negative)
                 }
-                Button("Set New Password") { reset() }
+                Button { reset() } label: { BrandLabel("Set New Password") }
+                    .brandFormAction()
                     .disabled(username.isEmpty || code.isEmpty || newPassword.isEmpty)
             }
             .navigationTitle("Reset Password")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.brandToolbarButton() }
             }
             .onAppear { if username.isEmpty { username = initialUsername } }
         }

@@ -223,7 +223,7 @@ enum MatchRecorder {
             MatchScoring.Participant(
                 team: Team(rawValue: game.team ?? "") ?? .a,
                 stats: stats(of: game),
-                rank: RankSystem.rankName(for: game.player?.rankPoints ?? 0),
+                rank: RankSystem.rankName(for: max(0, game.player?.rankPoints ?? 0)),  // can be below 0 mid-edit
                 isPlacement: game.isPlacement
             )
         }
@@ -325,7 +325,7 @@ enum MatchRecorder {
 
     private static func legacyApply(_ game: Game) {
         guard let player = game.player, AppConstants.isRanked(player.membership) else { game.rpDelta = 0; return }
-        let gain = RankSystem.baseRP(stats(of: game), at: RankSystem.rankName(for: player.rankPoints))
+        let gain = RankSystem.baseRP(stats(of: game), at: RankSystem.rankName(for: max(0, player.rankPoints)))
         let old = player.rankPoints
         player.rankPoints = max(0, old + gain)
         game.rpDelta = player.rankPoints - old

@@ -2,22 +2,6 @@ import SwiftUI
 
 // Pieces shared by the staff result screen and the player's reveal.
 
-/// "MVP" / "SVP" as a small tag.
-struct AwardTag: View {
-    let award: Award
-    var size: CGFloat = 14
-    var body: some View {
-        Text(award.rawValue)
-            .font(TOTLFont.label(size)).lineLimit(1).tracking(1)
-            .foregroundColor(award == .mvp ? TOTLColor.ink : TOTLColor.text)
-            .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(award == .mvp ? TOTLColor.orange : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(award == .mvp ? TOTLColor.orange : TOTLColor.textMuted, lineWidth: 1.5))
-            .accessibilityLabel(award == .mvp ? "MVP" : "SVP")
-    }
-}
-
 /// The five stats in a row, numbers over labels.
 struct StatLineRow: View {
     let stats: StatLine
@@ -51,10 +35,9 @@ extension StatLine {
     }
 }
 
-extension RPFormat {
-    static func color(_ value: Int64) -> Color {
-        value > 0 ? TOTLColor.positive : (value < 0 ? TOTLColor.negative : TOTLColor.textMuted)
-    }
+extension RPText {
+    /// For VoiceOver, worded like `RPDelta`: "Plus 20 RP", "Minus 17 RP".
+    static func spoken(_ value: Int64) -> String { "\(value >= 0 ? "Plus" : "Minus") \(abs(value)) RP" }
 }
 
 /// RP moving from one total to another: the change counts, the tier bar fills, and the badge
@@ -86,13 +69,13 @@ struct RankMeter: View, Animatable {
 
     var body: some View {
         VStack(spacing: 10) {
-            Text("\(RPFormat.signed(rp - start)) RP")
-                .font(TOTLFont.display(76)).foregroundColor(RPFormat.color(end - start))
+            Text("\(RPText.signed(rp - start)) RP")
+                .font(TOTLFont.display(76)).foregroundColor(RPText.color(end - start))
                 .lineLimit(1).minimumScaleFactor(0.4)
             TierBadge(rankName: rank, size: 28)
                 .scaleEffect(badgeScale)
                 .padding(.bottom, 6)
-            bar
+            TierProgressLine(rankName: rank, progress: progress, height: 16)
             HStack {
                 Text("\(rp) RP")
                 Spacer()
@@ -106,20 +89,8 @@ struct RankMeter: View, Animatable {
         .accessibilityIdentifier("revealMeter")
     }
 
-    private var bar: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                TOTLColor.hairline
-                TOTLColor.tier(rank).frame(width: proxy.size.width * progress)
-            }
-        }
-        .frame(height: 16)
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(TOTLColor.textMuted.opacity(0.6), lineWidth: 1))
-    }
-
     /// VoiceOver gets the final numbers, not the ones passing by.
     private var finalLabel: String {
-        "\(RPFormat.signed(end - start)) RP. \(RankSystem.rankName(for: end)), \(end) RP."
+        "\(RPText.spoken(end - start)). \(RankSystem.rankName(for: end)), \(end) RP."
     }
 }

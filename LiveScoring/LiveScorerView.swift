@@ -306,7 +306,7 @@ struct LiveScorerView: View {
             .accessibilityIdentifier("recentEvents")
 
             Button(action: model.undo) {
-                Label("Undo", systemImage: "arrow.uturn.backward").frame(minHeight: 56)
+                BrandLabel("Undo", systemImage: "arrow.uturn.backward").frame(minHeight: 56)
             }
             .buttonStyle(.brandSecondary)
             .frame(width: 124)
@@ -406,7 +406,7 @@ private struct PlayerTile: View {
             return "\(line.rebounds)R  \(line.assists)A  \(line.blocks)B  \(line.steals)S"
         }
         guard let projection else { return "Projected: tied" }
-        return "Projected \(RPFormat.signed(projection.rpDelta)) RP" + (projection.award.map { " \($0.rawValue)" } ?? "")
+        return "Projected \(RPText.signed(projection.rpDelta)) RP" + (projection.award.map { " \($0.rawValue)" } ?? "")
     }
 
     private var spokenValue: String {

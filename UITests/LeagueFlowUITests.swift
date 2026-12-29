@@ -36,12 +36,30 @@ final class LeagueFlowUITests: XCTestCase {
     /// rows don't exist yet), makes sure it's clear of the keyboard, and taps it.
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(find(element), "Missing: \(element)", file: file, line: line)
-        var swipes = 0
-        while (!element.isHittable || isUnderKeyboard(element)) && swipes < 8 {
-            drag(by: 1)
-            swipes += 1
+        // Scroll toward the element: back up if it's above the visible area, otherwise down. If
+        // a drag overshoots and the row is recycled, the next drag goes the other way.
+        var direction = 1.0
+        for _ in 0..<12 {
+            if element.exists {
+                if element.isHittable && !isUnderKeyboard(element) && !isFieldUnderTitleBar(element) { break }
+                direction = isAboveVisibleArea(element) ? -1 : 1
+            } else {
+                direction = -direction
+            }
+            drag(by: direction)
         }
         element.tap()
+    }
+
+    private func isAboveVisibleArea(_ element: XCUIElement) -> Bool {
+        let bar = app.navigationBars.firstMatch
+        return element.frame.midY < (bar.exists ? bar.frame.maxY : 60) + 4
+    }
+
+    /// A text field scrolled beneath the title bar can report itself as hittable, but a tap
+    /// there lands on the bar.
+    private func isFieldUnderTitleBar(_ element: XCUIElement) -> Bool {
+        element.elementType == .textField && isAboveVisibleArea(element)
     }
 
     /// Waits for the element, scrolling down and then back up through long lists whose
@@ -163,10 +181,10 @@ final class LeagueFlowUITests: XCTestCase {
         snap("game/result-screen")
         // Exact changes: MVP on the winning team, SVP on the losing team, doubled placement RP,
         // one rank-up and one rank-down.
-        XCTAssertTrue(element("result-jordan_g").label.hasPrefix("jordan_g, MVP, +21 RP, up to Gold I,"), element("result-jordan_g").label)
-        XCTAssertTrue(element("result-newbie_p").label.hasPrefix("newbie_p, +30 RP, placement,"), element("result-newbie_p").label)
-        XCTAssertTrue(element("result-maya_r").label.hasPrefix("maya_r, SVP, -2 RP,"), element("result-maya_r").label)
-        XCTAssertTrue(element("result-dre_w").label.hasPrefix("dre_w, -25 RP, down to Bronze I,"), element("result-dre_w").label)
+        XCTAssertTrue(element("result-jordan_g").label.hasPrefix("jordan_g, MVP, Plus 21 RP, up to Gold I,"), element("result-jordan_g").label)
+        XCTAssertTrue(element("result-newbie_p").label.hasPrefix("newbie_p, Plus 30 RP, placement,"), element("result-newbie_p").label)
+        XCTAssertTrue(element("result-maya_r").label.hasPrefix("maya_r, SVP, Minus 2 RP,"), element("result-maya_r").label)
+        XCTAssertTrue(element("result-dre_w").label.hasPrefix("dre_w, Minus 25 RP, down to Bronze I,"), element("result-dre_w").label)
         app.buttons["resultDone"].tap()
         XCTAssertTrue(app.buttons["resultDone"].waitForNonExistence(timeout: 5), "Result screen didn't close")
 
@@ -532,7 +550,7 @@ final class LeagueFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 10), "No reveal for an unseen game")
         XCTAssertEqual(element("revealOutcome").label, "Win")
         XCTAssertEqual(element("revealStats").label, "13 points, 6 rebounds, 4 assists, 1 block, 2 steals")
-        XCTAssertEqual(element("revealMeter").label, "+28 RP. Silver II, 327 RP.")
+        XCTAssertEqual(element("revealMeter").label, "Plus 28 RP. Silver II, 327 RP.")
         sleep(3)  // let the count finish
         XCTAssertEqual(element("revealRank").label, "Ranked up to Silver II")
         snap("reveal/rank-up")
@@ -549,7 +567,7 @@ final class LeagueFlowUITests: XCTestCase {
 
         tap(app.buttons["replayLatestResult"])
         XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 5), "Replay didn't open")
-        XCTAssertEqual(element("revealMeter").label, "+28 RP. Silver II, 327 RP.")
+        XCTAssertEqual(element("revealMeter").label, "Plus 28 RP. Silver II, 327 RP.")
         app.buttons["revealContinue"].tap()
     }
 
@@ -558,7 +576,7 @@ final class LeagueFlowUITests: XCTestCase {
         launch(["-loadSampleLeague", "-loginAs", "dev_o", "-showResultReveal", "1"])
         XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 10))
         XCTAssertEqual(element("revealOutcome").label, "Loss")
-        XCTAssertEqual(element("revealMeter").label, "-22 RP. Diamond III, 588 RP.")
+        XCTAssertEqual(element("revealMeter").label, "Minus 22 RP. Diamond III, 588 RP.")
         sleep(3)
         XCTAssertEqual(element("revealRank").label, "Now Diamond III. 13 RP to get back to Diamond II.")
         snap("reveal2/loss")
@@ -567,7 +585,7 @@ final class LeagueFlowUITests: XCTestCase {
         launch(["-loadSampleLeague", "-loginAs", "nina_p", "-showResultReveal", "3"])
         XCTAssertTrue(app.buttons["revealContinue"].waitForExistence(timeout: 10))
         XCTAssertEqual(element("revealOutcome").label, "3 games: 2 won, 1 lost")
-        XCTAssertEqual(element("revealMeter").label, "+27 RP. Silver II, 302 RP.")
+        XCTAssertEqual(element("revealMeter").label, "Plus 27 RP. Silver II, 302 RP.")
         sleep(3)
         snap("reveal2/several-games")
     }
@@ -617,5 +635,119 @@ final class LeagueFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Placement'")).firstMatch.exists,
                       "New Competitive players should start in placement")
         snap("signup/dashboard-new-player")
+    }
+
+    // MARK: Brand: every main screen in light and dark
+
+    func testBrandTourLight() { brandTour(.light, "light") }
+    func testBrandTourDark() { brandTour(.dark, "dark") }
+
+    /// Switches the simulator (restored afterwards) and returns launch arguments. Some simulators
+    /// ignore the switch, so dark mode is also requested through a debug-only launch argument.
+    private func setAppearance(_ appearance: XCUIDevice.Appearance) -> [String] {
+        XCUIDevice.shared.appearance = appearance
+        addTeardownBlock { XCUIDevice.shared.appearance = .light }
+        return appearance == .dark ? ["-forceDarkMode"] : []
+    }
+
+    /// Checks real pixels: the page background at the left edge is ink in dark mode, cream in
+    /// light. Without this a tour can pass in the wrong mode.
+    private func assertAppearance(_ appearance: XCUIDevice.Appearance, file: StaticString = #filePath, line: UInt = #line) {
+        guard let image = app.screenshot().image.cgImage,
+              let pixel = image.cropping(to: CGRect(x: 6, y: image.height / 5, width: 1, height: 1)) else {
+            return XCTFail("No screenshot", file: file, line: line)
+        }
+        var rgba = [UInt8](repeating: 0, count: 4)
+        rgba.withUnsafeMutableBytes { buffer in
+            let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            context?.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        let isDark = Int(rgba[0]) + Int(rgba[1]) + Int(rgba[2]) < 200
+        XCTAssertEqual(isDark, appearance == .dark, "Wrong appearance, page background is \(rgba)", file: file, line: line)
+    }
+
+    /// Walks the main screens in one appearance, so light and dark can be reviewed side by side.
+    private func brandTour(_ appearance: XCUIDevice.Appearance, _ prefix: String) {
+        let mode = setAppearance(appearance)
+
+        // Signed out.
+        launch(mode)
+        XCTAssertTrue(app.buttons["Create Account"].waitForExistence(timeout: 10))
+        assertAppearance(appearance)
+        snap("\(prefix)/login")
+        tap(app.buttons["Create Account"])
+        XCTAssertTrue(app.buttons["Register"].waitForExistence(timeout: 5))
+        snap("\(prefix)/sign-up")
+
+        // A placed player outside the top 3, with games and an RSVP.
+        launch(mode + ["-loadSampleLeague", "-loginAs", "jaylen_w"])
+        XCTAssertTrue(app.staticTexts["Welcome, jaylen_w!"].waitForExistence(timeout: 10))
+        assertAppearance(appearance)
+        XCTAssertTrue(app.buttons["homeStandingCard"].exists, "No standing card on Home")
+        snap("\(prefix)/home")
+        XCTAssertTrue(find(app.descendants(matching: .any)["lastGameCard"].firstMatch), "No last game on Home")
+        drag(by: 1); drag(by: 1)
+        snap("\(prefix)/home-lower")
+        openTab("Nights")
+        XCTAssertTrue(app.descendants(matching: .any)["gameNightRow"].firstMatch.waitForExistence(timeout: 5))
+        snap("\(prefix)/nights")
+        tap(app.descendants(matching: .any)["gameNightRow"].firstMatch)
+        XCTAssertTrue(app.descendants(matching: .any)["rsvpState"].firstMatch.waitForExistence(timeout: 5))
+        snap("\(prefix)/night-detail")
+        openTab("Ranks")
+        XCTAssertTrue(app.descendants(matching: .any)["standingCard"].firstMatch.waitForExistence(timeout: 5))
+        snap("\(prefix)/leaderboard")
+        drag(by: 1); drag(by: 1); drag(by: 1)
+        snap("\(prefix)/leaderboard-lower")
+        tap(app.buttons["My Rank"])
+        XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
+        snap("\(prefix)/my-rank")
+        openTab("Profile")
+        sleep(1)  // tabs cross-fade
+        snap("\(prefix)/profile")
+        for (row, name) in [("Player Overview", "overview"), ("Season History", "season-history"),
+                            ("Coaching Sessions", "coaching"), ("Edit Profile", "edit-profile"),
+                            ("Notifications", "notifications")] {
+            tap(app.buttons[row])
+            XCTAssertTrue(app.navigationBars["Profile"].waitForNonExistence(timeout: 5), "\(row) didn't open")
+            snap("\(prefix)/\(name)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.buttons["Player Overview"].waitForExistence(timeout: 5))
+        }
+
+        // Staff.
+        launch(mode + ["-seedDemoData", "-loadSampleLeague", "-loginAs", "coach_demo"])
+        XCTAssertTrue(app.staticTexts["Welcome, coach_demo!"].waitForExistence(timeout: 10))
+        assertAppearance(appearance)
+        openTab("Staff")
+        sleep(1)
+        snap("\(prefix)/staff")
+        for (row, title, name) in [("Record Game", "Record Game", "record-game"), ("Venues", "Venues", "venues"),
+                                   ("Seasons", "Seasons", "seasons")] {
+            tap(app.buttons[row])
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5), "\(row) didn't open")
+            snap("\(prefix)/\(name)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.navigationBars["Staff"].waitForExistence(timeout: 5))
+        }
+        tap(app.buttons["Edit Player Accounts"])
+        XCTAssertTrue(app.navigationBars["Edit Player Accounts"].waitForExistence(timeout: 5))
+        snap("\(prefix)/accounts")
+        tap(app.buttons.containing(NSPredicate(format: "label CONTAINS 'bree_c'")).firstMatch)
+        XCTAssertTrue(app.navigationBars["bree_c"].waitForExistence(timeout: 5))
+        snap("\(prefix)/account-detail")
+        app.navigationBars["bree_c"].buttons["Done"].tap()
+        app.navigationBars["Edit Player Accounts"].buttons.element(boundBy: 0).tap()
+        tap(app.buttons["Game Nights"])
+        XCTAssertTrue(app.navigationBars["Game Nights"].waitForExistence(timeout: 5))
+        snap("\(prefix)/manage-nights")
+        tap(app.buttons["newGameNight"])
+        XCTAssertTrue(app.navigationBars["New Game Night"].waitForExistence(timeout: 5))
+        snap("\(prefix)/night-editor")
+        app.navigationBars["New Game Night"].buttons["Close"].tap()
+        tap(app.descendants(matching: .any)["manageNightRow"].firstMatch)
+        XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5))
+        snap("\(prefix)/roster")
     }
 }

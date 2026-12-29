@@ -23,6 +23,13 @@ struct ResultRevealView: View {
     var body: some View {
         ZStack {
             TOTLColor.background.ignoresSafeArea()
+            // Behind the text, so nothing gets harder to read.
+            if settled && celebrates && !reduceMotion {
+                ConfettiBurst(accent: TOTLColor.tier(reveal.rankAfter))
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             ScrollView {
                 // Result, then what it did to the rank, then the details: on a small phone the
                 // rank-up must not be below the fold.
@@ -49,15 +56,9 @@ struct ResultRevealView: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
-            if settled && celebrates && !reduceMotion {
-                ConfettiBurst(accent: TOTLColor.tier(reveal.rankAfter))
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
         }
         .safeAreaInset(edge: .bottom) {
-            Button("Continue", action: onDone)
+            Button(action: onDone) { BrandLabel("Continue") }
                 .buttonStyle(.brandPrimary)
                 .accessibilityIdentifier("revealContinue")
                 .padding(.horizontal, 24).padding(.vertical, 12)
@@ -86,8 +87,7 @@ struct ResultRevealView: View {
 
     private func outcome(_ game: ResultReveal.GameLine) -> some View {
         VStack(spacing: 4) {
-            Text(game.isPlacement ? "Placement game · \(day(game.date))" : "Ranked game · \(day(game.date))")
-                .brandEyebrow()
+            BrandEyebrow("\(game.isPlacement ? "Placement" : "Ranked") game · \(day(game.date))")
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { outcomeParts(game) }
                 VStack(spacing: 4) { outcomeParts(game) }
@@ -108,7 +108,7 @@ struct ResultRevealView: View {
                 .lineLimit(1)
                 .accessibilityLabel("Final score \(game.teamScore ?? 0) to \(game.opponentScore ?? 0)")
         }
-        if let award = game.award { AwardTag(award: award, size: 20) }
+        if let award = game.award { BrandTag(text: award.rawValue, filled: true) }
     }
 
     // MARK: Several games
@@ -116,7 +116,7 @@ struct ResultRevealView: View {
     private var summary: some View {
         VStack(spacing: 16) {
             VStack(spacing: 4) {
-                Text("Since you were last here").brandEyebrow()
+                BrandEyebrow("Since you were last here")
                 Text("\(reveal.games.count) games · \(reveal.wins)–\(reveal.losses)".uppercased())
                     .font(TOTLFont.display(40)).foregroundColor(TOTLColor.text)
                     .lineLimit(1).minimumScaleFactor(0.5)
@@ -141,19 +141,19 @@ struct ResultRevealView: View {
                 HStack(spacing: 8) {
                     Text([day(game.date), game.scoreText].compactMap { $0 }.joined(separator: " · "))
                         .font(TOTLFont.label(17, relativeTo: .body))
-                    if let award = game.award { AwardTag(award: award) }
+                    if let award = game.award { BrandTag(text: award.rawValue, filled: true) }
                 }
                 Text(StatField.allCases.map { "\(game.stats[keyPath: $0.keyPath]) \($0.short)" }.joined(separator: "  "))
                     .font(TOTLFont.label(14)).foregroundColor(TOTLColor.textMuted)
             }
             Spacer(minLength: 4)
-            Text(RPFormat.signed(game.rpDelta)).font(TOTLFont.display(24, relativeTo: .title2))
-                .foregroundColor(RPFormat.color(game.rpDelta))
+            Text(RPText.signed(game.rpDelta)).font(TOTLFont.display(24, relativeTo: .title2))
+                .foregroundColor(RPText.color(game.rpDelta))
         }
         .foregroundColor(TOTLColor.text)
         .padding(12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(day(game.date)), \(game.won ? "won" : "lost")\(game.award.map { ", \($0.rawValue)" } ?? ""), \(game.stats.spoken), \(RPFormat.signed(game.rpDelta)) RP")
+        .accessibilityLabel("\(day(game.date)), \(game.won ? "won" : "lost")\(game.award.map { ", \($0.rawValue)" } ?? ""), \(game.stats.spoken), \(RPText.spoken(game.rpDelta))")
     }
 
     // MARK: Rank
@@ -180,8 +180,7 @@ struct ResultRevealView: View {
 
     private func seasonCard(_ start: ResultReveal.SeasonStart) -> some View {
         VStack(spacing: 10) {
-            Text("\(start.name) has started").brandHeading(28)
-                .accessibilityLabel("\(start.name) has started")
+            BrandHeading("\(start.name) has started", size: 28)
                 .accessibilityIdentifier("revealSeason")
             BrandLine().frame(width: 64)
             if let finish = start.lastFinish { Text(finish) }
@@ -197,7 +196,7 @@ struct ResultRevealView: View {
     private func day(_ date: Date) -> String { date.formatted(.dateTime.month(.abbreviated).day()) }
 }
 
-/// "Latest game: +12 RP": opens the reveal again. Shows nothing before a player's first game.
+/// Under Home's Last Game card: opens that game's reveal again. Shows nothing before a player's first game.
 struct LatestResultButton: View {
     @ObservedObject var player: Player
     @Environment(\.managedObjectContext) private var viewContext
@@ -208,7 +207,7 @@ struct LatestResultButton: View {
             Button {
                 replay = latest
             } label: {
-                Label("Latest game: \(RPFormat.signed(latest.netRP)) RP", systemImage: "play.circle")
+                BrandLabel("Replay Result", systemImage: "play.circle")
             }
             .buttonStyle(.brandSecondary)
             .accessibilityHint("Shows the result again")

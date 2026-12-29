@@ -14,27 +14,28 @@ struct AddSessionView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                TextField("Session Title", text: $title)
-                TextField("Coach Name", text: $coachName)
+            BrandForm {
+                TextField("Session Title", text: $title, prompt: Text.brandPrompt("Session Title"))
+                TextField("Coach Name", text: $coachName, prompt: Text.brandPrompt("Coach Name"))
                 DatePicker("Date & Time", selection: $date, displayedComponents: [.date, .hourAndMinute])
 
                 if let errorMessage {
                     Label(errorMessage, systemImage: "xmark.circle.fill")
-                        .foregroundColor(.red)
+                        .foregroundColor(TOTLColor.negative)
                 }
 
-                Button(sessionToEdit == nil ? "Add Session" : "Save Changes") {
+                Button {
                     save()
+                } label: {
+                    BrandLabel(sessionToEdit == nil ? "Add Session" : "Save Changes")
                 }
+                .brandFormAction()
                 .disabled(title.isEmpty || coachName.isEmpty)
             }
-            .scrollContentBackground(.hidden)
-            .background(Color("AppBackground").ignoresSafeArea())
             .navigationTitle(sessionToEdit == nil ? "New Coaching Session" : "Edit Session")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { dismiss() }.brandToolbarButton()
                 }
             }
             .onAppear {

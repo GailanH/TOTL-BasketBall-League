@@ -11,6 +11,7 @@ struct LeaderboardView: View {
     var embeddedInRanks = false
 
     @State private var standingCardVisible = true
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @FetchRequest(
         sortDescriptors: [SortDescriptor(\Player.rankPoints, order: .reverse)],
@@ -38,17 +39,20 @@ struct LeaderboardView: View {
             VStack(spacing: 16) {
                 HStack(spacing: 12) {
                     if let season = activeSeasons.first {
-                        Text(season.name ?? "Current Season")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
+                        BrandEyebrow(season.name ?? "Current Season")
                     }
+                    Spacer()
                     if !finishedSeasons.isEmpty {
                         NavigationLink(value: DashboardRoute.pastSeasons) {
-                            Label("Past Seasons", systemImage: "clock.arrow.circlepath").font(.subheadline)
+                            Label("Past Seasons", systemImage: "clock.arrow.circlepath")
+                                .font(TOTLFont.label(17, relativeTo: .subheadline))
+                                .foregroundColor(TOTLColor.accent)
+                                .frame(minHeight: 44)
                         }
                         .accessibilityIdentifier("pastSeasonsLink")
                     }
                 }
+                .padding(.horizontal)
 
                 standingHeader
                     .contentShape(Rectangle())
@@ -64,94 +68,47 @@ struct LeaderboardView: View {
 
                 if let onShowJourney, viewer.map({ AppConstants.isRanked($0.membership) }) == true {
                     Button(action: onShowJourney) {
-                        Label("See My Journey", systemImage: "chart.line.uptrend.xyaxis")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
+                        BrandLabel("See My Journey", systemImage: "chart.line.uptrend.xyaxis")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.brandSecondary)
                     .padding(.horizontal)
                     .accessibilityIdentifier("seeMyJourney")
                 }
 
                 if !inPlacement.isEmpty {
                     Text("\(inPlacement.count) player\(inPlacement.count == 1 ? "" : "s") still in placement games")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.footnote)
+                        .foregroundColor(TOTLColor.textMuted)
                 }
 
                 if players.isEmpty {
                     Text("No placed Competitive players yet. Players appear here after their \(CompetitiveRules.placementGames) placement games.")
-                        .foregroundColor(.gray)
+                        .foregroundColor(TOTLColor.textMuted)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
                 } else {
-                    VStack(spacing: 12) {
-                        ForEach(Array(players.enumerated()), id: \.element) { index, player in
-                            HStack(spacing: 12) {
-                                // Profile Picture
-                                if let data = player.profileImage, let uiImage = UIImage(data: data) {
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 40, height: 40)
-                                        .clipShape(Circle())
-                                        .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 1))
-                                } else {
-                                    Image(systemName: "person.crop.circle.fill")
-                                        .resizable()
-                                        .frame(width: 40, height: 40)
-                                        .foregroundColor(.gray)
-                                }
-
-                                // Player Info
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack(spacing: 6) {
-                                        if let medal = Podium.color(for: index + 1) {
-                                            Image(systemName: "medal.fill")
-                                                .foregroundStyle(medal)
-                                                .accessibilityLabel("\(Podium.ordinal(index + 1)) place")
-                                        }
-                                        Text("\(index + 1). \(player.username ?? "Unknown")")
-                                            .font(.headline)
-                                        if player.objectID == viewer?.objectID {
-                                            Text("You")
-                                                .font(.caption).bold()
-                                                .padding(.horizontal, 6)
-                                                .padding(.vertical, 2)
-                                                .background(Color.accentColor.opacity(0.15))
-                                                .clipShape(Capsule())
-                                        }
-
-                                        if let staffLabel = staffLabel(for: player) {
-                                            Text(staffLabel)
-                                                .font(.caption).bold()
-                                                .padding(.horizontal, 6)
-                                                .padding(.vertical, 2)
-                                                .background(Color.blue.opacity(0.15))
-                                                .foregroundColor(.blue)
-                                                .clipShape(Capsule())
-                                        }
-                                    }
-
-                                    Text("\(RankSystem.rankName(for: player.rankPoints)) — \(player.rankPoints) RP")
-                                        .font(.subheadline)
-                                        .foregroundColor(.secondary)
-                                }
-
-                                Spacer()
-                            }
-                            .padding()
-                            .cardStyle()
-                            .id(player.objectID)
-                            .overlay {
-                                if let medal = Podium.color(for: index + 1) {
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(medal.opacity(0.8), lineWidth: 2)
+                    let all = Array(players)
+                    // The top 3 stand on the podium; at accessibility text sizes everyone is a row.
+                    let podiumCount = all.count >= 3 && !typeSize.isAccessibilitySize ? 3 : 0
+                    if podiumCount > 0 {
+                        PodiumView(players: Array(all.prefix(3)), viewerID: viewer?.objectID)
+                            .padding(.horizontal)
+                            .padding(.top, 8)
+                    }
+                    if all.count > podiumCount {
+                        VStack(spacing: 0) {
+                            ForEach(podiumCount..<all.count, id: \.self) { index in
+                                LeaderboardRow(player: all[index], place: index + 1,
+                                               isViewer: all[index].objectID == viewer?.objectID)
+                                    .id(all[index].objectID)
+                                if index < all.count - 1 {
+                                    Rectangle().fill(TOTLColor.hairline).frame(height: 1)
                                 }
                             }
                         }
+                        .cardStyle()
+                        .padding(.horizontal)
                     }
-                    .padding(.horizontal)
                 }
 
                 Spacer(minLength: 20)
@@ -169,7 +126,7 @@ struct LeaderboardView: View {
             }
         }
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .navigationTitle(embeddedInRanks ? "Ranks" : "Leaderboard")
     }
 
@@ -185,17 +142,17 @@ struct LeaderboardView: View {
                 StandingCard(standing: standing, seasonName: seasonName)
             }
         } else if let viewer, AppConstants.isRanked(viewer.membership), viewer.placementGamesRemaining > 0 {
-            VStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text("You're in placement")
-                    .font(.headline)
+                    .font(TOTLFont.heading(26)).foregroundColor(TOTLColor.text)
+                PlacementBlocks(remaining: viewer.placementGamesRemaining)
                 Text("\(viewer.placementGamesRemaining) placement game\(viewer.placementGamesRemaining == 1 ? "" : "s") left. You'll appear on the leaderboard once you're placed.")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
+                    .foregroundColor(TOTLColor.textMuted)
             }
-            .padding()
-            .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 20).fill(Color.accentColor.opacity(0.08)))
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
         }
     }
 
@@ -216,11 +173,93 @@ struct LeaderboardView: View {
         return LeaderboardStanding(ranking: ranking, index: index)
     }
 
-    private func staffLabel(for player: Player) -> String? {
+}
+
+/// One player on the leaderboard: place, name, tier, RP.
+struct LeaderboardRow: View {
+    @ObservedObject var player: Player
+    let place: Int
+    let isViewer: Bool
+    @ScaledMetric(relativeTo: .title2) private var placeWidth: CGFloat = 34
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("\(place)")
+                .font(TOTLFont.display(24, relativeTo: .title2))
+                .foregroundColor(isViewer ? TOTLColor.text : TOTLColor.textMuted)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(width: placeWidth, alignment: .leading)
+                .accessibilityHidden(true)
+            PlayerAvatar(username: player.username, imageData: player.profileImage, size: 40)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(player.username ?? "Unknown")
+                        .font(.body.weight(.semibold)).foregroundColor(TOTLColor.text)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .accessibilityLabel("\(place). \(player.username ?? "Unknown")")
+                    if isViewer { BrandTag(text: "You", filled: true) }
+                    if let staff = StaffTag.label(for: player) { BrandTag(text: staff) }
+                }
+                TierBadge(rankName: RankSystem.rankName(for: player.rankPoints))
+            }
+            Spacer(minLength: 4)
+            Text("\(player.rankPoints)")
+                .font(TOTLFont.display(22, relativeTo: .title3)).foregroundColor(TOTLColor.text)
+                .accessibilityLabel("\(player.rankPoints) RP")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(isViewer ? TOTLColor.text.opacity(0.07) : .clear)
+    }
+}
+
+enum StaffTag {
+    static func label(for player: Player) -> String? {
         switch player.role {
-        case AppConstants.employeeRole: return "Employee"
-        case AppConstants.administratorRole: return "Administrator"
+        case AppConstants.employeeRole, AppConstants.administratorRole: return "Staff"
         default: return nil
         }
+    }
+}
+
+/// Places 1–3 on blocks: 2nd, 1st, 3rd. Gold, silver and bronze are medals here, not tiers.
+struct PodiumView: View {
+    /// Exactly three, best first.
+    let players: [Player]
+    let viewerID: NSManagedObjectID?
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            column(place: 2, blockHeight: 58)
+            column(place: 1, blockHeight: 84)
+            column(place: 3, blockHeight: 42)
+        }
+    }
+
+    private func column(place: Int, blockHeight: CGFloat) -> some View {
+        let player = players[place - 1]
+        return VStack(spacing: 6) {
+            PlayerAvatar(username: player.username, imageData: player.profileImage, size: place == 1 ? 60 : 48)
+            if player.objectID == viewerID { BrandTag(text: "You", filled: true) }
+            Text(player.username ?? "Unknown")
+                .font(.subheadline.weight(.semibold)).foregroundColor(TOTLColor.text)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityLabel("\(place). \(player.username ?? "Unknown")")
+            TierBadge(rankName: RankSystem.rankName(for: player.rankPoints), size: 13)
+            Text("\(player.rankPoints) RP")
+                .font(TOTLFont.display(18, relativeTo: .headline)).foregroundColor(TOTLColor.text)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            ZStack {
+                Podium.color(for: place) ?? TOTLColor.hairline
+                Text("\(place)")
+                    .font(.custom("Anton-Regular", fixedSize: min(40, blockHeight * 0.62)))
+                    .foregroundColor(TOTLColor.ink)
+            }
+            .frame(height: blockHeight)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .accessibilityLabel("\(Podium.ordinal(place)) place")
+        }
+        .frame(maxWidth: .infinity)
+        .id(player.objectID)
     }
 }

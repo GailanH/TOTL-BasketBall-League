@@ -243,6 +243,15 @@ final class RSVPStoreTests: XCTestCase {
         XCTAssertEqual(try store.cancelRSVP(nightID: nightID, username: "p11", now: start), [])
     }
 
+    func testLosingCompetitiveFreesUpcomingSpots() throws {
+        for name in names(11) { member(name) }
+        var t = Date()
+        for name in names(11) { t += 1; try store.rsvp(nightID: nightID, username: name, now: t) }
+        try store.releaseUpcomingRSVPs(username: "p2", now: t)
+        XCTAssertEqual(try store.myRSVP(nightID: nightID, username: "p2"), .none)
+        XCTAssertEqual(try store.myRSVP(nightID: nightID, username: "p11"), .confirmed(checkedIn: false))
+    }
+
     func testCheckInIsRefusedOnACancelledNight() throws {
         member("p1")
         try store.rsvp(nightID: nightID, username: "p1", now: Date())

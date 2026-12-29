@@ -20,7 +20,7 @@ struct GameResultView: View {
         }
         .background(TOTLColor.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            Button("Done", action: onDone)
+            Button(action: onDone) { BrandLabel("Done") }
                 .buttonStyle(.brandPrimary)
                 .accessibilityIdentifier("resultDone")
                 .padding(.horizontal, 16).padding(.vertical, 12)
@@ -30,7 +30,7 @@ struct GameResultView: View {
 
     private var header: some View {
         VStack(spacing: 6) {
-            Text("Final").brandEyebrow()
+            BrandEyebrow("Final")
             // Uppercased here, not with textCase, which would also shout the VoiceOver label.
             Text("\(result.winner.displayName) wins".uppercased())
                 .font(TOTLFont.display(46)).foregroundColor(TOTLColor.text)
@@ -60,7 +60,7 @@ struct GameResultView: View {
 
     private func teamCard(_ team: Team) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(team.displayName) · \(team == result.winner ? "Won" : "Lost")").brandHeading(20)
+            BrandHeading("\(team.displayName) · \(team == result.winner ? "Won" : "Lost")", size: 20)
             VStack(spacing: 0) {
                 let lines = result.lines(for: team)
                 ForEach(lines) { line in
@@ -77,14 +77,14 @@ struct GameResultView: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Text(line.username).font(TOTLFont.label(21, relativeTo: .title3)).foregroundColor(TOTLColor.text)
-                    if let award = line.award { AwardTag(award: award) }
+                    if let award = line.award { BrandTag(text: award.rawValue, filled: true) }
                 }
                 Text(StatField.allCases.map { "\(line.stats[keyPath: $0.keyPath]) \($0.short)" }.joined(separator: "  "))
                     .font(TOTLFont.label(15)).foregroundColor(TOTLColor.textMuted)
                 if line.move != .none {
                     HStack(spacing: 6) {
                         Image(systemName: line.move == .up ? "arrow.up" : "arrow.down")
-                            .font(.caption.bold()).foregroundColor(RPFormat.color(line.move == .up ? 1 : -1))
+                            .font(.caption.bold()).foregroundColor(RPText.color(line.move == .up ? 1 : -1))
                         TierBadge(rankName: line.rankAfter)
                     }
                 }
@@ -94,9 +94,7 @@ struct GameResultView: View {
                 }
             }
             Spacer(minLength: 4)
-            Text("\(RPFormat.signed(line.rpDelta)) RP")
-                .font(TOTLFont.display(28, relativeTo: .title)).foregroundColor(RPFormat.color(line.rpDelta))
-                .lineLimit(1).minimumScaleFactor(0.6)
+            RPDelta(value: line.rpDelta, size: 28)
         }
         .padding(12)
         .accessibilityElement(children: .ignore)
@@ -107,7 +105,7 @@ struct GameResultView: View {
     private func spoken(_ line: GameResult.Line) -> String {
         var parts = [line.username]
         if let award = line.award { parts.append(award.rawValue) }
-        parts.append("\(RPFormat.signed(line.rpDelta)) RP")
+        parts.append(RPText.spoken(line.rpDelta))
         if line.move == .up { parts.append("up to \(line.rankAfter)") }
         if line.move == .down { parts.append("down to \(line.rankAfter)") }
         if line.isPlacement { parts.append("placement") }

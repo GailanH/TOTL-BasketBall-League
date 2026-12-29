@@ -32,11 +32,11 @@ struct LiveReviewView: View {
                             .multilineTextAlignment(.center)
                             .accessibilityIdentifier("liveSubmitError")
                     }
-                    Button("Submit Game", action: onSubmit)
+                    Button(action: onSubmit) { BrandLabel("Submit Game") }
                         .buttonStyle(.brandPrimary)
                         .disabled(game.finishProblem != nil)
                         .accessibilityIdentifier("submitLiveGame")
-                    Button("Back to Scoring", action: onBack)
+                    Button(action: onBack) { BrandLabel("Back to Scoring") }
                         .buttonStyle(.brandSecondary)
                         .accessibilityIdentifier("backToScoring")
                 }
@@ -73,7 +73,7 @@ struct LiveLinesEditor: View {
         VStack(spacing: 16) {
             ForEach(Team.allCases) { team in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("\(team.displayName) · \(model.game.score(team))").brandHeading(20)
+                    BrandHeading("\(team.displayName) · \(model.game.score(team))", size: 20)
                     VStack(spacing: 0) {
                         let members = model.game.players(on: team)
                         ForEach(members) { player in
@@ -126,7 +126,7 @@ struct LiveLinesSheet: View {
                 .background(TOTLColor.background.ignoresSafeArea())
                 .navigationTitle("Correct a Line")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.brandToolbarButton() } }
         }
     }
 }
@@ -175,12 +175,13 @@ struct LiveLineEditor: View {
             .navigationTitle(player.username)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.brandToolbarButton() }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         onSave(line)
                         dismiss()
                     }
+                    .brandToolbarButton()
                     .accessibilityIdentifier("saveLine")
                 }
             }
@@ -210,7 +211,7 @@ struct LiveEventLogView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 if model.game.events.isEmpty {
                     Text("Nothing logged yet.").foregroundColor(TOTLColor.textMuted)
                 }
@@ -232,14 +233,11 @@ struct LiveEventLogView: View {
                         .accessibilityLabel("Remove \(event.player), \(event.stat?.spoken ?? event.text)")
                         .accessibilityIdentifier("removeEvent-\(event.id)")
                     }
-                    .listRowBackground(TOTLColor.card)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(TOTLColor.background.ignoresSafeArea())
             .navigationTitle("Events")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.brandToolbarButton() } }
             .alert("Can't Remove That", isPresented: Binding(
                 get: { model.message != nil }, set: { if !$0 { model.message = nil } }
             )) {

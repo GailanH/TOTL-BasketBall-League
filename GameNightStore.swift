@@ -39,6 +39,9 @@ protocol GameNightStore {
     /// Staff check-in (or undo) for a confirmed player.
     func setCheckedIn(_ checkedIn: Bool, nightID: UUID, username: String, now: Date) throws
     /// Staff add a Competitive member who didn't RSVP, if there's room. Checked in right away.
+    /// Frees every spot the player holds on nights that haven't started (they're no longer
+    /// Competitive, or their account is closing). The waitlists move up.
+    func releaseUpcomingRSVPs(username: String, now: Date) throws
     func addWalkIn(nightID: UUID, username: String, now: Date) throws
     /// Members staff could add as walk-ins: eligible, not already on the confirmed list.
     func walkInCandidates(nightID: UUID) throws -> [MemberSummary]
@@ -275,6 +278,20 @@ final class CoreDataGameNightStore: GameNightStore {
         }) else { throw GameNightStoreError.notOnList(username) }
         rsvp.checkedInAt = checkedIn ? now : nil
         rsvp.updatedAt = now
+        try save()
+    }
+
+    func releaseUpcomingRSVPs(username: String, now: Date) throws {
+        guard let player = try fetchPlayer(username: username) else { return }
+        for rsvp in (player.rsvps as? Set<RSVP>) ?? [] {
+            guard let night = rsvp.gameNight, let start = night.startDate, start > now,
+                  rsvp.status == RSVPStatus.confirmed.rawValue || rsvp.status == RSVPStatus.waitlisted.rawValue
+            else { continue }
+            rsvp.status = RSVPStatus.cancelled.rawValue
+            rsvp.checkedInAt = nil
+            rsvp.updatedAt = now
+            _ = promoteFromWaitlist(night, now: now)
+        }
         try save()
     }
 

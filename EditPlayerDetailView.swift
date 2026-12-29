@@ -4,6 +4,7 @@ import CoreData
 struct EditPlayerDetailView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) var dismiss
+    @Environment(\.gameNightStore) private var store
 
     @ObservedObject var player: Player
 
@@ -36,8 +37,8 @@ struct EditPlayerDetailView: View {
     }
 
     var body: some View {
-        Form {
-            Section(header: Text("Membership")) {
+        BrandForm {
+            Section(header: BrandSectionHeader("Membership")) {
                 Picker("Membership", selection: $selectedMembership) {
                     ForEach(memberships, id: \.self) { level in
                         Text(level)
@@ -46,7 +47,7 @@ struct EditPlayerDetailView: View {
                 .pickerStyle(.segmented)
             }
 
-            Section(header: Text("Role")) {
+            Section(header: BrandSectionHeader("Role")) {
                 Toggle("Edit Role", isOn: $allowRoleEdit)
 
                 if allowRoleEdit {
@@ -58,11 +59,11 @@ struct EditPlayerDetailView: View {
                     .pickerStyle(.segmented)
                 } else {
                     Text("Role: \(displayName(forRole: player.role ?? AppConstants.playerRole))")
-                        .foregroundColor(player.role == AppConstants.employeePendingRole ? .orange : .gray)
+                        .foregroundColor(player.role == AppConstants.employeePendingRole ? TOTLColor.warning : TOTLColor.textMuted)
                 }
             }
 
-            Section(header: Text("Profile Image")) {
+            Section(header: BrandSectionHeader("Profile Image")) {
                 if let data = player.profileImage, let uiImage = UIImage(data: data) {
                     Image(uiImage: uiImage)
                         .resizable()
@@ -76,79 +77,68 @@ struct EditPlayerDetailView: View {
                     } label: {
                         Label("Remove Image", systemImage: "xmark.circle.fill")
                     }
-                    .foregroundColor(.red)
+                    .foregroundColor(TOTLColor.negative)
                 } else {
                     Text("No profile image.")
-                        .foregroundColor(.gray)
+                        .foregroundColor(TOTLColor.textMuted)
                 }
             }
 
-            Button("Save Changes") {
+            Button {
                 saveChanges()
+            } label: {
+                BrandLabel("Save Changes")
             }
-            .buttonStyle(.borderedProminent)
+            .brandFormAction()
 
             if !message.isEmpty {
                 Label(message, systemImage: messageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
-                    .foregroundColor(messageIsError ? .red : .green)
+                    .foregroundColor(messageIsError ? TOTLColor.negative : TOTLColor.positive)
             }
 
-            Section(header: Text("Recent Games")) {
+            Section(header: BrandSectionHeader("Recent Games")) {
                 if recentGames.isEmpty {
                     Text("No games logged.")
-                        .foregroundColor(.gray)
+                        .foregroundColor(TOTLColor.textMuted)
                 } else {
                     ForEach(recentGames, id: \.self) { game in
                         VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(game.date?.formatted(date: .abbreviated, time: .omitted) ?? "Unknown date")
-                                    .font(.subheadline).bold()
-                                if game.match != nil {
-                                    Text(game.won ? "W" : "L")
-                                        .font(.caption).bold()
-                                        .foregroundColor(game.won ? .green : .red)
-                                }
-                                if let award = game.award {
-                                    Text(award).font(.caption).bold().foregroundColor(.orange)
-                                }
-                                Spacer()
-                                Text("\(game.rpDelta >= 0 ? "+" : "")\(game.rpDelta) RP")
-                                    .font(.caption)
-                                    .foregroundColor(game.rpDelta >= 0 ? .green : .red)
-                            }
-                            Text("PTS: \(game.points)  REB: \(game.rebounds)  AST: \(game.assists)  BLK: \(game.blocks)  STL: \(game.steals)")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                            GameSummaryRow(game: game)
                             HStack(spacing: 16) {
                                 Button("Edit") {
                                     gameToEdit = game
                                 }
-                                .font(.caption)
+                                .foregroundColor(TOTLColor.accent)
+                                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
 
                                 Button("Delete", role: .destructive) {
                                     gameToDelete = game
                                 }
-                                .font(.caption)
+                                .foregroundColor(TOTLColor.negative)
+                                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                             }
+                            .buttonStyle(.borderless)
+                            .font(.subheadline.weight(.semibold))
                         }
                         .padding(.vertical, 2)
                     }
                 }
             }
 
-            Section(header: Text("Password Reset"),
-                    footer: Text("Players choose their own passwords. Read the code to them in person; they enter it under \"Forgot password?\" on the login screen. It works once and expires in \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes. Issuing a code also lets a locked-out player back in.")) {
+            Section(header: BrandSectionHeader("Password Reset"),
+                    footer: BrandSectionFooter("Players choose their own passwords. Read the code to them in person; they enter it under \"Forgot password?\" on the login screen. It works once and expires in \(Int(AccountPolicy.resetCodeLifetime / 60)) minutes. Issuing a code also lets a locked-out player back in.")) {
                 if let resetCode, let resetCodeExpires {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(resetCode)
-                            .font(.system(.largeTitle, design: .monospaced)).bold()
+                            .font(TOTLFont.display(44)).tracking(4)
+                            .foregroundColor(TOTLColor.text)
                             .accessibilityIdentifier("issuedResetCode")
                         Text("Expires at \(resetCodeExpires.formatted(date: .omitted, time: .shortened))")
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.caption).foregroundColor(TOTLColor.textMuted)
                     }
                 }
                 if !passwordMessage.isEmpty {
-                    Label(passwordMessage, systemImage: "xmark.circle.fill").foregroundColor(.red)
+                    Label(passwordMessage, systemImage: "xmark.circle.fill").foregroundColor(TOTLColor.negative)
                 }
                 Button(resetCode == nil ? "Issue Reset Code" : "Issue a New Code") { issueResetCode() }
                     .disabled(player.deletedAt != nil)
@@ -156,8 +146,6 @@ struct EditPlayerDetailView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .onAppear {
             selectedMembership = player.membership ?? "None"
             // Pending isn't a pickable option — default the editor to Player so approving
@@ -167,7 +155,7 @@ struct EditPlayerDetailView: View {
         .navigationTitle(player.username ?? "Edit Player")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.brandToolbarButton()
             }
         }
         .sheet(item: $gameToEdit) { game in
@@ -198,6 +186,7 @@ struct EditPlayerDetailView: View {
 
     private func saveChanges() {
         player.membership = selectedMembership
+        let lostRanked = !AppConstants.isRanked(selectedMembership)
 
         if allowRoleEdit {
             player.role = selectedRole
@@ -205,6 +194,10 @@ struct EditPlayerDetailView: View {
 
         do {
             try viewContext.save()
+            // Only Competitive members hold spots on game nights.
+            if lostRanked, let username = player.username {
+                try store.releaseUpcomingRSVPs(username: username, now: Date())
+            }
             messageIsError = false
             message = "Changes saved!"
         } catch {

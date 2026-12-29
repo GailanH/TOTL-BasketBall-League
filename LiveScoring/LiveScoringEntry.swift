@@ -90,7 +90,7 @@ struct LiveGamesView: View {
     @State private var discarding: LiveGame?
 
     var body: some View {
-        List {
+        BrandList {
             Section {
                 if games.isEmpty {
                     Text("No unfinished games on this device.").foregroundColor(TOTLColor.textMuted)
@@ -98,16 +98,14 @@ struct LiveGamesView: View {
                 ForEach(games) { game in
                     ResumeGameRow(game: game) { request = .resume(game) }
                         .swipeActions(allowsFullSwipe: false) {
-                            Button("Discard") { discarding = game }.tint(.red)
+                            Button("Discard") { discarding = game }.tint(TOTLColor.negative)
                         }
                         .accessibilityAction(named: "Discard") { discarding = game }
                 }
             } footer: {
-                Text("Start a live game from a game night's roster or from Record Game. A game stays here until it's submitted or discarded (swipe left).")
+                BrandSectionFooter("Start a live game from a game night's roster or from Record Game. A game stays here until it's submitted or discarded (swipe left).")
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(TOTLColor.background.ignoresSafeArea())
         .navigationTitle("Live Games")
         .onAppear(perform: load)
         .liveScorer($request, onDismiss: load)

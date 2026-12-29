@@ -11,11 +11,6 @@ enum RankMove: Equatable {
     }
 }
 
-enum RPFormat {
-    /// "+12" / "-7" / "0"
-    static func signed(_ value: Int64) -> String { value > 0 ? "+\(value)" : "\(value)" }
-}
-
 /// A recorded game as staff see it on the result screen. Plain values, copied from what
 /// `MatchRecorder` did.
 struct GameResult: Identifiable, Equatable {

@@ -1,0 +1,6 @@
+# Settings the Supabase command-line tool reads. No secrets belong here.
+project_id = "totl"
+
+[functions.send-push]
+# The function checks the caller's secret key itself (see functions/send-push/index.ts).
+verify_jwt = false
