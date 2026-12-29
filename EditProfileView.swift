@@ -35,33 +35,20 @@ struct EditProfileView: View {
     private static let membershipOptions = ["Casual", "Competitive"]
 
     var body: some View {
-        Form {
-            Section(header: Text("Profile Picture")) {
-                if let imageData = profileImageData, let uiImage = UIImage(data: imageData) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 100, height: 100)
-                        .clipShape(Circle())
-                        .shadow(radius: 4)
-                        .padding(.bottom, 4)
-                } else {
-                    Image(systemName: "person.crop.circle.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 100, height: 100)
-                        .foregroundColor(.gray)
-                        .padding(.bottom, 4)
-                }
+        BrandForm {
+            Section(header: BrandSectionHeader("Profile Picture")) {
+                PlayerAvatar(username: username, imageData: profileImageData, size: 96)
+                    .listRowSeparator(.hidden)
+                    .padding(.vertical, 6)
 
                 Button("Change Profile Picture") {
                     showImagePicker = true
                 }
             }
 
-            Section(header: Text("Edit Info")) {
-                TextField("Username", text: $username)
-                TextField("Email", text: $email)
+            Section(header: BrandSectionHeader("Edit Info")) {
+                TextField("Username", text: $username, prompt: Text.brandPrompt("Username"))
+                TextField("Email", text: $email, prompt: Text.brandPrompt("Email"))
 
                 if AppConstants.isStaff(role.lowercased()) {
                     Picker("Membership", selection: $membership) {
@@ -75,15 +62,18 @@ struct EditProfileView: View {
 
             if let saveMessage = saveMessage {
                 Label(saveMessage, systemImage: saveMessageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
-                    .foregroundColor(saveMessageIsError ? .red : .green)
+                    .foregroundColor(saveMessageIsError ? TOTLColor.negative : TOTLColor.positive)
             }
 
-            Button("Save Changes") {
+            Button {
                 saveChanges()
+            } label: {
+                BrandLabel("Save Changes")
             }
+            .brandFormAction()
             .disabled(username.isEmpty || email.isEmpty)
 
-            Section(header: Text("Change Password"), footer: Text(AccountValidation.passwordRule)) {
+            Section(header: BrandSectionHeader("Change Password"), footer: BrandSectionFooter(AccountValidation.passwordRule)) {
                 PasswordField(title: "Current password", text: $currentPassword, focusedField: $focusedPassword,
                               fieldID: .current, submitLabel: .next, onSubmit: { focusedPassword = .new })
                 PasswordField(title: "New password", text: $newPassword, focusedField: $focusedPassword,
@@ -92,26 +82,25 @@ struct EditProfileView: View {
                               fieldID: .confirm, submitLabel: .done, onSubmit: { changePassword() })
                 if let passwordMessage {
                     Label(passwordMessage, systemImage: passwordMessageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
-                        .foregroundColor(passwordMessageIsError ? .red : .green)
+                        .foregroundColor(passwordMessageIsError ? TOTLColor.negative : TOTLColor.positive)
                 }
                 Button("Change Password") { changePassword() }
                     .disabled(currentPassword.isEmpty || newPassword.isEmpty)
             }
             .demoHidden() // Demo mode hook
 
-            Section(footer: Text("Deleting erases your name, email, photo and password, cancels your upcoming RSVPs and logs you out. Past games stay in other players' records under an anonymous name. This can't be undone.")) {
+            Section(footer: BrandSectionFooter("Deleting erases your name, email, photo and password, cancels your upcoming RSVPs and logs you out. Past games stay in other players' records under an anonymous name. This can't be undone.")) {
                 Button("Delete Account", role: .destructive) {
                     deletePassword = ""
                     deleteError = nil
                     showDeleteConfirm = true
                 }
+                .foregroundColor(TOTLColor.negative)
                 .accessibilityIdentifier("deleteAccount")
             }
             .demoHidden() // Demo mode hook
         }
         .sheet(isPresented: $showDeleteConfirm) { deleteSheet }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Edit Profile")
         .onAppear {
             loadPlayerData()
@@ -160,6 +149,9 @@ struct EditProfileView: View {
             if AppConstants.isStaff(role.lowercased()) {
                 player.membership = membership
                 try viewContext.save()
+                if !AppConstants.isRanked(membership), let username = player.username {
+                    try store.releaseUpcomingRSVPs(username: username, now: Date())
+                }
             }
             saveMessageIsError = false
             saveMessage = "Saved"
@@ -186,20 +178,21 @@ struct EditProfileView: View {
 
     private var deleteSheet: some View {
         NavigationStack {
-            Form {
-                Section(footer: Text("Enter your password to confirm. This can't be undone.")) {
+            BrandForm {
+                Section(footer: BrandSectionFooter("Enter your password to confirm. This can't be undone.")) {
                     PasswordField(title: "Password", text: $deletePassword, focusedField: $focusedPassword,
                                   fieldID: .delete, submitLabel: .done, onSubmit: {})
                 }
-                if let deleteError { Text(deleteError).foregroundColor(.red) }
+                if let deleteError { Text(deleteError).foregroundColor(TOTLColor.negative) }
                 Button("Delete My Account", role: .destructive) { deleteAccount() }
+                    .foregroundColor(TOTLColor.negative)
                     .disabled(deletePassword.isEmpty)
                     .accessibilityIdentifier("confirmDeleteAccount")
             }
             .navigationTitle("Delete Account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showDeleteConfirm = false } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showDeleteConfirm = false }.brandToolbarButton() }
             }
         }
     }

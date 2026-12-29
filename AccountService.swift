@@ -238,12 +238,7 @@ struct AccountService {
         else { throw AccountError.wrongCurrentPassword }
 
         if let username = player.username {
-            for rsvp in (player.rsvps as? Set<RSVP>) ?? [] {
-                guard let night = rsvp.gameNight, let id = night.id, let start = night.startDate, start > now,
-                      rsvp.status == RSVPStatus.confirmed.rawValue || rsvp.status == RSVPStatus.waitlisted.rawValue
-                else { continue }
-                _ = try? store.cancelRSVP(nightID: id, username: username, now: now)
-            }
+            try? store.releaseUpcomingRSVPs(username: username, now: now)
         }
 
         let anonymous = "deleted_" + UUID().uuidString.prefix(8).lowercased()

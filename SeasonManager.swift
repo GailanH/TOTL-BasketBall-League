@@ -25,7 +25,10 @@ enum SeasonManager {
     static func ensureActiveSeason(in context: NSManagedObjectContext, now: Date = Date()) -> Season {
         if let season = activeSeason(in: context) { return season }
         let latest = allSeasons(in: context).first?.number ?? 0
-        return makeSeason(number: latest + 1, start: now, in: context)
+        let season = makeSeason(number: latest + 1, start: now, in: context)
+        // Nights posted before the first season belong to it, so their no-shows count.
+        nights("season == nil", in: context).forEach { $0.season = season }
+        return season
     }
 
     static func scheduledEnd(from start: Date) -> Date {
@@ -50,6 +53,8 @@ enum SeasonManager {
 
         let nextNumber = (allSeasons(in: context).first?.number ?? 0) + 1
         let season = makeSeason(number: nextNumber, start: now, in: context)
+        // Nights still to come are played in the new season.
+        nights("startDate > %@ OR season == nil", now as NSDate, in: context).forEach { $0.season = season }
 
         let request: NSFetchRequest<Player> = Player.fetchRequest()
         let players = (try? context.fetch(request)) ?? []
@@ -69,6 +74,12 @@ enum SeasonManager {
             throw error
         }
         return season
+    }
+
+    private static func nights(_ format: String, _ arguments: NSObject..., in context: NSManagedObjectContext) -> [GameNight] {
+        let request: NSFetchRequest<GameNight> = GameNight.fetchRequest()
+        request.predicate = NSPredicate(format: format, argumentArray: arguments)
+        return (try? context.fetch(request)) ?? []
     }
 
     private static func makeSeason(number: Int64, start: Date, in context: NSManagedObjectContext) -> Season {

@@ -11,7 +11,7 @@ struct DemoEntryButton: View {
             DemoMode.begin(session)
             self.session = session
         } label: {
-            Label("Explore the demo league", systemImage: "basketball")
+            BrandLabel("Explore the demo league", systemImage: "basketball")
         }
         .buttonStyle(.brandSecondary)
         .accessibilityHint("Opens a sample league. No account needed.")
@@ -42,7 +42,7 @@ struct DemoRootView: View {
                 DemoChooserView(session: session)
             }
         }
-        .background(TOTLColor.background.ignoresSafeArea())
+        .brandScreen()
         .task { await session.load() }
     }
 
@@ -133,6 +133,7 @@ struct DemoChooserView: View {
                         .font(TOTLFont.display(38)).textCase(.uppercase)
                         .foregroundColor(TOTLColor.text)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel("Step into the league")
                         .accessibilityAddTraits(.isHeader)
                     BrandLine().frame(width: 96)
                     Text("A made-up league, halfway through its second season. The players are invented; the scoring and ranks are the real thing. Try anything: it all resets when you leave.")
@@ -160,7 +161,7 @@ struct DemoChooserView: View {
                     .frame(width: 34)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(title).brandHeading(26)
+                    Text(title).brandHeading(26).accessibilityLabel(title)
                     Text(text)
                         .font(.subheadline).foregroundColor(TOTLColor.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -190,15 +191,15 @@ struct DemoLoadingView: View {
             Image("TOTLLogo").resizable().scaledToFit().frame(maxWidth: 180)
                 .accessibilityHidden(true)
             if let message = session.errorMessage {
-                Text("The demo league couldn't start.").brandHeading(22)
+                BrandHeading("The demo league couldn't start.", size: 22)
                 Text(message).font(.footnote).foregroundColor(TOTLColor.textMuted)
                     .multilineTextAlignment(.center)
-                Button("Try Again") { Task { await session.load() } }
+                Button { Task { await session.load() } } label: { BrandLabel("Try Again") }
                     .buttonStyle(.brandPrimary)
                     .frame(maxWidth: 260)
             } else {
                 ProgressView().tint(TOTLColor.orange)
-                Text("Playing two seasons of games").brandEyebrow()
+                BrandEyebrow("Playing two seasons of games")
             }
             Spacer()
         }

@@ -39,6 +39,9 @@ protocol GameNightStore {
     /// Staff check-in (or undo) for a confirmed player.
     func setCheckedIn(_ checkedIn: Bool, nightID: UUID, username: String, now: Date) throws
     /// Staff add a Competitive member who didn't RSVP, if there's room. Checked in right away.
+    /// Frees every spot the player holds on nights that haven't started (they're no longer
+    /// Competitive, or their account is closing). The waitlists move up.
+    func releaseUpcomingRSVPs(username: String, now: Date) throws
     func addWalkIn(nightID: UUID, username: String, now: Date) throws
     /// Members staff could add as walk-ins: eligible, not already on the confirmed list.
     func walkInCandidates(nightID: UUID) throws -> [MemberSummary]
@@ -253,6 +256,10 @@ class CoreDataGameNightStore: GameNightStore { // Demo mode hook: not final, Dem
               let rsvp = activeRSVPs(of: night).first(where: { $0.player == player }) else {
             return []
         }
+        // Cancelling is open until the start. After that, not showing up is a no-show.
+        if let start = night.startDate, now >= start, rsvp.status == RSVPStatus.confirmed.rawValue {
+            throw GameNightStoreError.refused(.nightStarted)
+        }
         rsvp.status = RSVPStatus.cancelled.rawValue
         rsvp.checkedInAt = nil
         rsvp.updatedAt = now
@@ -264,12 +271,27 @@ class CoreDataGameNightStore: GameNightStore { // Demo mode hook: not final, Dem
     func setCheckedIn(_ checkedIn: Bool, nightID: UUID, username: String, now: Date) throws {
         guard let night = try fetchNight(id: nightID) else { throw GameNightStoreError.notFound }
         if night.status == GameNightStatus.completed.rawValue { throw GameNightStoreError.refused(.nightClosed) }
+        if night.status == GameNightStatus.cancelled.rawValue { throw GameNightStoreError.refused(.cancelledNight) }
         guard let rsvp = activeRSVPs(of: night).first(where: {
             $0.status == RSVPStatus.confirmed.rawValue
                 && ($0.player?.username ?? "").caseInsensitiveCompare(username) == .orderedSame
         }) else { throw GameNightStoreError.notOnList(username) }
         rsvp.checkedInAt = checkedIn ? now : nil
         rsvp.updatedAt = now
+        try save()
+    }
+
+    func releaseUpcomingRSVPs(username: String, now: Date) throws {
+        guard let player = try fetchPlayer(username: username) else { return }
+        for rsvp in (player.rsvps as? Set<RSVP>) ?? [] {
+            guard let night = rsvp.gameNight, let start = night.startDate, start > now,
+                  rsvp.status == RSVPStatus.confirmed.rawValue || rsvp.status == RSVPStatus.waitlisted.rawValue
+            else { continue }
+            rsvp.status = RSVPStatus.cancelled.rawValue
+            rsvp.checkedInAt = nil
+            rsvp.updatedAt = now
+            _ = promoteFromWaitlist(night, now: now)
+        }
         try save()
     }
 
@@ -338,7 +360,9 @@ class CoreDataGameNightStore: GameNightStore { // Demo mode hook: not final, Dem
             let out = sittingOutNightIDs(for: player)
             guard !out.isEmpty else { continue }
             for rsvp in (player.rsvps as? Set<RSVP>) ?? [] {
+                // Nights can be closed out of order: never undo one they already attended.
                 guard let other = rsvp.gameNight, let otherID = other.id, out.contains(otherID),
+                      other.status != GameNightStatus.completed.rawValue, rsvp.checkedInAt == nil,
                       rsvp.status == RSVPStatus.confirmed.rawValue || rsvp.status == RSVPStatus.waitlisted.rawValue
                 else { continue }
                 rsvp.status = RSVPStatus.cancelled.rawValue
@@ -434,10 +458,16 @@ class CoreDataGameNightStore: GameNightStore { // Demo mode hook: not final, Dem
     }
 
     /// Fills open spots from the front of the waitlist and updates the night's status. Doesn't
-    /// save. Returns the usernames moved up.
+    /// save. Returns the usernames moved up. Stops at the start of the night: nobody should be
+    /// marked a no-show for a spot they were given mid-night. Staff can still add a waitlisted
+    /// player who is there.
     private func promoteFromWaitlist(_ night: GameNight, now: Date) -> [String] {
         guard night.status != GameNightStatus.cancelled.rawValue,
               night.status != GameNightStatus.completed.rawValue else { return [] }
+        if let start = night.startDate, now >= start {
+            updateStatus(night)
+            return []
+        }
         let active = activeRSVPs(of: night)
         let confirmed = active.filter { $0.status == RSVPStatus.confirmed.rawValue }.count
         let waitlist = active.filter { $0.status == RSVPStatus.waitlisted.rawValue }.sorted(by: Self.rosterOrder)

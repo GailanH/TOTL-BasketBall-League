@@ -20,7 +20,7 @@ struct SeasonHistoryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if rows.isEmpty {
-                    Text("No seasons yet.").foregroundColor(.secondary).padding(.top, 40)
+                    Text("No seasons yet.").foregroundColor(TOTLColor.textMuted).padding(.top, 40)
                         .frame(maxWidth: .infinity)
                 }
                 ForEach(rows) { row in
@@ -35,44 +35,52 @@ struct SeasonHistoryView: View {
             }
             .padding()
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .navigationTitle("Season History")
         .onAppear(perform: load)
     }
 
     private func card(_ row: Row) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(row.season.name ?? "Season").font(.headline)
-                if row.season.isActive {
-                    Text("Current").font(.caption).bold()
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.green.opacity(0.15)).foregroundColor(.green)
-                        .clipShape(Capsule())
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Text(row.season.name ?? "Season").font(TOTLFont.heading(26)).foregroundColor(TOTLColor.text)
+                if row.season.isActive { BrandTag(text: "Current", color: TOTLColor.positive) }
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundColor(TOTLColor.textMuted)
             }
-            Text(dates(row.season)).font(.caption).foregroundColor(.secondary)
+            Text(dates(row.season)).font(.footnote).foregroundColor(TOTLColor.textMuted)
             if let result = row.result {
                 Text(result.position > 0
-                     ? "Finished #\(result.position) of \(result.rankedPlayerCount) · \(result.finalRank ?? "") · \(result.finalRankPoints) RP"
-                     : "Finished \(result.finalRank ?? "") · \(result.finalRankPoints) RP\(result.wasInPlacement ? " (in placement)" : "")")
-                    .font(.subheadline)
+                     ? "Finished #\(result.position) of \(result.rankedPlayerCount)"
+                     : (result.wasInPlacement ? "Finished in placement" : "Not ranked"))
+                    .font(TOTLFont.heading(20)).foregroundColor(TOTLColor.text)
+                rankLine(result.finalRank ?? RankSystem.rankName(for: result.finalRankPoints), result.finalRankPoints)
             } else if row.season.isActive {
-                Text("Now \(RankSystem.rankName(for: player.rankPoints)) · \(player.rankPoints) RP").font(.subheadline)
+                rankLine(RankSystem.rankName(for: player.rankPoints), player.rankPoints)
             }
             if row.stats.games > 0 {
                 let avg = row.stats.averages
-                Text("\(row.stats.wins)–\(row.stats.losses) · MVP ×\(row.stats.mvps) · \(SeasonStats.format(avg.points)) PTS, \(SeasonStats.format(avg.rebounds)) REB, \(SeasonStats.format(avg.assists)) AST per game")
-                    .font(.caption).foregroundColor(.secondary)
+                StatStrip(items: [
+                    .init(label: "Record", value: "\(row.stats.wins)–\(row.stats.losses)"),
+                    .init(label: "MVP", value: "\(row.stats.mvps)"),
+                    .init(label: "PTS", value: SeasonStats.format(avg.points)),
+                    .init(label: "REB", value: SeasonStats.format(avg.rebounds)),
+                    .init(label: "AST", value: SeasonStats.format(avg.assists))
+                ])
             } else {
-                Text("No ranked games").font(.caption).foregroundColor(.secondary)
+                Text("No ranked games").font(.footnote).foregroundColor(TOTLColor.textMuted)
             }
         }
-        .padding()
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
+    }
+
+    private func rankLine(_ rank: String, _ points: Int64) -> some View {
+        HStack(spacing: 10) {
+            TierBadge(rankName: rank, size: 16)
+            Text("\(points) RP").font(TOTLFont.display(20, relativeTo: .title3)).foregroundColor(TOTLColor.text)
+        }
     }
 
     private func load() {
@@ -96,25 +104,27 @@ struct PastSeasonsView: View {
     ) private var seasons: FetchedResults<Season>
 
     var body: some View {
-        List {
+        BrandList {
             if seasons.isEmpty {
-                Text("No finished seasons yet.").foregroundColor(.secondary)
+                Text("No finished seasons yet.").foregroundColor(TOTLColor.textMuted)
             }
             ForEach(seasons, id: \.objectID) { season in
                 NavigationLink(value: DashboardRoute.seasonStandings(season: season)) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(season.name ?? "Season").font(.headline)
-                        Text(PastSeasonsView.dates(season)).font(.caption).foregroundColor(.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(season.name ?? "Season").font(TOTLFont.heading(24)).foregroundColor(TOTLColor.text)
+                        Text(PastSeasonsView.dates(season)).font(.footnote).foregroundColor(TOTLColor.textMuted)
                         if let champ = SeasonHistory.finalStandings(of: season).first(where: { $0.position == 1 }) {
-                            Label("Champion: \(champ.player?.username ?? "?")", systemImage: "trophy.fill")
-                                .font(.caption).foregroundColor(.orange)
+                            Label {
+                                Text("Champion: \(champ.player?.username ?? "?")").foregroundColor(TOTLColor.text)
+                            } icon: {
+                                Image(systemName: "medal.fill").foregroundColor(Podium.color(for: 1))
+                            }
+                            .font(.subheadline)
                         }
                     }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Past Seasons")
     }
 
@@ -131,42 +141,47 @@ struct SeasonStandingsView: View {
 
     var body: some View {
         let standings = SeasonHistory.finalStandings(of: season)
-        List {
-            Section(header: Text(PastSeasonsView.dates(season))) {
+        BrandList {
+            Section(header: BrandSectionHeader(PastSeasonsView.dates(season))) {
                 if standings.isEmpty {
-                    Text("No final standings were saved for this season.").foregroundColor(.secondary)
+                    Text("No final standings were saved for this season.").foregroundColor(TOTLColor.textMuted)
                 }
                 ForEach(standings, id: \.objectID) { result in
                     let stats = result.player.map { SeasonHistory.stats(of: $0, in: season) } ?? .empty
                     HStack(spacing: 12) {
-                        Text(result.position > 0 ? "#\(result.position)" : "–")
-                            .font(.headline)
-                            .foregroundColor(medal(result.position))
-                            .frame(width: 40, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(result.player?.username ?? "Former member").font(.body)
-                            Text("\(result.finalRank ?? "") · \(stats.wins)–\(stats.losses)\(result.wasInPlacement ? " · in placement" : "")")
-                                .font(.caption).foregroundColor(.secondary)
+                        placeView(result.position)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(result.player?.username ?? "Former member")
+                                .font(.body.weight(.semibold)).foregroundColor(TOTLColor.text)
+                            HStack(spacing: 8) {
+                                TierBadge(rankName: result.finalRank ?? RankSystem.rankName(for: result.finalRankPoints))
+                                Text("\(stats.wins)–\(stats.losses)\(result.wasInPlacement ? " · in placement" : "")")
+                                    .font(.footnote).foregroundColor(TOTLColor.textMuted)
+                            }
                         }
-                        Spacer()
-                        Text("\(result.finalRankPoints) RP").font(.subheadline).bold()
+                        Spacer(minLength: 4)
+                        Text("\(result.finalRankPoints)")
+                            .font(TOTLFont.display(20, relativeTo: .title3)).foregroundColor(TOTLColor.text)
+                            .accessibilityLabel("\(result.finalRankPoints) RP")
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("standing-\(result.player?.username ?? "")")
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("\(season.name ?? "Season") Final")
     }
 
-    private func medal(_ position: Int64) -> Color {
-        switch position {
-        case 1: return .yellow
-        case 2: return .gray
-        case 3: return .brown
-        default: return .primary
-        }
+    /// Places 1–3 on a medal-colored tile, the rest as plain numbers.
+    private func placeView(_ position: Int64) -> some View {
+        let medal = Podium.color(for: Int(position))
+        return Text(position > 0 ? "\(position)" : "–")
+            .font(TOTLFont.display(20, relativeTo: .title3))
+            .foregroundColor(medal == nil ? TOTLColor.textMuted : TOTLColor.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .frame(width: 36, height: 36)
+            .background(medal ?? .clear)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .accessibilityLabel(position > 0 ? "\(Podium.ordinal(Int(position))) place" : "Not placed")
     }
 }

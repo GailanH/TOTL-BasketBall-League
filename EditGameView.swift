@@ -19,39 +19,37 @@ struct EditGameView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 if let match = game.match {
                     Section {
                         Text("\(Team(rawValue: game.team ?? "")?.displayName ?? "Team ?") · \(game.won ? "Won" : "Lost")\(game.award.map { " · \($0)" } ?? "")")
                         Text("Saving re-scores all \(MatchRecorder.games(in: match).count) players in this game.")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(TOTLColor.textMuted)
                     }
                 }
 
-                Section(header: Text("Stats")) {
-                    TextField("Points", text: $points).keyboardType(.numberPad)
-                    TextField("Rebounds", text: $rebounds).keyboardType(.numberPad)
-                    TextField("Assists", text: $assists).keyboardType(.numberPad)
-                    TextField("Blocks", text: $blocks).keyboardType(.numberPad)
-                    TextField("Steals", text: $steals).keyboardType(.numberPad)
+                Section(header: BrandSectionHeader("Stats")) {
+                    statRow("Points", $points)
+                    statRow("Rebounds", $rebounds)
+                    statRow("Assists", $assists)
+                    statRow("Blocks", $blocks)
+                    statRow("Steals", $steals)
                 }
 
                 if let errorMessage {
                     Label(errorMessage, systemImage: "xmark.circle.fill")
-                        .foregroundColor(.red)
+                        .foregroundColor(TOTLColor.negative)
                 }
 
-                Button("Save Changes") { save() }
-                    .buttonStyle(.borderedProminent)
+                Button { save() } label: { BrandLabel("Save Changes") }
+                    .brandFormAction()
                     .disabled(!MatchRecorder.isEditable(game, in: viewContext))
             }
-            .scrollContentBackground(.hidden)
-            .background(Color("AppBackground").ignoresSafeArea())
             .navigationTitle("Edit Game")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { dismiss() }.brandToolbarButton()
                 }
             }
             .onAppear {
@@ -64,6 +62,18 @@ struct EditGameView: View {
                     errorMessage = MatchRecorder.RecordError.pastSeason.localizedDescription
                 }
             }
+        }
+    }
+
+    private func statRow(_ label: String, _ text: Binding<String>) -> some View {
+        HStack {
+            Text(label).foregroundColor(TOTLColor.text)
+            Spacer()
+            TextField(label, text: text, prompt: Text.brandPrompt("0"))
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .font(TOTLFont.display(20, relativeTo: .title3))
+                .frame(width: 80)
         }
     }
 

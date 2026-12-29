@@ -67,7 +67,7 @@ struct DemoGuideCard: View {
         if !session.hiddenGuides.contains(side) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text("Try this").brandHeading(22).accessibilityAddTraits(.isHeader)
+                    BrandHeading("Try this", size: 22)
                     Spacer()
                     Button { session.hiddenGuides.insert(side) } label: {
                         Image(systemName: "xmark")
