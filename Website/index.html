@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TOTL (Toe On The Line): ranked basketball in San Antonio</title>
+<meta name="claude:search" content="This is the prototype website for TOTL (Toe On The Line), a ranked basketball league for adults in San Antonio, with a game night schedule, a leaderboard, a ranking example and a waitlist form. All gyms, dates, players and results on it are invented sample data, and the form sends nothing.">
 <meta name="description" content="TOTL (Toe On The Line) is a ranked basketball league for adults in San Antonio. Everyone starts at the same line, and every game moves you on a 14-tier ladder. See game nights, the leaderboard and the waitlist.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
@@ -39,7 +40,7 @@
     --accent: #E2672A; --good: #6FCF8E; --bad: #FF8F78; --warn: #F0B84A;
     /* Lights off: the court is drawn in maple lines instead of painted in. */
     --floor: #211F1C; --board: #2F2A24; --shoe: #D8A86A; --tread: #211F1C;
-    --key: #141414; --band: #211F1C; --disc: #211F1C; --alert: #36322C; --alert-edge: #5A544B; --alert-ok: #F4EFE6;
+    --key: #141414; --band: #211F1C; --disc: #211F1C;
   }
 }
 
@@ -355,31 +356,60 @@ input[type=text], input[type=email], input[type=search], select {
 .phone-stage { position: relative; display: grid; place-items: center; padding-block: 28px; }
 /* Center court. */
 .phone-stage::before { content: ""; position: absolute; width: min(560px, 118%); aspect-ratio: 1; border-radius: 50%; background: var(--disc); border: 4px solid var(--maple); }
-.phone { --edge: #7D766C; position: relative; width: 296px; height: 610px; border-radius: 46px; border: 10px solid #0B0B0B; background: var(--bg); color: var(--text); overflow: hidden; font-family: var(--body); outline: 1.500px solid #7D766C; }
-.phone .screen { position: absolute; inset: 0; padding: 14px 16px 0; font-size: 13px; line-height: 1.35; }
-.ph-status { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; padding: 0 14px; }
+.phone-note { position: relative; margin-top: 14px; padding: 3px 10px; background: var(--bg); font: 600 1rem/1.3 var(--cond); }
+.phone { position: relative; width: 296px; height: 630px; border-radius: 46px; border: 10px solid #0B0B0B; background: var(--bg); color: var(--text); overflow: hidden; outline: 1.5px solid #7D766C; }
+.phone p, .phone dl { max-width: none; margin: 0; }
+.screen, .reveal { position: absolute; inset: 0; padding: 13px 13px 0; background: var(--bg); font-size: 11.5px; line-height: 1.4; }
+.ph-status { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; padding: 0 14px; }
 .ph-status svg { height: 11px; margin-top: 4px; }
-.ph-title { text-align: center; font-weight: 600; font-size: 14px; margin: 14px 0 16px; }
-.ph-hello { text-align: center; font-weight: 700; font-size: 22px; }
-.ph-sub { text-align: center; color: var(--muted); }
-.ph-rank { text-align: center; font-size: 15px; margin: 14px 0 20px; }
-.ph-rank .tier { font-size: 14px; }
-.ph-row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-.ph-row span { font-weight: 400; color: var(--accent); font-size: 13px; }
-.ph-night { border: 1px solid var(--rule); background: var(--card); border-radius: 10px; padding: 11px 10px; display: grid; grid-template-columns: 40px 1fr; gap: 8px; margin-bottom: 9px; }
-.ph-night b { display: block; text-align: center; font: 400 21px/1.1 var(--display); }
-.ph-night b small { display: block; font: 600 12px var(--cond); text-transform: uppercase; color: var(--accent); }
-.ph-tabs { position: absolute; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--rule); display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 10.500px; padding: 9px 6px 20px; color: var(--muted); }
-.ph-tabs svg { display: block; margin: 0 auto 3px; width: 22px; height: 22px; fill: currentColor; }
+.ph-mark { display: grid; place-items: center; margin: 5px 0 6px; }
+.ph-mark svg { width: auto; height: 32px; }
+.ph-eye { font: 600 11.5px/1.3 var(--cond); text-transform: uppercase; letter-spacing: .13em; color: var(--muted); }
+.ph-hello { font: 700 25px/1.2 var(--cond); margin-bottom: 9px !important; }
+.ph-card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 11px 12px; }
+.ph-between { display: flex; justify-content: space-between; align-items: center; }
+.phone .tier { font-size: 13px; }
+.ph-stand { align-items: baseline; font: 600 14px var(--cond); color: var(--muted); margin: 5px 0 7px !important; }
+.ph-stand b { font: 400 40px/1.1 var(--display); color: var(--text); } .ph-stand b.sm { font-size: 29px; }
+.ph-bar { height: 9px; border: 1px solid var(--edge); border-radius: 3px; background: var(--rule); overflow: hidden; }
+.ph-bar i { display: block; height: 100%; background: var(--tier); }
+.ph-go { margin-top: 6px !important; }
+.ph-up { font: 700 18px var(--cond); text-transform: uppercase; margin: 15px 0 8px !important; }
+.ph-up em { font: 600 13px var(--cond); text-transform: none; color: var(--accent); }
+.ph-next { border-top: 4px solid var(--orange); }
+.ph-in { font: 600 11px/1.2 var(--cond); text-transform: uppercase; letter-spacing: .06em; color: var(--good); border: 1px solid; border-radius: 3px; padding: 2px 5px; }
+.ph-later { margin-top: 9px; }
+.ph-day { font: 400 25px/1.35 var(--display); text-transform: uppercase; }
+.ph-time { font: 700 15px/1.4 var(--cond); }
+.ph-where { color: var(--muted); }
+.ph-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 8px; }
+.ph-btn { display: grid; place-items: center; min-height: 38px; border: 1.5px solid var(--rule); border-radius: 8px; background: none; color: var(--text); font: 600 14px/1 var(--cond); text-transform: uppercase; letter-spacing: .06em; }
+.ph-main { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+.ph-tabs { position: absolute; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--rule); display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font: 600 11.5px var(--cond); padding: 7px 6px 20px; color: var(--muted); }
+.ph-tabs svg { display: block; margin: 0 auto 2px; width: 22px; height: 22px; fill: currentColor; }
 .ph-tabs .on { color: var(--accent); }
-.ph-shade { position: absolute; inset: 0; background: rgb(0 0 0 / .42); display: grid; place-items: center; }
-.ph-alert { width: 224px; border-radius: 16px; background: var(--alert, var(--card)); border: 1px solid var(--alert-edge, transparent); text-align: center; overflow: hidden; }
-.ph-alert strong { display: block; font-size: 16px; padding: 18px 14px 2px; }
-.ph-alert p { font-size: 14px; padding: 0 14px 17px; }
-.ph-alert button { display: block; width: 100%; min-height: 46px; border: 0; border-top: 1px solid var(--alert-edge, var(--rule)); background: none; color: var(--alert-ok, var(--accent)); font: 600 16px var(--body); cursor: pointer; }
-.ph-alert button:focus-visible { outline-offset: -4px; }
-.ph-shade.pop { animation: shade .2s ease-out; } .ph-shade.pop .ph-alert { animation: pop .28s cubic-bezier(.2, .9, .3, 1.2); }
-@keyframes shade { from { opacity: 0; } } @keyframes pop { from { transform: scale(1.18); opacity: 0; } }
+
+.reveal { display: flex; flex-direction: column; text-align: center; padding: 13px 18px 26px; }
+.reveal > .ph-eye { margin-top: 42px !important; }
+.rv-out { font: 400 56px/1.15 var(--display); text-transform: uppercase; }
+.rv-score { font: 400 26px/1.3 var(--display); color: var(--muted); }
+.rv-mvp { font: 600 13px/1.2 var(--cond); letter-spacing: .06em; background: var(--orange); color: var(--ink); border-radius: 4px; padding: 3px 7px; vertical-align: .28em; margin-left: 4px; }
+.rv-stats { display: grid; grid-template-columns: repeat(5, 1fr); padding: 9px 4px; margin-top: 12px !important; }
+.rv-stats dd { font: 400 23px/1.25 var(--display); }
+.rv-stats dt { font: 600 11.5px/1.2 var(--cond); letter-spacing: .08em; color: var(--muted); }
+.rv-rp { font: 400 58px/1.1 var(--display); color: var(--good); margin-top: 24px !important; }
+.rv-tier { margin: 6px 0 10px !important; }
+.phone .rv-tier .tier { font-size: 19px; }
+.reveal .ph-bar { height: 13px; }
+.rv-foot { font: 600 13px var(--cond); margin-top: 6px !important; } .rv-foot span:last-child { color: var(--muted); }
+.rv-up { font: 700 21px/1.2 var(--cond); padding-top: 12px; visibility: hidden; }
+.settled .rv-up { visibility: visible; }
+.reveal .ph-main { width: 100%; min-height: 46px; margin-top: auto; font-size: 16px; cursor: pointer; }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -14px; width: 9px; height: 5px; animation: fall 2s linear forwards; }
+@keyframes fall { 85% { opacity: 1; } to { transform: translateY(640px) rotate(var(--spin)); opacity: 0; } }
+@keyframes tag { 50% { transform: scale(1.25); } }
+.settled .rv-tier .tier { animation: tag .45s ease-out; }
 @media (max-width: 820px) { .app-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Membership ---------- */
@@ -551,7 +581,7 @@ input[type=text], input[type=email], input[type=search], select {
     <div class="wrap app-grid">
       <div class="app-copy">
         <h2 id="app-title">Your rank, in your pocket</h2>
-        <p>Open the TOTL iPhone app after a game night and it tells you if you moved up. The app is also where you:</p>
+        <p>Open the TOTL iPhone app after a game night to see your result, your stats and what the game did to your rank. The app is also where you:</p>
         <ul class="plain">
           <li>RSVP, or hold a place on the waitlist when a night is full</li>
           <li>Get reminders 24 hours and 2 hours before tip-off, with the gym’s address</li>
@@ -562,6 +592,7 @@ input[type=text], input[type=email], input[type=search], select {
       </div>
       <div class="phone-stage">
         <div class="phone" id="phone"></div>
+        <p class="phone-note">Sample player and game</p>
       </div>
     </div>
   </section>
@@ -595,7 +626,7 @@ input[type=text], input[type=email], input[type=search], select {
       <details><summary>Do I need to be good?</summary><p>No. Everyone starts at zero RP as a Rookie, and your stats are only compared with your own tier. Teams are balanced by rank. If you don’t want a rank at all, choose Casual.</p></details>
       <details><summary>I have an Android phone. Can I play?</summary><p>Yes. The app is iPhone only for now, so use this website for the schedule and the leaderboard. We’re still working out how Android players will RSVP, and will say so here before the first game night.</p></details>
       <details><summary>What is the waiver?</summary><p>An agreement you accept before you play. It says basketball is a contact sport and injuries can happen, that you take part voluntarily and accept that risk, and that you release TOTL and the gyms from injury claims as far as the law allows. It also covers filming and the use of your name and stats. The wording is a draft until an attorney has reviewed it.</p></details>
-      <details><summary>What if I can’t make a night I signed up for?</summary><p>Cancel in the app any time before the start and the next person on the waitlist gets your spot. Three no-shows in a season means you sit out the next night. Arriving late doesn’t count as a no-show.</p></details>
+      <details><summary>What if I can’t make a night I signed up for?</summary><p>You can cancel an RSVP any time before the night starts. Do it in the app, and the next person on the waitlist gets your spot. Three no-shows in a season means you sit out the next night. Arriving late doesn’t count as a no-show.</p></details>
       <details><summary>Will games be filmed?</summary><p>Yes, the plan is to stream them on Twitch and YouTube with live box scores.</p></details>
     </div>
   </section>
@@ -1100,29 +1131,116 @@ function start(league) {
   });
   drawSeason();
 
-  // ---------- Phone: the app's Home tab with its rank alert (DashboardView.swift) ----------
+  startPhone(active, upcoming.filter((n) => n.status !== 'cancelled'), venueOf, spotsLeft);
+}
 
-  const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  const phoneNights = upcoming.filter((n) => n.status !== 'cancelled').slice(0, 3);
-  $('#phone').innerHTML = `<div class="screen" aria-hidden="true">
-      <div class="ph-status"><span>9:41</span><svg viewBox="0 0 26 12" width="26"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="19" height="8" rx="1.500" fill="currentColor"/><rect x="24" y="4" width="1.500" height="4" fill="currentColor"/></svg></div>
-      <p class="ph-title">Home</p>
+// ---------- Phone: the app's result reveal (ResultRevealView.swift) over its Home tab ----------
+
+function startPhone(season, [night, later], venueOf, spotsLeft) {
+  // An invented game, scored with the real rules.
+  const game = { stats: [13, 8, 7, 2, 4], score: '21–17', before: 430 };
+  const gain = rpChange({ stats: game.stats, tier: tierFor(game.before), won: true, best: true });
+  const after = game.before + gain;
+  const tier = tierFor(after);
+  const nextTier = (t) => TIERS[t.index + 1];
+  const progress = (rp) => { const t = tierFor(rp), n = nextTier(t); return n ? (rp - t.min) / (n.min - t.min) : 1; };
+  const toGo = (rp) => { const n = nextTier(tierFor(rp)); return n ? `${n.min - rp} RP to ${n.name}` : 'Top tier'; };
+  const place = season.standings.filter((p) => p.rankPoints > after).length + 1;
+  const played = new Date(Date.now() - 864e5).toISOString();
+
+  const icon = (d) => `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${d}"/></svg>`;
+  const status = '<div class="ph-status"><span>9:41</span><svg viewBox="0 0 26 12" width="26"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="19" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" fill="currentColor"/></svg></div>';
+  const nightCard = night ? `<div class="ph-card ph-next"><p class="ph-between"><span class="ph-eye">Next game night</span><span class="ph-in">You’re in</span></p>
+      <p class="ph-day">${fmt(night.startsAt, { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+      <p class="ph-time">${clock(night.startsAt)} – ${clock(night.endsAt)}</p>
+      <p class="ph-where">${esc(venueOf(night).name)} · ${esc(venueOf(night).address)}<br>${spotsLeft(night) ? `${spotsLeft(night)} of ${night.capacity} spots left` : `Full · ${night.waitlisted} waiting`}</p>
+      <p class="ph-btns"><span class="ph-btn ph-main">Directions</span><span class="ph-btn">Details</span></p></div>` : '';
+
+  $('#phone').innerHTML = `<div class="screen" role="img" aria-label="The app’s Home screen with sample data: ${tier.name}, ${after} RP, place ${place}, and the next game night">
+      ${status}
+      <div class="ph-mark">${$('.home-link svg').outerHTML}</div>
+      <p class="ph-eye">${esc(season.name)} · Competitive member</p>
       <p class="ph-hello">Welcome, demo_user!</p>
-      <p class="ph-sub">Competitive member · Player</p>
-      <p class="ph-rank">Rank: Gold II (451 RP)</p>
-      <p class="ph-row">Upcoming Game Nights <span>See all</span></p>
-      ${phoneNights.map((n) => `<div class="ph-night"><b><small>${fmt(n.startsAt, { month: 'short' })}</small>${fmt(n.startsAt, { day: 'numeric' })}</b><div><strong>${fmt(n.startsAt, { weekday: 'short' })} · ${timeRange(n)}</strong><br>${esc(venueOf(n).name)}<br><span style="color:var(--muted)">${spotsLeft(n) ? `${spotsLeft(n)} of ${n.capacity} spots left` : `Full · ${n.waitlisted} waiting`}</span></div></div>`).join('')}
-      <div class="ph-tabs"><span class="on">${icon('M12 3 2 12h3v8h5v-5h4v5h5v-8h3z')}Home</span><span>${icon('M7 2v2H4a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3V2h-2v2H9V2zM5 9h14v10H5z')}Nights</span><span>${icon('M7 3v2H3v3a4 4 0 0 0 4.500 4A5 5 0 0 0 11 14.900V18H8v3h8v-3h-3v-3.100A5 5 0 0 0 16.500 12 4 4 0 0 0 21 8V5h-4V3zM5 7h2v3a2 2 0 0 1-2-2zm12 0h2v1a2 2 0 0 1-2 2z')}Ranks</span><span>${icon('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7m0 9c3 0 5 1.200 6 2.800a8 8 0 0 1-12 0C7 16.200 9 15 12 15')}Profile</span></div>
+      <div class="ph-card"><p class="ph-between"><span class="ph-eye">Your standing</span>${badge(tier)}</p>
+        <p class="ph-between ph-stand"><span><b>#${place}</b> of ${season.standings.length + 1}</span><span><b class="sm">${after}</b> RP</span></p>
+        <div class="ph-bar t-${tier.metal}"><i style="width:${progress(after) * 100}%"></i></div>
+        <p class="ph-go">${toGo(after)}</p></div>
+      <p class="ph-between ph-up"><span>Upcoming game nights</span><em>See all</em></p>
+      ${nightCard}
+      ${later ? `<div class="ph-card ph-later"><p class="ph-time">${dayShort(later.startsAt)} · ${clock(later.startsAt)}</p><p class="ph-where">${esc(venueOf(later).name)}</p></div>` : ''}
+      <div class="ph-tabs"><span class="on">${icon('M12 3 2 12h3v8h5v-5h4v5h5v-8h3z')}Home</span><span>${icon('M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 5v9h14V9zm2 2h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 3h2v2H7zm4 0h2v2h-2z')}Nights</span><span>${icon('M7 3v2H3v3a4 4 0 0 0 4.500 4A5 5 0 0 0 11 14.900V18H8v3h8v-3h-3v-3.100A5 5 0 0 0 16.500 12 4 4 0 0 0 21 8V5h-4V3zM5 7h2v3a2 2 0 0 1-2-2zm12 0h2v1a2 2 0 0 1-2 2z')}Ranks</span><span>${icon('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7m0 9c3 0 5 1.200 6 2.800a8 8 0 0 1-12 0C7 16.200 9 15 12 15')}Profile</span></div>
     </div>
-    <div class="ph-shade" id="ph-shade" role="group" aria-label="The app’s rank alert"><div class="ph-alert"><strong>Rank Update</strong><p>Promoted to Gold II!</p><button type="button" id="ph-ok">OK</button></div></div>`;
-  $('#ph-ok').addEventListener('click', () => { $('#ph-shade').hidden = true; $('#replay').focus({ preventScroll: true }); });
+    <div class="reveal" id="reveal" role="group" aria-label="The app’s result screen, sample game">
+      <div aria-hidden="true">${status}</div>
+      <p class="ph-eye">Ranked game · ${fmt(played, { month: 'short', day: 'numeric' })}</p>
+      <p class="rv-out">Win</p>
+      <p class="rv-score">${game.score} <span class="rv-mvp">MVP</span></p>
+      <dl class="ph-card rv-stats">${STATS.map((s, i) => `<div><dd>${game.stats[i]}</dd><dt>${s.short}</dt></div>`).join('')}</dl>
+      <p class="sr">${signed(gain)} RP. Ranked up to ${tier.name}, ${after} RP.</p>
+      <div class="rv-meter" aria-hidden="true"><p class="rv-rp"></p><p class="rv-tier"></p><div class="ph-bar"><i></i></div><p class="ph-between rv-foot"><span></span><span></span></p><p class="rv-up">Ranked up to ${tier.name}</p></div>
+      <button type="button" class="ph-btn ph-main" id="ph-continue">Continue</button>
+      <div class="confetti" aria-hidden="true"></div>
+    </div>`;
+
+  const reveal = $('#reveal');
+  const bar = $('.ph-bar', reveal);
+  const [footNow, footNext] = $$('.rv-foot span', reveal);
+  let frame = 0;
+  function meter(value) {
+    const rp = Math.round(value), t = tierFor(rp);
+    $('.rv-rp', reveal).textContent = `${rp === game.before ? '+0' : signed(rp - game.before)} RP`;
+    $('.rv-tier', reveal).innerHTML = badge(t);
+    bar.className = `ph-bar t-${t.metal}`;
+    bar.firstChild.style.width = `${progress(rp) * 100}%`;
+    footNow.textContent = `${rp} RP`;
+    footNext.textContent = toGo(rp);
+  }
+  function settle() {
+    meter(after);
+    reveal.classList.add('settled');
+    if (calm()) return;
+    const colors = ['var(--tier)', 'var(--orange)', 'var(--maple)', 'var(--good)', 'var(--muted)'];
+    const box = $('.confetti', reveal);
+    box.className = `confetti t-${tier.metal}`;
+    box.innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};--spin:${Math.round(Math.random() * 900 - 450)}deg;animation-delay:${(Math.random() * 0.6).toFixed(2)}s;animation-duration:${(1.6 + Math.random()).toFixed(2)}s"></i>`).join('');
+  }
+  // Same timing as the app: half a second, then 1.6 seconds of counting. Reduced motion goes
+  // straight to the result.
+  function play() {
+    cancelAnimationFrame(frame);
+    reveal.hidden = false;
+    reveal.classList.remove('settled');
+    $('.confetti', reveal).innerHTML = '';
+    if (calm()) { settle(); return; }
+    meter(game.before);
+    let began;
+    const tick = (now) => {
+      began ??= now;
+      const t = clamp((now - began - 500) / 1600, 0, 1);
+      if (t === 1) { settle(); return; }
+      meter(game.before + gain * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  meter(game.before);
+  if (calm() || !('IntersectionObserver' in window)) settle();
+  else {
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); play(); }
+    }, { threshold: 0.6 });
+    seen.observe($('#phone'));
+  }
+  $('#ph-continue').addEventListener('click', () => {
+    cancelAnimationFrame(frame);
+    reveal.hidden = true;
+    $('#replay').focus({ preventScroll: true });
+  });
   $('#replay').addEventListener('click', () => {
-    const shade = $('#ph-shade');
-    shade.hidden = true;
-    void shade.offsetWidth; // restart the animation
-    shade.hidden = false;
-    shade.classList.add('pop');
-    if (shade.getBoundingClientRect().bottom > innerHeight) shade.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+    const { top, bottom } = $('#phone').getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) $('#phone').scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+    play();
   });
 }
 

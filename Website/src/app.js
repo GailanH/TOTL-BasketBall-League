@@ -197,29 +197,116 @@ function start(league) {
   });
   drawSeason();
 
-  // ---------- Phone: the app's Home tab with its rank alert (DashboardView.swift) ----------
+  startPhone(active, upcoming.filter((n) => n.status !== 'cancelled'), venueOf, spotsLeft);
+}
 
-  const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  const phoneNights = upcoming.filter((n) => n.status !== 'cancelled').slice(0, 3);
-  $('#phone').innerHTML = `<div class="screen" aria-hidden="true">
-      <div class="ph-status"><span>9:41</span><svg viewBox="0 0 26 12" width="26"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="19" height="8" rx="1.500" fill="currentColor"/><rect x="24" y="4" width="1.500" height="4" fill="currentColor"/></svg></div>
-      <p class="ph-title">Home</p>
+// ---------- Phone: the app's result reveal (ResultRevealView.swift) over its Home tab ----------
+
+function startPhone(season, [night, later], venueOf, spotsLeft) {
+  // An invented game, scored with the real rules.
+  const game = { stats: [13, 8, 7, 2, 4], score: '21–17', before: 430 };
+  const gain = rpChange({ stats: game.stats, tier: tierFor(game.before), won: true, best: true });
+  const after = game.before + gain;
+  const tier = tierFor(after);
+  const nextTier = (t) => TIERS[t.index + 1];
+  const progress = (rp) => { const t = tierFor(rp), n = nextTier(t); return n ? (rp - t.min) / (n.min - t.min) : 1; };
+  const toGo = (rp) => { const n = nextTier(tierFor(rp)); return n ? `${n.min - rp} RP to ${n.name}` : 'Top tier'; };
+  const place = season.standings.filter((p) => p.rankPoints > after).length + 1;
+  const played = new Date(Date.now() - 864e5).toISOString();
+
+  const icon = (d) => `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${d}"/></svg>`;
+  const status = '<div class="ph-status"><span>9:41</span><svg viewBox="0 0 26 12" width="26"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="19" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" fill="currentColor"/></svg></div>';
+  const nightCard = night ? `<div class="ph-card ph-next"><p class="ph-between"><span class="ph-eye">Next game night</span><span class="ph-in">You’re in</span></p>
+      <p class="ph-day">${fmt(night.startsAt, { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+      <p class="ph-time">${clock(night.startsAt)} – ${clock(night.endsAt)}</p>
+      <p class="ph-where">${esc(venueOf(night).name)} · ${esc(venueOf(night).address)}<br>${spotsLeft(night) ? `${spotsLeft(night)} of ${night.capacity} spots left` : `Full · ${night.waitlisted} waiting`}</p>
+      <p class="ph-btns"><span class="ph-btn ph-main">Directions</span><span class="ph-btn">Details</span></p></div>` : '';
+
+  $('#phone').innerHTML = `<div class="screen" role="img" aria-label="The app’s Home screen with sample data: ${tier.name}, ${after} RP, place ${place}, and the next game night">
+      ${status}
+      <div class="ph-mark">${$('.home-link svg').outerHTML}</div>
+      <p class="ph-eye">${esc(season.name)} · Competitive member</p>
       <p class="ph-hello">Welcome, demo_user!</p>
-      <p class="ph-sub">Competitive member · Player</p>
-      <p class="ph-rank">Rank: Gold II (451 RP)</p>
-      <p class="ph-row">Upcoming Game Nights <span>See all</span></p>
-      ${phoneNights.map((n) => `<div class="ph-night"><b><small>${fmt(n.startsAt, { month: 'short' })}</small>${fmt(n.startsAt, { day: 'numeric' })}</b><div><strong>${fmt(n.startsAt, { weekday: 'short' })} · ${timeRange(n)}</strong><br>${esc(venueOf(n).name)}<br><span style="color:var(--muted)">${spotsLeft(n) ? `${spotsLeft(n)} of ${n.capacity} spots left` : `Full · ${n.waitlisted} waiting`}</span></div></div>`).join('')}
-      <div class="ph-tabs"><span class="on">${icon('M12 3 2 12h3v8h5v-5h4v5h5v-8h3z')}Home</span><span>${icon('M7 2v2H4a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3V2h-2v2H9V2zM5 9h14v10H5z')}Nights</span><span>${icon('M7 3v2H3v3a4 4 0 0 0 4.500 4A5 5 0 0 0 11 14.900V18H8v3h8v-3h-3v-3.100A5 5 0 0 0 16.500 12 4 4 0 0 0 21 8V5h-4V3zM5 7h2v3a2 2 0 0 1-2-2zm12 0h2v1a2 2 0 0 1-2 2z')}Ranks</span><span>${icon('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7m0 9c3 0 5 1.200 6 2.800a8 8 0 0 1-12 0C7 16.200 9 15 12 15')}Profile</span></div>
+      <div class="ph-card"><p class="ph-between"><span class="ph-eye">Your standing</span>${badge(tier)}</p>
+        <p class="ph-between ph-stand"><span><b>#${place}</b> of ${season.standings.length + 1}</span><span><b class="sm">${after}</b> RP</span></p>
+        <div class="ph-bar t-${tier.metal}"><i style="width:${progress(after) * 100}%"></i></div>
+        <p class="ph-go">${toGo(after)}</p></div>
+      <p class="ph-between ph-up"><span>Upcoming game nights</span><em>See all</em></p>
+      ${nightCard}
+      ${later ? `<div class="ph-card ph-later"><p class="ph-time">${dayShort(later.startsAt)} · ${clock(later.startsAt)}</p><p class="ph-where">${esc(venueOf(later).name)}</p></div>` : ''}
+      <div class="ph-tabs"><span class="on">${icon('M12 3 2 12h3v8h5v-5h4v5h5v-8h3z')}Home</span><span>${icon('M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 5v9h14V9zm2 2h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 3h2v2H7zm4 0h2v2h-2z')}Nights</span><span>${icon('M7 3v2H3v3a4 4 0 0 0 4.500 4A5 5 0 0 0 11 14.900V18H8v3h8v-3h-3v-3.100A5 5 0 0 0 16.500 12 4 4 0 0 0 21 8V5h-4V3zM5 7h2v3a2 2 0 0 1-2-2zm12 0h2v1a2 2 0 0 1-2 2z')}Ranks</span><span>${icon('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7m0 9c3 0 5 1.200 6 2.800a8 8 0 0 1-12 0C7 16.200 9 15 12 15')}Profile</span></div>
     </div>
-    <div class="ph-shade" id="ph-shade" role="group" aria-label="The app’s rank alert"><div class="ph-alert"><strong>Rank Update</strong><p>Promoted to Gold II!</p><button type="button" id="ph-ok">OK</button></div></div>`;
-  $('#ph-ok').addEventListener('click', () => { $('#ph-shade').hidden = true; $('#replay').focus({ preventScroll: true }); });
+    <div class="reveal" id="reveal" role="group" aria-label="The app’s result screen, sample game">
+      <div aria-hidden="true">${status}</div>
+      <p class="ph-eye">Ranked game · ${fmt(played, { month: 'short', day: 'numeric' })}</p>
+      <p class="rv-out">Win</p>
+      <p class="rv-score">${game.score} <span class="rv-mvp">MVP</span></p>
+      <dl class="ph-card rv-stats">${STATS.map((s, i) => `<div><dd>${game.stats[i]}</dd><dt>${s.short}</dt></div>`).join('')}</dl>
+      <p class="sr">${signed(gain)} RP. Ranked up to ${tier.name}, ${after} RP.</p>
+      <div class="rv-meter" aria-hidden="true"><p class="rv-rp"></p><p class="rv-tier"></p><div class="ph-bar"><i></i></div><p class="ph-between rv-foot"><span></span><span></span></p><p class="rv-up">Ranked up to ${tier.name}</p></div>
+      <button type="button" class="ph-btn ph-main" id="ph-continue">Continue</button>
+      <div class="confetti" aria-hidden="true"></div>
+    </div>`;
+
+  const reveal = $('#reveal');
+  const bar = $('.ph-bar', reveal);
+  const [footNow, footNext] = $$('.rv-foot span', reveal);
+  let frame = 0;
+  function meter(value) {
+    const rp = Math.round(value), t = tierFor(rp);
+    $('.rv-rp', reveal).textContent = `${rp === game.before ? '+0' : signed(rp - game.before)} RP`;
+    $('.rv-tier', reveal).innerHTML = badge(t);
+    bar.className = `ph-bar t-${t.metal}`;
+    bar.firstChild.style.width = `${progress(rp) * 100}%`;
+    footNow.textContent = `${rp} RP`;
+    footNext.textContent = toGo(rp);
+  }
+  function settle() {
+    meter(after);
+    reveal.classList.add('settled');
+    if (calm()) return;
+    const colors = ['var(--tier)', 'var(--orange)', 'var(--maple)', 'var(--good)', 'var(--muted)'];
+    const box = $('.confetti', reveal);
+    box.className = `confetti t-${tier.metal}`;
+    box.innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};--spin:${Math.round(Math.random() * 900 - 450)}deg;animation-delay:${(Math.random() * 0.6).toFixed(2)}s;animation-duration:${(1.6 + Math.random()).toFixed(2)}s"></i>`).join('');
+  }
+  // Same timing as the app: half a second, then 1.6 seconds of counting. Reduced motion goes
+  // straight to the result.
+  function play() {
+    cancelAnimationFrame(frame);
+    reveal.hidden = false;
+    reveal.classList.remove('settled');
+    $('.confetti', reveal).innerHTML = '';
+    if (calm()) { settle(); return; }
+    meter(game.before);
+    let began;
+    const tick = (now) => {
+      began ??= now;
+      const t = clamp((now - began - 500) / 1600, 0, 1);
+      if (t === 1) { settle(); return; }
+      meter(game.before + gain * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  meter(game.before);
+  if (calm() || !('IntersectionObserver' in window)) settle();
+  else {
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); play(); }
+    }, { threshold: 0.6 });
+    seen.observe($('#phone'));
+  }
+  $('#ph-continue').addEventListener('click', () => {
+    cancelAnimationFrame(frame);
+    reveal.hidden = true;
+    $('#replay').focus({ preventScroll: true });
+  });
   $('#replay').addEventListener('click', () => {
-    const shade = $('#ph-shade');
-    shade.hidden = true;
-    void shade.offsetWidth; // restart the animation
-    shade.hidden = false;
-    shade.classList.add('pop');
-    if (shade.getBoundingClientRect().bottom > innerHeight) shade.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+    const { top, bottom } = $('#phone').getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) $('#phone').scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+    play();
   });
 }
 

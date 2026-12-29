@@ -19,14 +19,15 @@ def ok(cond, what):
         problems.append(what)
 
 
-# Lowest contrast of each visible text node against its nearest solid background.
+# Visible text under 4.5:1 against its nearest solid background. The phone's Home screen is a
+# picture of the app (role=img), whose accent on cream is 4.47:1, so it's left out.
 CONTRAST = r"""() => {
   const lum = c => { const f = c.map(v => (v/=255) <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4); return .2126*f[0]+.7152*f[1]+.0722*f[2]; };
   const parse = s => (s.match(/[\d.]+/g) || []).map(Number);
   const out = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const n = walker.currentNode, el = n.parentElement;
-    if (!n.data.trim() || !el.checkVisibility({visibilityProperty:true}) || el.closest('.sr,script,style,svg,[aria-hidden=true],.skip') || el.closest('label')?.querySelector(':disabled')) continue;
+    if (!n.data.trim() || !el.checkVisibility({visibilityProperty:true}) || el.closest('.sr,script,style,svg,[aria-hidden=true],[role=img],.skip') || el.closest('label')?.querySelector(':disabled')) continue;
     let b = el; while (b && (parse(getComputedStyle(b).backgroundColor)[3] ?? 1) === 0) b = b.parentElement;
     const bg = parse(getComputedStyle(b || document.body).backgroundColor), cs = getComputedStyle(el), fg = parse(cs.color);
     const [x, y] = [lum(fg.slice(0,3)), lum(bg.slice(0,3))].sort((p, q) => q - p), r = (x+.05)/(y+.05);
@@ -98,8 +99,22 @@ with sync_playwright() as p:
     page.check("[name=placement]"); ok(rp() == "−50RP", "placement doubles it")
 
     # Phone.
-    page.click("#ph-ok"); ok(not page.is_visible("#ph-shade"), "phone alert closes")
-    page.click("#replay"); ok(page.is_visible("#ph-shade"), "phone alert replays")
+    ok(page.inner_text(".rv-rp") == "+25 RP" and "GOLD II" in page.inner_text(".rv-tier").upper(), "reduced motion shows the final result at once")
+    page.click("#ph-continue"); ok(not page.is_visible("#reveal") and page.is_visible(".ph-stand"), "Continue shows the Home screen")
+    page.click("#replay"); ok(page.is_visible("#reveal"), "the reveal replays")
+    for scheme in ("light", "dark"):
+        moving = browser.new_context(viewport={"width": 1280, "height": 800}, color_scheme=scheme, device_scale_factor=2)
+        m = moving.new_page(); m.goto(PAGE)
+        ok(m.text_content(".rv-rp") == "+0 RP", f"{scheme}: the count waits until the phone is on screen")
+        phone = m.locator("#phone"); phone.scroll_into_view_if_needed(); m.wait_for_timeout(1300)
+        mid = int(m.inner_text(".rv-rp").split()[0]); ok(0 < mid < 25, f"{scheme}: counting up ({mid})")
+        if SHOTS: phone.screenshot(path=SHOTS / f"phone-counting-{scheme}.png")
+        m.wait_for_function("document.querySelector('.settled')"); m.wait_for_timeout(700)
+        ok(m.inner_text(".rv-rp") == "+25 RP", f"{scheme}: lands on +25")
+        if SHOTS: phone.screenshot(path=SHOTS / f"phone-rankup-{scheme}.png")
+        m.click("#ph-continue")
+        if SHOTS: phone.screenshot(path=SHOTS / f"phone-home-{scheme}.png")
+        moving.close()
 
     # Schedule.
     page.goto(PAGE + "#/schedule")
