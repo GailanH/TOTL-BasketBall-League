@@ -67,7 +67,7 @@ jobs:
             -scheme Project_Comp_B \
             -destination "id=$SIM_ID" \
             -resultBundlePath TestResults.xcresult \
-            -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXZombies -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXDirect -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXDirectNoWindow -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXNoGuide -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXNoSeason -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXNoStats -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXNoChanges -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXBare -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXOverview -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXReal \
+            -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXVerbatim -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXRealLongReset -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXRealLongResetVerbatim -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXRealShortReset -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXRealLong -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXHomeSwitch -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXZombies \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
 
       # Publish UI-test screenshots to the `ui-screenshots` branch (even when tests fail, which
@@ -98,6 +98,7 @@ jobs:
           grep -E "Test Case .* (passed|failed)|XCTAssert|error:" build.log | sort -u > "$OUT/repo/RESULTS.txt" || true
           # If the app crashed during a test, its crash report says where.
           cp ~/Library/Logs/DiagnosticReports/Project_Comp_B*.ips "$OUT/repo/" 2>/dev/null || true
+          xcrun simctl boot "$SIM_ID" || true; xcrun simctl bootstatus "$SIM_ID" || true
           xcrun simctl spawn "$SIM_ID" log show --last 20m --style compact --predicate 'process == "Project_Comp_B" AND (eventMessage CONTAINS "deallocated" OR eventMessage CONTAINS "ombie")' > "$OUT/repo/zombies.txt" 2>&1 || true
           cd "$OUT/repo"
           git init -q -b "$SHOTS"

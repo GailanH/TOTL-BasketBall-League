@@ -36,7 +36,8 @@ struct RankHistoryTimelineView: View {
                     if !seasonName.isEmpty {
                         BrandEyebrow(isPastSeason ? "\(seasonName) · Finished" : "\(seasonName) · Current")
                     }
-                    Text("\(player.username ?? "Player")'s Rank Journey")
+                    (ProcessInfo.processInfo.arguments.contains("-xVerbatim") ? Text(verbatim: "\(player.username ?? "Player")'s Rank Journey")
+                        : Text("\(player.username ?? "Player")'s Rank Journey"))
                         .font(TOTLFont.heading(30, relativeTo: .title)).foregroundColor(TOTLColor.text)
                         .accessibilityAddTraits(.isHeader)
                 }

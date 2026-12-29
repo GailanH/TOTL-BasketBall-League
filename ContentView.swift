@@ -33,6 +33,12 @@ struct ContentView: View {
             didAttemptRestore = true
             #if DEBUG // DebugTools: UI-test / demo launch arguments. Not in release builds.
             if let testPlayer = DemoData.prepareLaunch(in: viewContext) {
+                if ProcessInfo.processInfo.arguments.contains("-xReset") {
+                    let id = testPlayer.objectID
+                    viewContext.reset()
+                    loggedInPlayer = try? viewContext.existingObject(with: id) as? Player
+                    return
+                }
                 loggedInPlayer = testPlayer
                 return
             }

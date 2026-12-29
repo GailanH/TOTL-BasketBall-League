@@ -693,14 +693,21 @@ extension LeagueFlowUITests {
             XCTAssertTrue(app.buttons["Rank Timeline"].waitForExistence(timeout: 5))
         }
     }
+    func testXVerbatim() { probe(["-xVerbatim"]) }
+    func testXRealLongReset() { probe(["-loadSampleLeague", "-loginAs", "rookie_jen", "-xReset"], real: true) }
+    func testXRealLongResetVerbatim() { probe(["-loadSampleLeague", "-loginAs", "rookie_jen", "-xReset", "-xVerbatim"], real: true) }
+    func testXRealShortReset() { probe(["-loadSampleLeague", "-loginAs", "jaylen_w", "-xReset"], real: true) }
+    func testXRealLong() { probe(["-loadSampleLeague", "-loginAs", "rookie_jen"], real: true) }
+    func testXHomeSwitch() {
+        launch(["-xVerbatim"])
+        tap(app.buttons["enterDemo"])
+        app.buttons["demoPlayer"].tap()
+        for _ in 0..<4 {
+            XCTAssertTrue(app.staticTexts["Welcome, demo_jordan!"].waitForExistence(timeout: 20) || app.staticTexts["Welcome, demo_coach!"].exists)
+            app.buttons["demoSwitchSide"].tap()
+            sleep(3)
+            XCTAssertEqual(app.state, .runningForeground)
+        }
+    }
     func testXZombies() { probe([], zombies: true) }
-    func testXDirect() { probe(["-xDirect"]) }
-    func testXDirectNoWindow() { probe(["-xDirect", "-xNoWindow"]) }
-    func testXNoGuide() { probe(["-xNoGuide"]) }
-    func testXNoSeason() { probe(["-xNoSeason"]) }
-    func testXNoStats() { probe(["-xNoStats"]) }
-    func testXNoChanges() { probe(["-xNoChanges"]) }
-    func testXBare() { probe(["-xNoSeason", "-xNoStats", "-xNoChanges", "-xNoHistory"]) }
-    func testXOverview() { probe([], detail: true) }
-    func testXReal() { probe(["-loadSampleLeague", "-loginAs", "jaylen_w"], real: true) }
 }
