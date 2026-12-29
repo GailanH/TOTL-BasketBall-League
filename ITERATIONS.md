@@ -14,6 +14,22 @@ Open: what's left / next step
 
 ---
 
+## Iteration 27: 2026-12-28: Campaign-ready prototype
+Track: Both
+Changed:
+- **Brand in the app:** `Brand/` (theme, Anton + Barlow Condensed, components), logo, icon, launch screen, every screen in light and dark, a new Home (standing, next night, last game, season record). A test checks text contrast.
+- **Live scorekeeper** (`LiveScoring/`): tap a player, then a stat; undo; saved after every event and resumable; box score review; records through `MatchRecorder`. Optional projected RP. Encodes the stream overlay's feed (no networking yet).
+- **Result reveal** (`Results/`): staff see everyone's RP after a game; players see their own once on next open ("+28 RP, Silver II"), with replay from Home.
+- **Demo league** (`Demo/`, ships in release builds, not built on DebugTools): from the login screen, no account. Climb as a player or run a night as staff, both on one invented league kept in memory and labelled as sample data.
+- **Rule fixes** found while porting the rules to the backend: re-saving an old game could create RP for a player who had since hit 0; confirmed players could cancel after the start and dodge a no-show; the waitlist moved up mid-night; closing nights out of order could erase attendance; nights stayed in the wrong season; leaving Competitive kept your spots.
+- **Crash fix:** Core Data's `RankChange.newRank` starts with "new", which Swift treats as an ownership rule, so reading it could crash the Rank Timeline. Read `RankChange.rank` instead; a test guards new fields.
+- **Backend design** (`supabase/`): schema, server-side rules, row-level security, notification outbox, 1,905 local checks (`supabase/test.sh`). Never run on a real Supabase project; the app isn't connected.
+- **Website** (`Website/`): clickable league site with sample data, and a campaign launch version that leaves out invented players and refuses a release build until every placeholder is filled.
+- **Wireframes** updated: 16 app screens (player and staff rows) plus the site, in the brand.
+- CI: `agent/**` branches build with their own screenshots; generated project comes from main only.
+Decided (Gailan): the app follows the phone's light/dark setting; backend designed and tested here only; demo offers both player and staff; launch goal is a website that links to the fundraiser.
+Open: campaign link, contact email, goal and budget split, founder bio, what happens if the goal isn't met, tax answer and privacy note; waitlist storage; backend choices in `supabase/APP_INTEGRATION.md`; attorney waiver text; Apple Developer account.
+
 ## Iteration 26: 2026-12-23: Robustness pass: accounts, reminders, TestFlight readiness
 Track: App
 Changed:
