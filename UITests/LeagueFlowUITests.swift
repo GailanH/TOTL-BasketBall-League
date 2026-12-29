@@ -756,6 +756,18 @@ final class LeagueFlowUITests: XCTestCase {
 
 extension LeagueFlowUITests {
 
+    /// The demo's screens sit in a window of their own, below the demo bar. XCUITest can call
+    /// that window's back button "not hittable" even though it's in plain view, so this sends a
+    /// real touch at its middle. If something did cover it, the next step in the test fails.
+    private func goBackInDemo(file: StaticString = #filePath, line: UInt = #line) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "No back button", file: file, line: line)
+        let bar = app.buttons["exitDemo"]
+        XCTAssertGreaterThanOrEqual(back.frame.midY, bar.frame.maxY, "The demo bar covers the back button", file: file, line: line)
+        back.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+    }
+
     /// From the login screen with no account: RSVP as the player, find that RSVP as staff,
     /// record a game with the player in it, and leave.
     func testDemoLeagueBothSides() {
@@ -779,12 +791,12 @@ extension LeagueFlowUITests {
         tap(app.buttons["demoStep-journey"])
         XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
         snap("demo/player-journey")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        goBackInDemo()
 
         // Again: closing the timeline used to crash for a player who had been Silver III.
         tap(app.buttons["demoStep-journey"])
         XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        goBackInDemo()
         sleep(2)
         XCTAssertEqual(app.state, .runningForeground, "Closing the rank timeline crashed the app")
 
@@ -793,7 +805,7 @@ extension LeagueFlowUITests {
         XCTAssertTrue(app.descendants(matching: .any)["rsvpState"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1), "The demo must not ask for notifications")
         snap("demo/player-rsvp")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        goBackInDemo()
         XCTAssertTrue(app.buttons["demoStep-rsvp"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons["demoStep-rsvp"].value as? String, "Done")
 
