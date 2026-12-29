@@ -1,6 +1,6 @@
 import Foundation
 
-enum Team: String, CaseIterable, Identifiable {
+enum Team: String, CaseIterable, Identifiable, Codable {
     case a = "A"
     case b = "B"
     var id: String { rawValue }

@@ -47,6 +47,8 @@ struct AddGameView: View {
     @State private var message = ""
     @State private var messageIsError = false
     @State private var resultAlert: CSVImportAlert? = nil
+    @State private var gameResult: GameResult?
+    @State private var liveRequest: LiveScoringRequest?
 
     @State private var showFileImporter = false
     @State private var csvSummary = ""
@@ -73,6 +75,21 @@ struct AddGameView: View {
                         }
                     }
                     addPlayerButton(for: team)
+                }
+            }
+
+            if hasBothTeams {
+                Section {
+                    Button {
+                        liveRequest = LiveScoringRequest(kind: .new(teamA: usernames(.a), teamB: usernames(.b), nightID: linkedNight?.id))
+                    } label: {
+                        Label("Score It Live", systemImage: "hand.tap")
+                            .font(TOTLFont.heading(20)).foregroundColor(TOTLColor.accent)
+                    }
+                    // Stays in place once typing starts: removing it would move the fields being typed in.
+                    .disabled(!canScoreLive)
+                    .opacity(canScoreLive ? 1 : 0.4)
+                    .accessibilityIdentifier("scoreLive")
                 }
             }
 
@@ -111,11 +128,13 @@ struct AddGameView: View {
             }
         }
         .alert(item: $resultAlert) { alert in
-            Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text("OK")) {
-                // From a roster: back to the roster for the next game.
-                if prefill != nil && !messageIsError && drafts.isEmpty { dismiss() }
-            })
+            Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text("OK")))
         }
+        // From a roster: back to the roster for the next game.
+        .fullScreenCover(item: $gameResult, onDismiss: returnToRoster) { result in
+            GameResultView(result: result) { gameResult = nil }
+        }
+        .liveScorer($liveRequest, onRecorded: { drafts = [] }, onDismiss: returnToRoster)
         .onAppear(perform: applyPrefill)
         .sheet(item: $pickingTeam) { team in
             PlayerPickerSheet(team: team, players: availablePlayers) { player in
@@ -219,37 +238,33 @@ struct AddGameView: View {
         }
 
         do {
-            let results = try MatchRecorder.record(entries, winner: winner, gameNightID: linkedNight?.id,
-                                                   in: viewContext)
-            try viewContext.save()
+            gameResult = try GameSubmission.submit(entries, winner: winner, gameNightID: linkedNight?.id, in: viewContext)
             messageIsError = false
             message = "Game recorded."
-            resultAlert = CSVImportAlert(title: "\(winner.displayName) Wins", message: Self.summary(of: results))
             drafts = []
         } catch {
-            viewContext.rollback()
             show(error: error.localizedDescription)
         }
+    }
+
+    private var hasBothTeams: Bool { !usernames(.a).isEmpty && !usernames(.b).isEmpty }
+
+    /// Nothing typed yet, so switching to live scoring loses nothing.
+    private var canScoreLive: Bool {
+        drafts.allSatisfy { ($0.points + $0.rebounds + $0.assists + $0.blocks + $0.steals).isEmpty }
+    }
+
+    private func usernames(_ team: Team) -> [String] {
+        drafts.filter { $0.team == team }.compactMap(\.player.username)
+    }
+
+    private func returnToRoster() {
+        if prefill != nil && drafts.isEmpty { dismiss() }
     }
 
     private func show(error: String) {
         messageIsError = true
         message = error
-    }
-
-    static func summary(of results: [MatchRecorder.PlayerResult]) -> String {
-        let bonus = results.map(\.underdogBonus).max() ?? 0
-        let underdogNote = bonus > 0 ? "Underdog win! Each winner got +\(bonus) RP extra.\n\n" : ""
-        return underdogNote + results
-            .sorted { ($0.won ? 0 : 1, -$0.rpDelta) < ($1.won ? 0 : 1, -$1.rpDelta) }
-            .map { result in
-                var line = "\(result.player.username ?? "?")"
-                if let award = result.award { line += " (\(award.rawValue))" }
-                line += ": \(result.rpDelta >= 0 ? "+" : "")\(result.rpDelta) RP"
-                if result.rankChanged { line += ", now \(result.newRank)" }
-                return line
-            }
-            .joined(separator: "\n")
     }
 
     // MARK: CSV
