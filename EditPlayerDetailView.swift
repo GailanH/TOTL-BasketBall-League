@@ -4,6 +4,7 @@ import CoreData
 struct EditPlayerDetailView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) var dismiss
+    @Environment(\.gameNightStore) private var store
 
     @ObservedObject var player: Player
 
@@ -185,6 +186,7 @@ struct EditPlayerDetailView: View {
 
     private func saveChanges() {
         player.membership = selectedMembership
+        let lostRanked = !AppConstants.isRanked(selectedMembership)
 
         if allowRoleEdit {
             player.role = selectedRole
@@ -192,6 +194,10 @@ struct EditPlayerDetailView: View {
 
         do {
             try viewContext.save()
+            // Only Competitive members hold spots on game nights.
+            if lostRanked, let username = player.username {
+                try store.releaseUpcomingRSVPs(username: username, now: Date())
+            }
             messageIsError = false
             message = "Changes saved!"
         } catch {

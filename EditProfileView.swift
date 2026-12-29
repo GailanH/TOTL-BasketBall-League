@@ -147,6 +147,9 @@ struct EditProfileView: View {
             if AppConstants.isStaff(role.lowercased()) {
                 player.membership = membership
                 try viewContext.save()
+                if !AppConstants.isRanked(membership), let username = player.username {
+                    try store.releaseUpcomingRSVPs(username: username, now: Date())
+                }
             }
             saveMessageIsError = false
             saveMessage = "Saved"
