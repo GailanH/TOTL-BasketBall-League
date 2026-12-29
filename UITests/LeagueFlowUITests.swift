@@ -670,3 +670,29 @@ extension LeagueFlowUITests {
         snap("demodark/player-home")
     }
 }
+
+extension LeagueFlowUITests {
+    private func probe(_ args: [String], viaProfile: Bool = false) {
+        launch(args)
+        tap(app.buttons["enterDemo"])
+        app.buttons["demoPlayer"].tap()
+        XCTAssertTrue(app.buttons["demoStep-journey"].waitForExistence(timeout: 20))
+        for _ in 0..<2 {
+            if viaProfile { openTab("Profile"); tap(app.buttons["Rank Timeline"]) } else { tap(app.buttons["demoStep-journey"]) }
+            XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            sleep(3)
+            XCTAssertEqual(app.state, .runningForeground)
+            XCTAssertTrue(app.staticTexts["demoBar"].waitForExistence(timeout: 5))
+        }
+    }
+    func testXBaseline() { probe([]) }
+    func testXNoWindow() { probe(["-xNoWindow"]) }
+    func testXNoGesture() { probe(["-xNoGesture"]) }
+    func testXNoValue() { probe(["-xNoValue"]) }
+    func testXProfile() { probe([], viaProfile: true) }
+    func testXProfileNoWindow() { probe(["-xNoWindow"], viaProfile: true) }
+    func testXNoChart() { probe(["-xNoChart"]) }
+    func testXChartIgnore() { probe(["-xChartIgnore"]) }
+    func testXNoHistory() { probe(["-xNoHistory"]) }
+}

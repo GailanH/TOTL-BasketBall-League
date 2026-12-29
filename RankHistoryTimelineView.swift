@@ -48,7 +48,7 @@ struct RankHistoryTimelineView: View {
                     seasonSection
                     SeasonStatsCard(stats: stats, nightsAttended: nightsAttended)
                     rankChangesSection
-                    if season == nil && hasHistory {
+                    if season == nil && hasHistory && !ProcessInfo.processInfo.arguments.contains("-xNoHistory") {
                         NavigationLink(value: DashboardRoute.seasonHistory(player: player)) {
                             BrandLabel("Past Seasons", systemImage: "clock.arrow.circlepath")
                         }
@@ -78,7 +78,13 @@ struct RankHistoryTimelineView: View {
         if let journey, journey.points.count >= 2 {
             VStack(alignment: .leading, spacing: 14) {
                 summary(journey)
-                JourneyChart(journey: journey)
+                Group {
+                    let args = ProcessInfo.processInfo.arguments
+                    if args.contains("-xNoChart") { Color.red }
+                    else if args.contains("-xChartIgnore") {
+                        JourneyChart(journey: journey).accessibilityElement(children: .ignore).accessibilityLabel("Chart")
+                    } else { JourneyChart(journey: journey) }
+                }
                     .frame(height: 280)
                     // The plot has a fixed height, so its labels stop growing before they collide.
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
