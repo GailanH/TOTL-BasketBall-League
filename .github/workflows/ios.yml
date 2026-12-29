@@ -61,6 +61,7 @@ jobs:
           xcodebuild -version
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,ds in sorted(d.items(), reverse=True) if 'iOS' in r for x in ds if x['name'].startswith('iPhone')))")
           echo "Simulator: $SIM_ID"
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
           xcodebuild test \
             -project Project_Comp_B.xcodeproj \
             -scheme Project_Comp_B \
@@ -94,6 +95,8 @@ jobs:
                   shutil.copy(os.path.join(raw, a["exportedFileName"]), os.path.join(dest, base + ext))
           PY
           grep -E "Test Case .* (passed|failed)|XCTAssert|error:" build.log | sort -u > "$OUT/repo/RESULTS.txt" || true
+          # If the app crashed during a test, its crash report says where.
+          cp ~/Library/Logs/DiagnosticReports/Project_Comp_B*.ips "$OUT/repo/" 2>/dev/null || true
           cd "$OUT/repo"
           git init -q -b "$SHOTS"
           git config user.name "github-actions"
@@ -101,6 +104,18 @@ jobs:
           git add -A
           git commit -q -m "UI test screenshots from $SRC"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$SHOTS"
+
+      # Tests only build Debug. TestFlight builds are Release, where everything inside #if DEBUG
+      # (DebugTools) is gone, so check that still compiles.
+      - name: Release build compiles
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Project_Comp_B.xcodeproj \
+            -scheme Project_Comp_B \
+            -configuration Release \
+            -destination "id=$SIM_ID" \
+            ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee release.log | tail -5 || { grep "error:" release.log >> build.log; exit 1; }
 
       # Surface compiler errors and test failures as annotations, readable without the full log.
       - name: Report errors

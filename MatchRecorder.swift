@@ -353,7 +353,7 @@ enum MatchRecorder {
         let change = RankChange(context: context)
         change.id = UUID()
         change.date = date
-        change.newRank = newRank
+        change.rank = newRank
         change.reason = reason.rawValue
         change.season = season
         change.player = player

@@ -113,7 +113,7 @@ struct AccountService {
         let change = RankChange(context: context)
         change.id = UUID()
         change.date = now
-        change.newRank = startingRank
+        change.rank = startingRank
         change.player = player
 
         try save()

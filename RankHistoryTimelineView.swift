@@ -204,7 +204,7 @@ struct RankHistoryTimelineView: View {
         ((player.rankChanges as? Set<RankChange>) ?? [])
             .filter(include)
             .compactMap { change in
-                guard let id = change.id, let rank = change.newRank, let date = change.date else { return nil }
+                guard let id = change.id, let rank = change.rank, let date = change.date else { return nil }
                 return RankChangeRow(id: id, rank: rank, date: date,
                                      isSeasonReset: change.reason == RankChangeReason.seasonReset.rawValue)
             }

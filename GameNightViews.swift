@@ -379,6 +379,7 @@ struct GameNightDetailView: View {
                 }
                 .buttonStyle(.brandSecondary)
             }
+            .demoHidden() // Demo mode hook: made-up addresses and dates
         }
     }
 

@@ -221,6 +221,7 @@ struct AddGameView: View {
                                 uniquingKeysWith: { first, _ in first })
         drafts = prefill.teamA.compactMap { byName[$0.lowercased()].map { Draft(player: $0, team: .a) } }
             + prefill.teamB.compactMap { byName[$0.lowercased()].map { Draft(player: $0, team: .b) } }
+        drafts = DemoMode.withSampleStats(drafts) // Demo mode hook
     }
 
     // MARK: Manual entry

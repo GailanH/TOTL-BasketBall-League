@@ -6,6 +6,7 @@ enum SessionStore {
     private static let key = "loggedInPlayerURIString"
 
     static func save(_ player: Player?) {
+        if DemoMode.owns(player) { return } // Demo mode hook
         guard let player, !player.isDeleted else {
             UserDefaults.standard.removeObject(forKey: key)
             return

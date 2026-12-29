@@ -130,6 +130,7 @@ enum ResultReveals {
 
     /// Off during UI tests unless one asks for it, so it can't cover other tests' screens.
     static var isEnabled: Bool {
+        if DemoMode.isActive { return true } // Demo mode hook
         #if DEBUG // DebugTools: launch arguments. Not in release builds.
         if DemoData.isUITesting { return DemoData.arguments.contains("-showResultReveal") }
         #endif
@@ -141,7 +142,8 @@ enum ResultReveals {
     static func pending(for player: Player, tracker: RevealTracker = .shared, now: Date = Date(),
                         in context: NSManagedObjectContext) -> ResultReveal? {
         // A throwaway league (a named context, like a demo) isn't this player's real history.
-        guard context.name == nil else { return nil }
+        guard context.name == nil || DemoMode.owns(player) else { return nil }
+        guard let tracker = DemoMode.revealTracker(for: player, otherwise: tracker) else { return nil } // Demo mode hook
         let baseline = tracker.baseline(now: now)
         guard AppConstants.isRanked(player.membership), let username = player.username else { return nil }
         let games = recordedGames(of: player)
@@ -170,7 +172,8 @@ enum ResultReveals {
 
     /// Everything recorded for this player so far has been shown.
     static func markSeen(_ player: Player, tracker: RevealTracker = .shared, in context: NSManagedObjectContext) {
-        guard let username = player.username else { return }
+        guard let username = player.username,
+              let tracker = DemoMode.revealTracker(for: player, otherwise: tracker) else { return } // Demo mode hook
         tracker.save(.init(seen: Set(recordedGames(of: player).map { $0.id }),
                            season: SeasonManager.activeSeason(in: context)?.number ?? 0), for: username)
     }

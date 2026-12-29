@@ -87,6 +87,7 @@ struct EditProfileView: View {
                 Button("Change Password") { changePassword() }
                     .disabled(currentPassword.isEmpty || newPassword.isEmpty)
             }
+            .demoHidden() // Demo mode hook
 
             Section(footer: BrandSectionFooter("Deleting erases your name, email, photo and password, cancels your upcoming RSVPs and logs you out. Past games stay in other players' records under an anonymous name. This can't be undone.")) {
                 Button("Delete Account", role: .destructive) {
@@ -97,6 +98,7 @@ struct EditProfileView: View {
                 .foregroundColor(TOTLColor.negative)
                 .accessibilityIdentifier("deleteAccount")
             }
+            .demoHidden() // Demo mode hook
         }
         .sheet(isPresented: $showDeleteConfirm) { deleteSheet }
         .navigationTitle("Edit Profile")

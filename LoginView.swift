@@ -104,6 +104,8 @@ struct LoginView: View {
                 BrandLabel("Create Account")
             }
             .buttonStyle(.brandSecondary)
+
+            DemoEntryButton() // Demo mode hook
         }
     }
 

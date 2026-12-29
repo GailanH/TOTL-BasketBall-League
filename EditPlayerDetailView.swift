@@ -144,6 +144,7 @@ struct EditPlayerDetailView: View {
                     .disabled(player.deletedAt != nil)
                     .accessibilityIdentifier("issueResetCode")
             }
+            .demoHidden() // Demo mode hook
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
