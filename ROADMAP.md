@@ -1,6 +1,6 @@
 # TOTL Project Plan
 
-Unified plan for the business, the app, and the fundraising. These tracks move together: the app is the competitive league's engine *and* the fundraising demo, and the business plan supplies the rules the app enforces. Last updated 2026-11-16 (iteration 23). History lives in `ITERATIONS.md`.
+Unified plan for the business, the app, and the fundraising. These tracks move together: the app is the competitive league's engine *and* the fundraising demo, and the business plan supplies the rules the app enforces. Last updated 2026-12-28 (iteration 27). History lives in `ITERATIONS.md`.
 
 **End state:** a funded, opened TOTL gym running its Competitive league on this app.
 **Near-term goal (MVP):** a proof-of-concept ranked league on rented courts in San Antonio, with the app as the main selling point, plus a website and social media. See the MVP section below. It builds the proof of demand that fundraising needs.
@@ -15,8 +15,8 @@ Unified plan for the business, the app, and the fundraising. These tracks move t
 | D2 | RP per level | **Decided:** 50 for now. |
 | D3 | Season structure | **Decided:** 3-month seasons, soft reset, placement games. Implemented with these defaults: drop 3 tiers at reset, 5 placement games at 2× RP, staff start each new season. |
 | D4 | RP formula | **Decided:** winners all gain; only the losing team's best player (SVP) can gain, and only a little; MVP for winners, SVP for losers; if everyone plays badly and loses, everyone loses RP including the SVP. Implemented and rebalanced 2026-10-21 (see D8): win +10, loss −15, SVP −7 (great game up to +5), MVP +5, underdog win +5 per metal (max +10), stats ±2 per unit at half weight. All tunable in `CompetitiveRules.swift`. |
-| D5 | Backend / sync | **Now needed for the MVP** (players use the app on their own phones; website shows the same schedule and leaderboard). Gailan exploring Supabase before deciding (2026-10-21). |
-| D6 | Funding mix | **Deferred.** Focus is the app for now. |
+| D5 | Backend / sync | **Now needed for the MVP** (players use the app on their own phones; website shows the same schedule and leaderboard). Designed and tested locally on 2026-12-28 (`supabase/`: tables, server-side rules, access rules, test suite), at no cost and with no account. Not connected to the app until Gailan says so. Open choices: `supabase/APP_INTEGRATION.md`. |
+| D6 | Funding mix | Plan drafted (iteration 25): GoFundMe first for the pilot. **Goal set 2026-12-28:** launch with a website that links to the campaign page (`Website/launch.html`). Goal amount, budget split and what happens if the goal isn't met are still open. |
 | D7 | Launch format | **Decided:** start small, likely a rented 2-court gym, not a 6-court build. |
 | D8 | Tune the starting numbers in D3/D4 | **Rebalanced 2026-10-21** against RP inflation (larger loss penalty, smaller for the SVP, symmetric stat scoring; drift +5.6 → +0.3 RP per player-game in simulation). Final tuning with pilot-league data. |
 | D9 | Included coaching format (1-on-1, group clinics, or paid add-on) | Open, not needed for the MVP. At 1-on-1, Competitive members barely cover their own coaching (see cost model, Facility Monthly §1). |
@@ -46,6 +46,9 @@ Full brief for the app build: **`APP_MVP_BRIEF.md`**. Summary:
 - [x] Local reminders 24h and 2h before, kept in step with RSVPs and staff changes (2026-12-23).
 - [ ] Push for changes/cancellations, spot opened, new nights, results (after the backend).
 - [x] Waiver at sign-up (draft text, versioned), staff reset codes, lockout, account deletion, PBKDF2 passwords, privacy manifest, data recovery screen (2026-12-23).
+- [x] TOTL brand in the app: fonts, colors, logo, icon, light and dark (2026-12-28).
+- [x] Live scorekeeper with undo and resume, result screen, and the player's result reveal (2026-12-28).
+- [x] Demo league: explore as a player or as staff, no account, nothing saved (2026-12-28).
 - [ ] TestFlight: Apple Developer account, attorney-approved waiver text, real test login.
 - [ ] Backend (D5): Gailan is exploring Supabase. Until then, new features sit behind a store protocol so the backend can be swapped in.
 - Android players use the website for schedule and ranks. Payments stay outside the app (Square/Stripe link on the website).
@@ -66,6 +69,9 @@ Book a 12-week block at one venue, one night a week. Prefer a venue with 2 court
 - The cost model assumes $75/court-hour. City gyms at $30–90 make the pilot cheaper.
 
 ### M3. Website
+- [x] Clickable prototype of the league site and a campaign launch version, both in `Website/` (2026-12-28). Not hosted yet.
+- [ ] Launch site: campaign link, contact email, amounts, founder bio, goal answer, then `python3 Website/build.py --release`.
+- [ ] Waitlist storage: the form is off until the backend (or a form service) can store sign-ups.
 - [ ] Domain (once the name is cleared) and a simple site: what TOTL is, how the ranked ladder works, upcoming game nights with where and when, the leaderboard, sign-up (waiver + payment link), and an email waitlist.
 - [ ] Schedule and leaderboard read live from the same backend as the app, so they are entered once.
 - [ ] Hosting on a free static host (GitHub Pages, Netlify or Vercel).
@@ -89,12 +95,12 @@ Book a 12-week block at one venue, one night a week. Prefer a venue with 2 court
 ### M6. Fundraising and marketing prep
 - [ ] Build the audience from day one: email waitlist, social following, player testimonials.
 - [ ] Film every game. Footage serves stat checks, highlights and the campaign video.
-- [ ] After season 1, decide the campaign (D6) using real numbers: players, return rate, audience size.
+- [ ] Campaign to fund the first season, with the launch site as its front door (changed 2026-12-28; it used to wait for season 1). Use season 1's numbers for the larger campaign after it.
 
 ### M7. Live streaming (Twitch + YouTube, from the early games)
 Decided 2026-11-16 (D12). Streams double as fundraising footage and audience building (M6).
 - [x] Overlay prototype: `Streaming/overlay.html` (OBS Browser source). Score bug, a box score that expands out of it (operator hotkey or auto-cycle, since stream viewers can't click), live **RP pace** per player with projected MVP/SVP, pop-ups for big plays, finals and rank-ups. Runs on a demo feed. Setup and data format: `Streaming/README.md` (2026-11-16).
-- [ ] Live stat entry in the app during the game (today stats are entered after). The scorekeeper screen must be fast or the overlay lags.
+- [x] Live stat entry in the app during the game (`LiveScoring/`, 2026-12-28). It can already export the overlay's feed format; sending it needs the backend.
 - [ ] Backend feed (needs D5): the app publishes each court's in-progress game, with RP pace from `MatchScoring`, and the overlay subscribes. The overlay never computes RP itself.
 - [ ] Kit: one fixed wide camera per court on a tall tripod, a laptop running OBS, a wired internet connection if the venue allows (ask when booking, M2).
 - [ ] Decide one stream per court vs. one stream switching between courts (D12).
