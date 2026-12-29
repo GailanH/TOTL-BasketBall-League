@@ -55,9 +55,9 @@ struct AddGameView: View {
     private var season: Season? { SeasonManager.activeSeason(in: viewContext) }
 
     var body: some View {
-        Form {
+        BrandForm {
             if let linkedNight {
-                Section(header: Text("Game Night")) {
+                Section(header: BrandSectionHeader("Game Night")) {
                     Label("\(GameNightFormat.dayAndTimes(linkedNight)) · \(linkedNight.venue.name)", systemImage: "calendar")
                         .font(.subheadline)
                         .accessibilityIdentifier("linkedGameNight")
@@ -66,7 +66,7 @@ struct AddGameView: View {
             seasonSection
 
             ForEach(Team.allCases) { team in
-                Section(header: Text(team.displayName)) {
+                Section(header: BrandSectionHeader(team.displayName)) {
                     ForEach(drafts.filter { $0.team == team }) { draft in
                         DraftRow(draft: binding(for: draft.id)) {
                             drafts.removeAll { $0.id == draft.id }
@@ -76,7 +76,7 @@ struct AddGameView: View {
                 }
             }
 
-            Section(header: Text("Result")) {
+            Section(header: BrandSectionHeader("Result")) {
                 Picker("Winner", selection: $winner) {
                     ForEach(Team.allCases) { team in
                         Text("\(team.displayName) won").tag(team)
@@ -86,22 +86,20 @@ struct AddGameView: View {
             }
 
             Section {
-                Button("Submit Game") { submitGame() }
-                    .buttonStyle(.borderedProminent)
+                Button { submitGame() } label: { BrandLabel("Submit Game") }
+                    .brandFormAction()
                     .disabled(drafts.isEmpty)
             }
 
             if !message.isEmpty {
                 Section {
                     Label(message, systemImage: messageIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
-                        .foregroundColor(messageIsError ? .red : .green)
+                        .foregroundColor(messageIsError ? TOTLColor.negative : TOTLColor.positive)
                 }
             }
 
             csvSection
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
         .navigationTitle("Record Game")
         .toolbar {
             // Number pads have no Return key; this lets staff dismiss the keyboard.
@@ -135,17 +133,18 @@ struct AddGameView: View {
 
     @ViewBuilder
     private var seasonSection: some View {
-        Section(header: Text("Season")) {
+        Section(header: BrandSectionHeader("Season")) {
             if let season {
                 Text(season.name ?? "Current Season")
+                    .font(TOTLFont.heading(20)).foregroundColor(TOTLColor.text)
                 if SeasonManager.isPastScheduledEnd(season) {
                     Label("This season's 3 months are up. Start a new season from the Seasons screen.", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
-                        .foregroundColor(.orange)
+                        .foregroundColor(TOTLColor.warning)
                 }
             } else {
                 Text("Season 1 starts with the first recorded game.")
-                    .foregroundColor(.secondary)
+                    .foregroundColor(TOTLColor.textMuted)
             }
         }
     }
@@ -167,18 +166,19 @@ struct AddGameView: View {
 
     @ViewBuilder
     private var csvSection: some View {
-        Section(header: Text("Batch Upload (CSV)")) {
+        Section(header: BrandSectionHeader("Batch Upload (CSV)")) {
             Text("Columns: \(GameCSVImporter.requiredColumns.joined(separator: ", ")), and optionally date (YYYY-MM-DD). One row per player. Rows with the same \"game\" value are one game. team is A or B, result is W or L. Games are recorded oldest first.")
-                .font(.caption)
-                .foregroundColor(.gray)
+                .font(.footnote)
+                .foregroundColor(TOTLColor.textMuted)
 
             Button("Choose CSV File") { showFileImporter = true }
-                .buttonStyle(.bordered)
+                .foregroundColor(TOTLColor.accent)
+                .frame(minHeight: 44)
 
             if !csvSummary.isEmpty {
                 Text(csvSummary)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(TOTLColor.textMuted)
             }
         }
     }
@@ -289,14 +289,19 @@ private struct DraftRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(draft.player.username ?? "Unknown").font(.headline)
-                    Text(rankCaption).font(.caption).foregroundColor(.secondary)
+                    Text(draft.player.username ?? "Unknown")
+                        .font(TOTLFont.heading(20, relativeTo: .headline)).foregroundColor(TOTLColor.text)
+                    Text(rankCaption).font(.footnote).foregroundColor(TOTLColor.textMuted)
                 }
                 Spacer()
                 Button(role: .destructive, action: onRemove) {
                     Image(systemName: "minus.circle.fill")
+                        .foregroundColor(TOTLColor.negative)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
+                .accessibilityLabel("Remove \(draft.player.username ?? "player")")
             }
             HStack(spacing: 6) {
                 statField("PTS", $draft.points)
@@ -317,12 +322,18 @@ private struct DraftRow: View {
 
     private func statField(_ label: String, _ text: Binding<String>) -> some View {
         VStack(spacing: 2) {
-            Text(label).font(.caption2).foregroundColor(.secondary)
-            TextField("0", text: text)
+            Text(label).font(TOTLFont.label(14)).foregroundColor(TOTLColor.textMuted)
+            TextField("0", text: text, prompt: Text("0").foregroundColor(TOTLColor.textMuted))
                 .keyboardType(.numberPad)
                 .accessibilityIdentifier("stat-\(draft.player.username ?? "")-\(label)")
                 .multilineTextAlignment(.center)
-                .textFieldStyle(.roundedBorder)
+                .font(TOTLFont.display(20, relativeTo: .title3))
+                .foregroundColor(TOTLColor.text)
+                .textFieldStyle(.plain)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(TOTLColor.background)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(TOTLColor.textMuted.opacity(0.6), lineWidth: 1))
         }
     }
 }
@@ -344,35 +355,38 @@ private struct PlayerPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(filtered, id: \.objectID) { player in
-                Button {
-                    onPick(player)
-                    dismiss()
-                } label: {
-                    HStack {
-                        Text(player.username ?? "Unknown")
-                            .foregroundColor(.primary)
-                        Spacer()
-                        Text(player.placementGamesRemaining > 0
-                             ? "Placement"
-                             : RankSystem.rankName(for: player.rankPoints))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+            BrandList {
+                ForEach(filtered, id: \.objectID) { player in
+                    Button {
+                        onPick(player)
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text(player.username ?? "Unknown")
+                                .foregroundColor(TOTLColor.text)
+                            Spacer()
+                            if player.placementGamesRemaining > 0 {
+                                BrandTag(text: "Placement")
+                            } else {
+                                TierBadge(rankName: RankSystem.rankName(for: player.rankPoints))
+                            }
+                        }
+                        .frame(minHeight: 32)
                     }
+                    .accessibilityIdentifier("pick-\(player.username ?? "")")
                 }
-                .accessibilityIdentifier("pick-\(player.username ?? "")")
             }
             .searchable(text: $search, prompt: "Search players")
             .navigationTitle("Add to \(team.displayName)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { dismiss() }.brandToolbarButton()
                 }
             }
             .overlay {
                 if filtered.isEmpty {
-                    Text("No players match.").foregroundColor(.secondary)
+                    Text("No players match.").foregroundColor(TOTLColor.textMuted)
                 }
             }
         }

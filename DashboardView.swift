@@ -67,7 +67,7 @@ struct DashboardView: View {
                         .tag(AppTab.staff)
                     }
                 }
-                .tint(.orange)
+                .tint(TOTLColor.accent)
             } else {
                 ProgressView("Loading player...")
             }
@@ -121,45 +121,62 @@ struct DashboardView: View {
 
 // MARK: Home tab
 
-/// Home: who you are, where you stand, and your next game nights.
+/// Home: who you are, where you stand, your next game nights, and how you've been playing.
 struct HomeView: View {
+    @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject var player: Player
+
+    private var eyebrow: String {
+        let membership = AppConstants.isStaff(player.role)
+            ? (player.role ?? "").capitalized
+            : player.membership.map { "\($0) member" } ?? "No membership"
+        guard let season = SeasonManager.activeSeason(in: viewContext)?.name else { return membership }
+        return "\(season) · \(membership)"
+    }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                VStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    BrandEyebrow(eyebrow)
                     Text("Welcome, \(player.username ?? "User")!")
-                        .font(.title).bold()
-                    Text("\((player.membership ?? "No") ) member · \((player.role ?? "player").capitalized)")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .font(TOTLFont.heading(36, relativeTo: .largeTitle))
+                        .foregroundColor(TOTLColor.text)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
                 }
-
-                PlayerRankSummary(player: player)
 
                 if player.role == AppConstants.employeePendingRole {
                     Label("Your employee account is pending approval from an existing staff member.", systemImage: "clock.fill")
                         .font(.footnote)
-                        .foregroundColor(.orange)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal)
+                        .foregroundColor(TOTLColor.warning)
                 }
+
+                HomeStandingCard(player: player)
 
                 UpcomingGameNightsSection(viewer: NightViewer(player))
                     .padding(.top, 8)
 
+                LastGameCard(player: player)
+                    .padding(.top, 8)
+                SeasonRecordCard(player: player)
+
                 NavigationLink(value: DashboardRoute.coaching) {
-                    Label("Coaching Sessions", systemImage: "figure.basketball")
-                        .frame(maxWidth: .infinity)
+                    BrandLabel("Coaching Sessions", systemImage: "figure.basketball")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.brandSecondary)
             }
             .padding()
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .navigationTitle("Home")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Image("TOTLMark").resizable().scaledToFit().frame(height: 34)
+                    .accessibilityLabel("TOTL")
+            }
+        }
     }
 }
 
@@ -193,7 +210,7 @@ struct RanksView: View {
                 RankHistoryTimelineView(player: player, embeddedInRanks: true)
             }
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .navigationTitle("Ranks")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -209,23 +226,12 @@ struct ProfileView: View {
     @State private var confirmLogout = false
 
     var body: some View {
-        List {
+        BrandList {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(player.username ?? "User").font(.title2).bold()
-                    Text("\(player.membership ?? "No") member · \((player.role ?? "player").capitalized)")
-                        .font(.subheadline).foregroundColor(.secondary)
-                    if AppConstants.isRanked(player.membership) {
-                        Text(player.placementGamesRemaining > 0
-                             ? "Placement: \(player.placementGamesRemaining) games left"
-                             : "\(RankSystem.rankName(for: player.rankPoints)) · \(player.rankPoints) RP")
-                            .font(.subheadline)
-                    }
-                }
-                .padding(.vertical, 4)
+                PlayerHeader(player: player).padding(.vertical, 6)
             }
 
-            Section("My Game") {
+            Section(header: BrandSectionHeader("My Game")) {
                 NavigationLink(value: DashboardRoute.playerOverview) {
                     Label("Player Overview", systemImage: "person.text.rectangle")
                 }
@@ -240,7 +246,7 @@ struct ProfileView: View {
                 }
             }
 
-            Section("Account") {
+            Section(header: BrandSectionHeader("Account")) {
                 NavigationLink(value: DashboardRoute.editProfile(playerID: player.objectID)) {
                     Label("Edit Profile", systemImage: "pencil")
                 }
@@ -251,13 +257,16 @@ struct ProfileView: View {
                 Button(role: .destructive) {
                     confirmLogout = true
                 } label: {
-                    Label("Log Out", systemImage: "rectangle.portrait.and.arrow.right")
+                    Label {
+                        Text("Log Out").foregroundColor(TOTLColor.negative)
+                    } icon: {
+                        Image(systemName: "rectangle.portrait.and.arrow.right").foregroundColor(TOTLColor.negative)
+                    }
                 }
                 .accessibilityIdentifier("logout")
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
+        .labelStyle(BrandRowLabelStyle())
         .navigationTitle("Profile")
         .confirmationDialog("Log out?", isPresented: $confirmLogout, titleVisibility: .visible) {
             Button("Log Out", role: .destructive, action: onLogout)
@@ -273,8 +282,8 @@ struct StaffHubView: View {
     let pendingCount: Int
 
     var body: some View {
-        List {
-            Section("Game Day") {
+        BrandList {
+            Section(header: BrandSectionHeader("Game Day")) {
                 NavigationLink(value: DashboardRoute.addGame) {
                     Label("Record Game", systemImage: "square.and.pencil")
                 }
@@ -285,7 +294,7 @@ struct StaffHubView: View {
                     Label("Venues", systemImage: "mappin.and.ellipse")
                 }
             }
-            Section("League") {
+            Section(header: BrandSectionHeader("League")) {
                 NavigationLink(value: DashboardRoute.seasons) {
                     Label("Seasons", systemImage: "flag.checkered")
                 }
@@ -294,14 +303,16 @@ struct StaffHubView: View {
                 }
                 if pendingCount > 0 {
                     NavigationLink(value: DashboardRoute.pendingApprovals) {
-                        Label("Pending Approvals (\(pendingCount))", systemImage: "clock.fill")
-                            .foregroundColor(.orange)
+                        Label {
+                            Text("Pending Approvals (\(pendingCount))").foregroundColor(TOTLColor.warning)
+                        } icon: {
+                            Image(systemName: "clock.fill").foregroundColor(TOTLColor.warning)
+                        }
                     }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color("AppBackground").ignoresSafeArea())
+        .labelStyle(BrandRowLabelStyle())
         .navigationTitle("Staff")
     }
 }

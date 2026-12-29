@@ -49,43 +49,45 @@ struct CoachingListView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                Label("Coaching Sessions", systemImage: "calendar")
-                    .font(.title2)
-                    .bold()
-                    .padding(.top)
-
-                if !AppConstants.isStaff(player.role) {
-                    Text("Your monthly quota: \(monthlyQuota(for: player)) session\(monthlyQuota(for: player) == 1 ? "" : "s") (\(player.membership ?? "No membership"))")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    BrandHeading("Coaching Sessions", size: 30)
+                    if !AppConstants.isStaff(player.role) {
+                        Text("Your monthly quota: \(monthlyQuota(for: player)) session\(monthlyQuota(for: player) == 1 ? "" : "s") (\(player.membership ?? "No membership"))")
+                            .font(.subheadline)
+                            .foregroundColor(TOTLColor.textMuted)
+                    }
                 }
+                .padding(.top)
 
                 if !myUpcomingSessions.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Your Booked Sessions", systemImage: "checkmark.circle.fill")
-                            .font(.headline)
-                            .foregroundColor(.green)
-
+                    VStack(alignment: .leading, spacing: 10) {
+                        BrandEyebrow("Your Booked Sessions")
                         ForEach(Array(myUpcomingSessions.enumerated()), id: \.element) { index, mySession in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(mySession.title ?? "Untitled")
-                                Text("Coach: \(mySession.coachName ?? "Unknown")")
-                                Text("Date: \(mySession.date?.formatted(date: .abbreviated, time: .shortened) ?? "TBD")")
-
+                            VStack(alignment: .leading, spacing: 8) {
+                                sessionInfo(mySession)
                                 Button("Cancel Booking", role: .destructive) {
                                     sessionToCancel = mySession
                                 }
+                                .foregroundColor(TOTLColor.negative)
+                                .frame(minHeight: 44)
                             }
-                            .padding(.vertical, 4)
                             if index < myUpcomingSessions.count - 1 {
-                                Divider()
+                                Rectangle().fill(TOTLColor.hairline).frame(height: 1)
                             }
                         }
                     }
-                    .padding()
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .cardStyle()
-                    .padding(.horizontal)
+                }
+
+                if sessions.isEmpty {
+                    Text("No sessions scheduled yet.")
+                        .foregroundColor(TOTLColor.textMuted)
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardStyle()
                 }
 
                 VStack(spacing: 12) {
@@ -93,22 +95,21 @@ struct CoachingListView: View {
                         sessionRow(session)
                     }
                 }
-                .padding(.horizontal)
 
                 if AppConstants.isStaff(player.role) {
                     Button {
                         showAddSheet = true
                     } label: {
-                        Label("Add Session", systemImage: "plus.circle.fill")
+                        BrandLabel("Add Session", systemImage: "plus")
                     }
-                    .buttonStyle(.bordered)
-                    .padding()
+                    .buttonStyle(.brandPrimary)
                 }
 
                 Spacer(minLength: 20)
             }
+            .padding(.horizontal)
         }
-        .background(Color("AppBackground").ignoresSafeArea())
+        .brandScreen()
         .sheet(isPresented: $showAddSheet) {
             AddSessionView()
         }
@@ -145,21 +146,23 @@ struct CoachingListView: View {
             Button("Cancel", role: .cancel) { sessionToDelete = nil }
         }
         .navigationTitle("Coaching")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder
     private func sessionRow(_ session: CoachingSession) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(session.title ?? "Untitled")
-                    .font(.headline)
-                Spacer()
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                sessionInfo(session)
+                Spacer(minLength: 4)
                 if AppConstants.isStaff(player.role) {
                     Button {
                         sessionToEdit = session
                     } label: {
-                        Image(systemName: "pencil.circle.fill")
-                            .foregroundColor(.blue)
+                        Image(systemName: "pencil")
+                            .foregroundColor(TOTLColor.text)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Edit session")
@@ -167,44 +170,51 @@ struct CoachingListView: View {
                     Button {
                         sessionToDelete = session
                     } label: {
-                        Image(systemName: "trash.circle.fill")
-                            .foregroundColor(.red)
+                        Image(systemName: "trash")
+                            .foregroundColor(TOTLColor.negative)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Delete session")
                 }
             }
-            Text("Coach: \(session.coachName ?? "Unknown")")
-            Text("Date: \(session.date?.formatted(date: .abbreviated, time: .shortened) ?? "TBD")")
 
             if session.isBooked {
                 if session.player == player {
-                    Text("Booked by you")
-                        .foregroundColor(.blue)
+                    BrandTag(text: "Booked by you", color: TOTLColor.positive)
                 } else {
-                    Text("Booked")
-                        .foregroundColor(.red)
+                    BrandTag(text: "Booked")
                 }
             } else if !isUpcoming(session) {
-                Text("Session passed")
-                    .foregroundColor(.gray)
+                BrandTag(text: "Session passed")
+            } else if AppConstants.isStaff(player.role) {
+                BrandTag(text: "Open", color: TOTLColor.positive)
             } else {
-                if !AppConstants.isStaff(player.role) {
-                    let quotaUsed = mySessionsInSameMonth(as: session.date).count >= monthlyQuota(for: player)
-                    Button("Book Session") {
-                        bookSession(session, quotaUsed: quotaUsed)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(quotaUsed)
-                } else {
-                    Text("Status: Open")
-                        .foregroundColor(.green)
+                let quotaUsed = mySessionsInSameMonth(as: session.date).count >= monthlyQuota(for: player)
+                Button {
+                    bookSession(session, quotaUsed: quotaUsed)
+                } label: {
+                    BrandLabel("Book Session")
                 }
+                .buttonStyle(.brandSecondary)
+                .disabled(quotaUsed)
             }
         }
-        .padding()
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
+    }
+
+    private func sessionInfo(_ session: CoachingSession) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(session.title ?? "Untitled")
+                .font(TOTLFont.heading(22)).foregroundColor(TOTLColor.text)
+            Text("Coach: \(session.coachName ?? "Unknown")")
+                .font(.subheadline).foregroundColor(TOTLColor.text)
+            Text(session.date?.formatted(date: .abbreviated, time: .shortened) ?? "Date to be decided")
+                .font(.subheadline).foregroundColor(TOTLColor.textMuted)
+        }
     }
 
     private func bookSession(_ session: CoachingSession, quotaUsed: Bool) {
