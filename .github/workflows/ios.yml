@@ -67,7 +67,6 @@ jobs:
             -scheme Project_Comp_B \
             -destination "id=$SIM_ID" \
             -resultBundlePath TestResults.xcresult \
-            -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXBaseline -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXNoWindow -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXNoGesture -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXNoValue -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXProfile -only-testing:Project_Comp_BUITests/LeagueFlowUITests/testXProfileNoWindow \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
 
       # Publish UI-test screenshots to the `ui-screenshots` branch (even when tests fail, which

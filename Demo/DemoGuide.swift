@@ -80,24 +80,11 @@ struct DemoGuideCard: View {
                     .accessibilityIdentifier("hideDemoGuide")
                 }
                 ForEach(items) { item in
-                    let args = ProcessInfo.processInfo.arguments
-                    if args.contains("-xNoGesture") {
-                        NavigationLink(value: item.route) { row(item) }
-                            .buttonStyle(.plain)
-                            .accessibilityValue(session.done.contains(item.step) ? "Done" : "")
-                            .accessibilityIdentifier(item.identifier)
-                    } else if args.contains("-xNoValue") {
-                        NavigationLink(value: item.route) { row(item) }
-                            .buttonStyle(.plain)
-                            .simultaneousGesture(TapGesture().onEnded { if item.isVisit { session.mark(item.step) } })
-                            .accessibilityIdentifier(item.identifier)
-                    } else {
                     NavigationLink(value: item.route) { row(item) }
                         .buttonStyle(.plain)
                         .simultaneousGesture(TapGesture().onEnded { if item.isVisit { session.mark(item.step) } })
                         .accessibilityValue(session.done.contains(item.step) ? "Done" : "")
                         .accessibilityIdentifier(item.identifier)
-                    }
                 }
                 if side == .player {
                     Text("Next: switch to Staff view at the top and record \(player.username ?? "your")'s next game.")
