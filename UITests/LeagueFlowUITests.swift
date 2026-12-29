@@ -757,15 +757,18 @@ final class LeagueFlowUITests: XCTestCase {
 extension LeagueFlowUITests {
 
     /// The demo's screens sit in a window of their own, below the demo bar. XCUITest can call
-    /// that window's back button "not hittable" even though it's in plain view, so this sends a
-    /// real touch at its middle. If something did cover it, the next step in the test fails.
-    private func goBackInDemo(file: StaticString = #filePath, line: UInt = #line) {
-        let back = app.navigationBars.buttons.element(boundBy: 0)
-        XCTAssertTrue(back.waitForExistence(timeout: 5), "No back button", file: file, line: line)
-        let bar = app.buttons["exitDemo"]
-        XCTAssertGreaterThanOrEqual(back.frame.midY, bar.frame.maxY, "The demo bar covers the back button", file: file, line: line)
-        back.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    /// title-bar buttons in that window "not hittable" even though they're in plain view, so this
+    /// sends a real touch at the middle. If something did cover the button, the next step fails.
+    private func touchTitleBar(_ button: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "Missing: \(button)", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(button.frame.midY, app.buttons["exitDemo"].frame.maxY,
+                                    "The demo bar covers it", file: file, line: line)
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(1)
+    }
+
+    private func goBackInDemo(file: StaticString = #filePath, line: UInt = #line) {
+        touchTitleBar(app.navigationBars.buttons.element(boundBy: 0), file: file, line: line)
     }
 
     /// From the login screen with no account: RSVP as the player, find that RSVP as staff,
@@ -840,11 +843,11 @@ extension LeagueFlowUITests {
         XCTAssertTrue(app.navigationBars["Roster"].waitForExistence(timeout: 5))
         tap(app.buttons["checkIn-demo_jordan"])
         snap("demo/staff-tonight")
-        app.buttons["editGameNight"].tap()
+        touchTitleBar(app.buttons["editGameNight"])
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["exitDemo"].isHittable, "A sheet covers the demo bar")
         snap("demo/sheet-under-bar")
-        app.buttons["Close"].tap()
+        touchTitleBar(app.buttons["Close"])
         tap(app.buttons["selectAllCheckedIn"])
         tap(app.buttons["suggestTeams"])
         XCTAssertTrue(find(app.descendants(matching: .any)["teamBalance"].firstMatch))
