@@ -5,7 +5,7 @@ struct DemoGuideSlot: View {
     @Environment(\.demoSession) private var session
 
     var body: some View {
-        if let session, let league = session.league, let side = session.side, let player = league.player {
+        if !ProcessInfo.processInfo.arguments.contains("-xNoGuide"), let session, let league = session.league, let side = session.side, let player = league.player {
             DemoGuideCard(session: session, league: league, side: side, player: player)
         }
     }

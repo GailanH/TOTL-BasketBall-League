@@ -672,27 +672,35 @@ extension LeagueFlowUITests {
 }
 
 extension LeagueFlowUITests {
-    private func probe(_ args: [String], viaProfile: Bool = false) {
-        launch(args)
-        tap(app.buttons["enterDemo"])
-        app.buttons["demoPlayer"].tap()
-        XCTAssertTrue(app.buttons["demoStep-journey"].waitForExistence(timeout: 20))
+    private func probe(_ args: [String], real: Bool = false, zombies: Bool = false, detail: Bool = false) {
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"] + args
+        if zombies { app.launchEnvironment["NSZombieEnabled"] = "YES" }
+        app.launch()
+        if !real {
+            if !args.contains("-xDirect") { tap(app.buttons["enterDemo"]) }
+            XCTAssertTrue(app.buttons["demoPlayer"].waitForExistence(timeout: 5))
+            app.buttons["demoPlayer"].tap()
+        }
+        XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 20))
         for _ in 0..<2 {
-            if viaProfile { openTab("Profile"); tap(app.buttons["Rank Timeline"]) } else { tap(app.buttons["demoStep-journey"]) }
-            XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5))
+            openTab("Profile")
+            tap(app.buttons[detail ? "Player Overview" : "Rank Timeline"])
+            if detail { sleep(2) } else { XCTAssertTrue(app.staticTexts["Rank Changes"].waitForExistence(timeout: 5)) }
             app.navigationBars.buttons.element(boundBy: 0).tap()
             sleep(3)
             XCTAssertEqual(app.state, .runningForeground)
-            XCTAssertTrue(app.staticTexts["demoBar"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["Rank Timeline"].waitForExistence(timeout: 5))
         }
     }
-    func testXBaseline() { probe([]) }
-    func testXNoWindow() { probe(["-xNoWindow"]) }
-    func testXNoGesture() { probe(["-xNoGesture"]) }
-    func testXNoValue() { probe(["-xNoValue"]) }
-    func testXProfile() { probe([], viaProfile: true) }
-    func testXProfileNoWindow() { probe(["-xNoWindow"], viaProfile: true) }
-    func testXNoChart() { probe(["-xNoChart"]) }
-    func testXChartIgnore() { probe(["-xChartIgnore"]) }
-    func testXNoHistory() { probe(["-xNoHistory"]) }
+    func testXZombies() { probe([], zombies: true) }
+    func testXDirect() { probe(["-xDirect"]) }
+    func testXDirectNoWindow() { probe(["-xDirect", "-xNoWindow"]) }
+    func testXNoGuide() { probe(["-xNoGuide"]) }
+    func testXNoSeason() { probe(["-xNoSeason"]) }
+    func testXNoStats() { probe(["-xNoStats"]) }
+    func testXNoChanges() { probe(["-xNoChanges"]) }
+    func testXBare() { probe(["-xNoSeason", "-xNoStats", "-xNoChanges", "-xNoHistory"]) }
+    func testXOverview() { probe([], detail: true) }
+    func testXReal() { probe(["-loadSampleLeague", "-loginAs", "jaylen_w"], real: true) }
 }

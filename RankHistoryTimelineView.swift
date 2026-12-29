@@ -45,9 +45,9 @@ struct RankHistoryTimelineView: View {
                     Text("The rank timeline is only available for Competitive members.")
                         .foregroundColor(TOTLColor.textMuted)
                 } else {
-                    seasonSection
-                    SeasonStatsCard(stats: stats, nightsAttended: nightsAttended)
-                    rankChangesSection
+                    if !ProcessInfo.processInfo.arguments.contains("-xNoSeason") { seasonSection }
+                    if !ProcessInfo.processInfo.arguments.contains("-xNoStats") { SeasonStatsCard(stats: stats, nightsAttended: nightsAttended) }
+                    if !ProcessInfo.processInfo.arguments.contains("-xNoChanges") { rankChangesSection } else { Text("Rank Changes") }
                     if season == nil && hasHistory && !ProcessInfo.processInfo.arguments.contains("-xNoHistory") {
                         NavigationLink(value: DashboardRoute.seasonHistory(player: player)) {
                             BrandLabel("Past Seasons", systemImage: "clock.arrow.circlepath")

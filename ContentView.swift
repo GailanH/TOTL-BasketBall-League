@@ -7,12 +7,15 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var loggedInPlayer: Player?
     @State private var didAttemptRestore = false
+    @StateObject private var xSession = DemoSession()
     /// Bumped when the waiver gate is passed, so the gate re-checks.
     @State private var waiverCheck = 0
 
     var body: some View {
         Group {
-            if let player = loggedInPlayer {
+            if ProcessInfo.processInfo.arguments.contains("-xDirect") {
+                DemoRootView(session: xSession) {}
+            } else if let player = loggedInPlayer {
                 if AccountService.needsWaiver(player) {
                     WaiverGateView(player: player,
                                    onAccepted: { waiverCheck += 1 },
