@@ -1,0 +1,1 @@
+Demo league built in 0.45 s (Debug build, CI simulator), 149 games
