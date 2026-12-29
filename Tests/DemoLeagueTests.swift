@@ -161,6 +161,33 @@ final class DemoLeagueTests: XCTestCase {
         XCTAssertNil(SessionStore.restore(in: league.viewContext))
     }
 
+    /// The last game is waiting for the demo player, a new one is revealed too, and none of it
+    /// reaches the real players' record.
+    func testRevealsAreTheDemosOwn() async throws {
+        let league = try await DemoLeague.build()
+        let context = league.viewContext
+        let player = try XCTUnwrap(league.player)
+        XCTAssertNil(ResultReveals.pending(for: player, in: context), "Nothing before the demo starts")
+
+        DemoMode.begin(DemoSession())
+        defer { DemoMode.end() }
+        DemoMode.holdBackLatestResult(for: player, in: context)
+        let reveal = try XCTUnwrap(ResultReveals.pending(for: player, in: context))
+        XCTAssertEqual(reveal.games.count, 1)
+        XCTAssertEqual(reveal.games.first?.won, true)
+        XCTAssertEqual(reveal.rpAfter, player.rankPoints)
+        ResultReveals.markSeen(player, in: context)
+        XCTAssertNil(ResultReveals.pending(for: player, in: context))
+
+        let opponent = try XCTUnwrap(try rankedPlayers(league).first { $0 != player })
+        _ = try GameSubmission.submit(
+            [MatchEntry(player: player, team: .a, stats: StatLine(points: 20, rebounds: 8, assists: 6, blocks: 1, steals: 3)),
+             MatchEntry(player: opponent, team: .b, stats: StatLine(points: 4))],
+            winner: .a, gameNightID: league.tonightID, in: context)
+        XCTAssertEqual(ResultReveals.pending(for: player, in: context)?.games.count, 1)
+        XCTAssertNil(RevealTracker.shared.record(for: DemoLeagueData.playerUsername))
+    }
+
     func testNoRemindersFromTheDemo() async throws {
         let league = try await DemoLeague.build()
         let center = RefusingNotificationCenter()

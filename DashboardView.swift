@@ -12,7 +12,6 @@ struct DashboardView: View {
     @Binding var loggedInPlayer: Player?
 
     @State private var player: Player?
-    @State private var rankAlert: RankChangeMessage? = nil
     @State private var didLoadPlayer = false
     @State private var selectedTab: AppTab = .home
     @State private var nightsPath: [DashboardRoute] = []
@@ -68,12 +67,10 @@ struct DashboardView: View {
                     }
                 }
                 .tint(TOTLColor.accent)
+                .modifier(LaunchMoments(player: player, isOnHome: selectedTab == .home))
             } else {
                 ProgressView("Loading player...")
             }
-        }
-        .alert(item: $rankAlert) { alert in
-            Alert(title: Text("Rank Update"), message: Text(alert.text), dismissButton: .default(Text("OK")))
         }
         .task {
             await MainActor.run { loadPlayerSafely() }
@@ -95,18 +92,10 @@ struct DashboardView: View {
             if let casted = object as? Player {
                 self.player = casted
 
+                // Results and tier changes are shown by LaunchMoments; this only keeps the
+                // stored rank in step.
                 let currentRank = RankSystem.rankName(for: casted.rankPoints)
                 if AppConstants.isRanked(casted.membership), casted.lastRank != currentRank {
-                    if let oldRank = casted.lastRank {
-                        if (RankSystem.index(of: currentRank) ?? -1) > (RankSystem.index(of: oldRank) ?? -1) {
-                            rankAlert = RankChangeMessage(text: "Promoted to \(currentRank)!")
-                        } else {
-                            rankAlert = RankChangeMessage(text: "Demoted to \(currentRank).")
-                        }
-                    } else {
-                        rankAlert = RankChangeMessage(text: "Current Rank: \(currentRank)")
-                    }
-
                     casted.lastRank = currentRank
                     try? viewContext.save()
                 }
@@ -160,6 +149,7 @@ struct HomeView: View {
 
                 LastGameCard(player: player)
                     .padding(.top, 8)
+                LatestResultButton(player: player)
                 SeasonRecordCard(player: player)
 
                 NavigationLink(value: DashboardRoute.coaching) {
@@ -289,6 +279,9 @@ struct StaffHubView: View {
                 NavigationLink(value: DashboardRoute.addGame) {
                     Label("Record Game", systemImage: "square.and.pencil")
                 }
+                NavigationLink(value: DashboardRoute.liveGames) {
+                    Label("Live Games", systemImage: "hand.tap")
+                }
                 NavigationLink(value: DashboardRoute.manageGameNights) {
                     Label("Game Nights", systemImage: "calendar.badge.clock")
                 }
@@ -350,6 +343,8 @@ struct AppDestinations: ViewModifier {
             RosterView(nightID: nightID, staffUsername: player.username)
         case .recordGame(let prefill):
             AddGameView(employee: player, prefill: prefill)
+        case .liveGames:
+            LiveGamesView()
         case .manageGameNights:
             ManageGameNightsView(staffUsername: player.username)
         case .venues:
@@ -378,9 +373,4 @@ struct AppDestinations: ViewModifier {
             SeasonStandingsView(season: season)
         }
     }
-}
-
-struct RankChangeMessage: Identifiable {
-    let id = UUID()
-    let text: String
 }

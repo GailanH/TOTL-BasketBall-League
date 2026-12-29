@@ -15,6 +15,7 @@ enum DashboardRoute: Hashable {
     case manageGameNights
     case roster(nightID: UUID)
     case recordGame(GamePrefill)
+    case liveGames
     case venues
     case editProfile(playerID: NSManagedObjectID)
     case rankTimeline(player: Player)

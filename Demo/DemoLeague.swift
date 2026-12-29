@@ -141,7 +141,7 @@ final class DemoLeagueBuilder {
             let change = RankChange(context: context)
             change.id = UUID()
             change.date = date
-            change.newRank = player.lastRank
+            change.rank = player.lastRank
             change.season = season
             change.player = player
         }

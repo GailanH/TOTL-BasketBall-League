@@ -7,6 +7,7 @@
 - `DemoLeagueData.swift`: the invented players, venues and schedule.
 - `DemoRootView.swift`: chooser, loading, and the "DEMO LEAGUE · SAMPLE DATA" bar.
 - `DemoWindow.swift`: shows the app's normal screens in a window below that bar, so sheets can't cover it.
+- Results the demo player hasn't seen are tracked apart from real players' (`DemoMode.revealTracker`), so the reveal works and leaves nothing behind.
 - `DemoGuide.swift`: the "Try this" card on Home.
 
 If `CompetitiveRules` changes, the league changes with it. If `DemoLeagueTests` then says the demo player isn't close to a rank-up, try another `DemoLeagueData.seed`.

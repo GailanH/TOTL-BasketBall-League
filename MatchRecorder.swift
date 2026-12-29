@@ -61,7 +61,7 @@ enum MatchRecorder {
     @discardableResult
     static func record(
         _ entries: [MatchEntry], winner: Team, date: Date = Date(), gameNightID: UUID? = nil,
-        in context: NSManagedObjectContext
+        matchID: UUID = UUID(), in context: NSManagedObjectContext
     ) throws -> [PlayerResult] {
         try validate(entries)
         var night: GameNight?
@@ -75,7 +75,7 @@ enum MatchRecorder {
 
         let season = SeasonManager.ensureActiveSeason(in: context, now: date)
         let match = Match(context: context)
-        match.id = UUID()
+        match.id = matchID
         match.date = date
         match.winningTeam = winner.rawValue
         match.season = season
@@ -353,7 +353,7 @@ enum MatchRecorder {
         let change = RankChange(context: context)
         change.id = UUID()
         change.date = date
-        change.newRank = newRank
+        change.rank = newRank
         change.reason = reason.rawValue
         change.season = season
         change.player = player

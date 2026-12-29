@@ -12,6 +12,9 @@ import CoreData
 /// - `-loadSampleLeague`: load the SampleLeague (16 players, 18 backdated games).
 /// - `-addTestGameNights`: add the long-lived test game nights (TestGameNights).
 /// - `-loginAs <username>`: start already logged in as that user.
+/// - `-showResultReveal <n>`: UI tests hide the result reveal unless this is passed; that player
+///   opens the app with their last n games unseen.
+/// - `-keepLiveGames`: keep unfinished live games from the previous launch (UI tests clear them).
 enum DemoData {
 
     static let staffUsername = "coach_demo"
@@ -39,11 +42,26 @@ enum DemoData {
     /// Applies the launch arguments: forgets the saved login under `-uiTesting`, seeds demo data,
     /// and returns the player to start logged in as, if any.
     static func prepareLaunch(in context: NSManagedObjectContext) -> Player? {
-        if isUITesting { SessionStore.save(nil) }
+        if isUITesting {
+            SessionStore.save(nil)
+            RevealTracker.shared.reset()
+            if !arguments.contains("-keepLiveGames") { LiveGameStore.shared.deleteAll() }
+        }
         seedIfRequested(in: context)
         if arguments.contains("-loadSampleLeague") { _ = SampleLeague.load(in: context) }
         if arguments.contains("-addTestGameNights") { _ = TestGameNights.add(in: context) }
-        return loginPlayer(in: context)
+        let player = loginPlayer(in: context)
+        if let player { hideLatestGames(from: player, in: context) }
+        return player
+    }
+
+    /// `-showResultReveal <n>`: marks all but the player's last n games as already seen.
+    private static func hideLatestGames(from player: Player, in context: NSManagedObjectContext) {
+        guard let index = arguments.firstIndex(of: "-showResultReveal"), index + 1 < arguments.count,
+              let count = Int(arguments[index + 1]), let username = player.username else { return }
+        let seen = ResultReveals.recordedGames(of: player).dropLast(count).map { $0.id }
+        RevealTracker.shared.save(.init(seen: Set(seen), season: SeasonManager.activeSeason(in: context)?.number ?? 0),
+                                  for: username)
     }
 
     /// Seeds the demo league if requested and the database is empty. Saves.

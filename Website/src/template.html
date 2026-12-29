@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"{{html-class}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TOTL (Toe On The Line): ranked basketball in San Antonio</title>
+<!--@prototype--><title>TOTL (Toe On The Line): ranked basketball in San Antonio</title>
+<meta name="claude:search" content="This is the prototype website for TOTL (Toe On The Line), a ranked basketball league for adults in San Antonio, with a game night schedule, a leaderboard, a ranking example and a waitlist form. All gyms, dates, players and results on it are invented sample data, and the form sends nothing.">
 <meta name="description" content="TOTL (Toe On The Line) is a ranked basketball league for adults in San Antonio. Everyone starts at the same line, and every game moves you on a 14-tier ladder. See game nights, the leaderboard and the waitlist.">
-<meta name="color-scheme" content="light dark">
+<!--@/prototype--><!--@launch--><title>TOTL (Toe On The Line): help start San Antonio’s ranked basketball league</title>
+<meta name="claude:search" content="TOTL (Toe On The Line) is a new ranked basketball league for adults in San Antonio that is raising money for its first season. This page explains how the ranking works, what the money is for, and how to join the waitlist.">
+<meta name="description" content="A new ranked basketball league for adults in San Antonio. Everyone starts at the same line and earns the climb. See how it works, what the campaign pays for, and join the waitlist.">
+{{social}}<!--@/launch--><meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3Crect x='4' y='21' width='24' height='5' fill='%23E2672A'/%3E%3C/svg%3E">
@@ -25,18 +29,23 @@
 </svg>
 
 <header class="top">
-  <p class="proto"><strong>Prototype</strong> · sample data</p>
+  <!--@prototype--><p class="proto"><strong>Prototype</strong> · sample data</p><!--@/prototype--><!--@launch-->{{draft-bar}}<!--@/launch-->
   <div class="bar wrap">
     <a class="home-link" href="#/" aria-label="TOTL home">{{mark}}</a>
     <nav aria-label="Main">
+<!--@prototype-->
       <a href="#/schedule" data-nav="schedule">Schedule</a>
       <a href="#/leaderboard" data-nav="leaderboard">Leaderboard</a>
       <a href="#/join" data-nav="join" class="nav-join"><span class="wide">Join the waitlist</span><span class="narrow">Join</span></a>
-    </nav>
+<!--@/prototype--><!--@launch-->
+      <a href="#/how" class="hide-s">How it works</a>
+      <a href="#/money">The money</a>
+      {{header-actions}}
+<!--@/launch-->    </nav>
   </div>
 </header>
 
-<noscript><p class="wrap noscript">This page needs JavaScript to show the schedule, the leaderboard and the waitlist form.</p></noscript>
+<noscript><p class="wrap noscript"><!--@prototype-->This page needs JavaScript to show the schedule, the leaderboard and the waitlist form.<!--@/prototype--><!--@launch-->The ranking example and the waitlist form need JavaScript.<!--@/launch--></p></noscript>
 
 <main id="main" tabindex="-1">
 
@@ -51,10 +60,11 @@
         <svg class="pair" viewBox="0 0 100 106"><use href="#sole" x="4" y="0" width="40" height="104" transform="matrix(-1 0 0 1 48 0)"/><use href="#sole" x="54" y="0" width="40" height="104"/></svg>
       </div>
       <div class="key">
-        <p class="lede">TOTL (Toe On The Line) is a ranked basketball league for adults in San Antonio.</p>
+        <p class="lede">TOTL (Toe On The Line) <!--@prototype-->is a ranked basketball league for adults in San Antonio.</p><!--@/prototype--><!--@launch-->is a new ranked basketball league for adults in San Antonio.</p><!--@/launch-->
         <p>Practice starts with your toe on the line. So does this. Everyone starts at the same line, zero points, and earns the climb one game at a time.</p>
-        <p class="actions"><a class="btn btn-main" href="#/join">Join the waitlist</a><a class="btn" href="#/schedule">See game nights</a></p>
-        <p class="next-line" id="hero-next"></p>
+        <!--@prototype--><p class="actions"><a class="btn btn-main" href="#/join">Join the waitlist</a><a class="btn" href="#/schedule">See game nights</a></p>
+        <p class="next-line" id="hero-next"></p><!--@/prototype--><!--@launch--><p class="actions">{{main-actions}}</p>
+        <p class="next-line">The first season hasn’t been played yet. The campaign is how we pay for it.</p><!--@/launch-->
       </div>
       <div class="shoes shoes-right" aria-hidden="true">
         <svg class="pair" viewBox="0 0 100 106"><use href="#sole" x="4" y="0" width="40" height="104" transform="matrix(-1 0 0 1 48 0) rotate(5 24 0)"/><use href="#sole" x="54" y="0" width="40" height="104" transform="rotate(4 74 0)"/></svg>
@@ -67,7 +77,7 @@
   <section class="wrap block" id="how" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
     <ol class="stairs">
-      <li><h3>Show up</h3><p>Pick a night on the schedule. It lists the day, the time, the gym and the spots left. Come alone or with friends.</p></li>
+      <li><h3>Show up</h3><p><!--@prototype-->Pick a night on the schedule. It lists the day, the time, the gym and the spots left. Come alone or with friends.<!--@/prototype--><!--@launch-->Once the season opens, pick a night on the schedule. It lists the day, the time, the gym and the spots left. Come alone or with friends.<!--@/launch--></p></li>
       <li><h3>Play</h3><p>We balance the teams by rank. A statistician logs your points, rebounds, assists, blocks and steals.</p></li>
       <li><h3>Climb</h3><p>Your game turns into Ranked Points (RP). Win and you always gain. Lose and you usually drop. Seasons run three months.</p></li>
     </ol>
@@ -112,6 +122,7 @@
     </div>
   </section>
 
+<!--@prototype-->
   <section class="wrap block" aria-labelledby="nights-title">
     <div class="head-row"><h2 id="nights-title">Next game nights</h2><a href="#/schedule">Full schedule</a></div>
     <div id="home-nights"></div>
@@ -122,25 +133,27 @@
     <ol class="top-list" id="home-top"></ol>
   </section>
 
-  <section class="app-section" id="app" aria-labelledby="app-title">
+<!--@/prototype-->  <section class="app-section" id="app" aria-labelledby="app-title">
     <div class="wrap app-grid">
       <div class="app-copy">
         <h2 id="app-title">Your rank, in your pocket</h2>
-        <p>Open the TOTL iPhone app after a game night and it tells you if you moved up. The app is also where you:</p>
+        <p>Open the TOTL iPhone app after a game night to see your result, your stats and what the game did to your rank. The app is also where you:</p>
         <ul class="plain">
           <li>RSVP, or hold a place on the waitlist when a night is full</li>
           <li>Get reminders 24 hours and 2 hours before tip-off, with the gym’s address</li>
           <li>See every game’s RP change across the season</li>
         </ul>
-        <p>It isn’t in the App Store yet. On Android, use this website for the schedule and the leaderboard.</p>
+        <p><!--@prototype-->It isn’t in the App Store yet. On Android, use this website for the schedule and the leaderboard.<!--@/prototype--><!--@launch-->The app is a working prototype and isn’t in the App Store yet. Android players will use this website for the schedule and the leaderboard.<!--@/launch--></p>
         <p><button class="btn" type="button" id="replay">Play the rank-up again</button></p>
       </div>
       <div class="phone-stage">
         <div class="phone" id="phone"></div>
+        <p class="phone-note">Sample player and game</p>
       </div>
     </div>
   </section>
 
+<!--@prototype-->
   <section class="wrap block" id="membership" aria-labelledby="mem-title">
     <h2 id="mem-title">Membership</h2>
     <div class="plans">
@@ -162,19 +175,29 @@
     <p class="note">Prices aren’t set yet. The first seasons are ranked nights on rented courts, so Competitive opens first. Casual play dates will go on the schedule when they’re booked.</p>
   </section>
 
-  <section class="wrap block faq" id="faq" aria-labelledby="faq-title">
+<!--@/prototype--><!--@launch-->
+{{launch-sections}}
+<!--@/launch-->  <section class="wrap block faq" id="faq" aria-labelledby="faq-title">
     <h2 id="faq-title">Questions</h2>
     <div class="faq-list">
-      <details><summary>How old do I have to be?</summary><p>18 or older. You confirm it on the waitlist and again when you accept the waiver.</p></details>
+<!--@launch-->
+      <details><summary>Has the league played yet?</summary><p>No. The scoring rules are written and the app is a working prototype, but no season has been played. The players and games in the examples on this page are invented.</p></details>
+      <details><summary>What if the goal isn’t met?</summary><p>{{goal-not-met}}</p></details>
+      <details><summary>Is this a charity? Is it tax-deductible?</summary><p>No. TOTL is a business, not a charity. Money you give isn’t tax-deductible unless you’re told otherwise in writing. {{tax-note}}</p></details>
+      <details><summary>Where do I pay, and what do I get?</summary><p>You pay on the campaign page, never here. This website doesn’t ask for card details. The campaign page will list what backers get and the terms.</p></details>
+      <details><summary>What could go wrong?</summary><p>This is a new league. Dates can slip, a gym can fall through, and costs can come in higher than planned. Read the campaign’s terms before you back it.</p></details>
+      <details><summary>Do I have to back the campaign to play?</summary><p>No. The waitlist is free and separate from the campaign.</p></details>
+<!--@/launch-->      <details><summary>How old do I have to be?</summary><p>18 or older. You confirm it on the waitlist and again when you accept the waiver.</p></details>
       <details><summary>What should I bring?</summary><p>Indoor court shoes and water. We plan to bring the game balls and reversible jerseys.</p></details>
       <details><summary>Do I need to be good?</summary><p>No. Everyone starts at zero RP as a Rookie, and your stats are only compared with your own tier. Teams are balanced by rank. If you don’t want a rank at all, choose Casual.</p></details>
-      <details><summary>I have an Android phone. Can I play?</summary><p>Yes. The app is iPhone only for now, so use this website for the schedule and the leaderboard. We’re still working out how Android players will RSVP, and will say so here before the first game night.</p></details>
+      <details><summary>I have an Android phone. Can I play?</summary><p>Yes. The app is iPhone only for now, <!--@prototype-->so use this website for the schedule and the leaderboard. We’re still<!--@/prototype--><!--@launch-->so you’ll use this website for the schedule and the leaderboard. We’re still<!--@/launch--> working out how Android players will RSVP, and will say so here before the first game night.</p></details>
       <details><summary>What is the waiver?</summary><p>An agreement you accept before you play. It says basketball is a contact sport and injuries can happen, that you take part voluntarily and accept that risk, and that you release TOTL and the gyms from injury claims as far as the law allows. It also covers filming and the use of your name and stats. The wording is a draft until an attorney has reviewed it.</p></details>
-      <details><summary>What if I can’t make a night I signed up for?</summary><p>Cancel in the app any time before the start and the next person on the waitlist gets your spot. Three no-shows in a season means you sit out the next night. Arriving late doesn’t count as a no-show.</p></details>
+      <details><summary>What if I can’t make a night I signed up for?</summary><p>You can cancel an RSVP any time before the night starts. Do it in the app, and the next person on the waitlist gets your spot. Three no-shows in a season means you sit out the next night. Arriving late doesn’t count as a no-show.</p></details>
       <details><summary>Will games be filmed?</summary><p>Yes, the plan is to stream them on Twitch and YouTube with live box scores.</p></details>
     </div>
   </section>
 
+<!--@prototype-->
   <section class="wrap block campaign" id="campaign" aria-labelledby="camp-title">
     <div>
       <h2 id="camp-title">Back the league</h2>
@@ -182,8 +205,15 @@
     </div>
     <span class="btn btn-off" role="link" aria-disabled="true">Campaign link: Coming soon</span>
   </section>
-</div>
+<!--@/prototype--><!--@launch-->
+  <section class="wrap block closing" id="campaign" aria-labelledby="camp-title">
+    <h2 id="camp-title">Help us draw the line</h2>
+    <p>{{closing-line}}</p>
+    <p class="actions">{{main-actions}}</p>
+  </section>
+<!--@/launch--></div>
 
+<!--@prototype-->
 <!-- ============ SCHEDULE ============ -->
 <div class="page" data-page="schedule" hidden>
   <div class="wrap page-head">
@@ -220,7 +250,7 @@
   </div>
 </div>
 
-<!-- ============ JOIN ============ -->
+<!--@/prototype--><!-- ============ JOIN ============ -->
 <div class="page" data-page="join" hidden>
   <div class="wrap join">
     <div class="page-head">
@@ -230,7 +260,8 @@
     </div>
     <div>
       <form id="join-form" class="join-form" novalidate>
-        <p class="proto-note"><strong>This is a prototype.</strong> The form checks your answers but doesn’t send or store them.</p>
+        <fieldset class="whole"{{form-off}}>
+        <!--@prototype--><p class="proto-note"><strong>This is a prototype.</strong> The form checks your answers but doesn’t send or store them.</p><!--@/prototype--><!--@launch-->{{form-note}}<!--@/launch-->
         <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-err"><p class="err" id="name-err"></p></div>
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="email-err"><p class="err" id="email-err"></p></div>
         <fieldset class="field seg" id="side" aria-describedby="side-err"><legend>How do you want to play?</legend>
@@ -247,16 +278,25 @@
         </fieldset>
         <div class="field"><label class="check"><input type="checkbox" id="adult" name="adult" required aria-describedby="adult-err"><span>I’m 18 or older</span></label><p class="err" id="adult-err"></p></div>
         <div class="field"><label class="check"><input type="checkbox" id="news" name="news"><span>Send me TOTL news and the campaign launch too (optional)</span></label></div>
-        <button class="btn btn-main" type="submit">Join the waitlist</button>
+        <div><button class="btn btn-main" type="submit">{{form-button}}</button><p class="err" id="send-err" role="alert"></p></div>
+        </fieldset>
       </form>
       <div id="join-done" class="join-done" hidden></div>
-    </div>
+<!--@launch-->
+      <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Your details</h2>
+        {{privacy-note}}
+        <p>The form asks for your name, email, how you want to play, your level, that you’re 18 or older, and whether you want news. We use them to tell you when and where games are and to plan the first season. We send news only if you tick the box, and you can stop it any time.</p>
+        <p>We don’t sell your details or give them to advertisers. The company that hosts our waitlist stores them for us. This page sets no cookies and has no trackers.</p>
+        <p>To see, correct or delete your details, write to {{contact}}.</p>
+      </section>
+<!--@/launch-->    </div>
   </div>
 </div>
 
 <!-- ============ NOT FOUND ============ -->
 <div class="page" data-page="missing" hidden>
-  <div class="wrap page-head"><h1 tabindex="-1">Out of bounds</h1><p>There’s no page at this address. <a href="#/">Go to the home page</a> or <a href="#/schedule">see game nights</a>.</p></div>
+  <div class="wrap page-head"><h1 tabindex="-1">Out of bounds</h1><p>There’s no page at this address. <!--@prototype--><a href="#/">Go to the home page</a> or <a href="#/schedule">see game nights</a>.<!--@/prototype--><!--@launch--><a href="#/">Go to the home page</a>.<!--@/launch--></p></div>
 </div>
 
 </main>
@@ -265,10 +305,13 @@
   <div class="wrap foot-grid">
     <div class="lockup">{{lockup-on-dark}}</div>
     <nav aria-label="Footer">
+<!--@prototype-->
       <a href="#/">Home</a><a href="#/schedule">Schedule</a><a href="#/leaderboard">Leaderboard</a><a href="#/join">Join the waitlist</a>
       <a href="#/how">How it works</a><a href="#/membership">Membership</a><a href="#/faq">Questions</a><a href="#/campaign">Campaign</a>
-    </nav>
-    <p>San Antonio, Texas. 18 and older.<br>This is a prototype. Every player, gym, date and result on it is invented.</p>
+<!--@/prototype--><!--@launch-->
+      <a href="#/how">How it works</a><a href="#/money">The money</a><a href="#/next">What happens next</a><a href="#/who">Who’s behind it</a><a href="#/faq">Questions</a><a href="#/join">Join the waitlist</a><a href="#/privacy">Your details</a>
+<!--@/launch-->    </nav>
+    <p>San Antonio, Texas. 18 and older.<br><!--@prototype-->This is a prototype. Every player, gym, date and result on it is invented.<!--@/prototype--><!--@launch-->The player and games shown as examples are invented.{{footer-contact}}<!--@/launch--></p>
   </div>
 </footer>
 

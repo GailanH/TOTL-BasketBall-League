@@ -14,12 +14,34 @@ enum DemoMode {
     /// Names the demo's Core Data contexts, so a demo object can be recognized anywhere.
     static let contextName = "TOTLDemoLeague"
 
+    /// Which results the demo player has seen, apart from the real players' and wiped on exit.
+    private static let demoTracker = UserDefaults(suiteName: contextName).map(RevealTracker.init(defaults:))
+
+    /// Where to keep track of seen results for this player: `standard` for real players, the
+    /// demo's own for demo ones, nil for a demo player after the demo has closed.
+    static func revealTracker(for player: Player, otherwise standard: RevealTracker) -> RevealTracker? {
+        guard owns(player) else { return standard }
+        return isActive ? demoTracker : nil
+    }
+
+    /// The demo player's last game is waiting to be revealed; everything before it was seen.
+    static func holdBackLatestResult(for player: Player, in context: NSManagedObjectContext) {
+        guard let username = player.username else { return }
+        let seen = ResultReveals.recordedGames(of: player).dropLast().map { $0.id }
+        revealTracker(for: player, otherwise: .shared)?.save(
+            .init(seen: Set(seen), season: SeasonManager.activeSeason(in: context)?.number ?? 0), for: username)
+    }
+
     static func begin(_ session: DemoSession) {
+        forgetReveals()
         self.session = session
         isActive = true
     }
 
+    private static func forgetReveals() { UserDefaults.standard.removePersistentDomain(forName: contextName) }
+
     static func end() {
+        forgetReveals()
         isActive = false
         session = nil
     }
@@ -97,6 +119,7 @@ final class DemoSession: ObservableObject, Identifiable {
         defer { isLoading = false }
         do {
             let league = try await DemoLeague.build()
+            if let player = league.player { DemoMode.holdBackLatestResult(for: player, in: league.viewContext) }
             self.league = league
             saves = NotificationCenter.default
                 .publisher(for: .NSManagedObjectContextDidSave, object: league.viewContext)
@@ -115,6 +138,7 @@ final class DemoSession: ObservableObject, Identifiable {
     func close() {
         saves = nil
         side = nil
+        if let league { LiveGameStore.store(for: league.viewContext).deleteAll() }
     }
 
     func mark(_ step: DemoStep) {
@@ -135,6 +159,7 @@ final class DemoSession: ObservableObject, Identifiable {
         }
         let matches: NSFetchRequest<Match> = Match.fetchRequest()
         if let count = try? league.viewContext.count(for: matches), count > league.matchesAtStart {
+            mark(.suggestTeams)
             mark(.recordGame)
         }
     }

@@ -45,11 +45,11 @@ struct DemoGuideCard: View {
             return [
                 Item(step: .checkIn, title: "Check players in", detail: "\(name) is waiting at the door.",
                      route: .roster(nightID: league.tonightID), identifier: "demoStep-checkIn"),
-                Item(step: .suggestTeams, title: "Suggest teams", detail: "Select everyone checked in, get even teams, then tap Record This Game.",
+                Item(step: .suggestTeams, title: "Suggest teams", detail: "Select everyone checked in, then get even teams.",
                      route: .roster(nightID: league.tonightID), identifier: "demoStep-suggestTeams"),
-                Item(step: .recordGame, title: "Record the game", detail: "Sample stats are filled in. Change any, then submit.",
+                Item(step: .recordGame, title: "Score a game", detail: "Score It Live, tap by tap. In a hurry? Record This Game has sample stats filled in.",
                      route: .roster(nightID: league.tonightID), identifier: "demoStep-recordGame"),
-                Item(step: .seeLadder, title: "See the ladder move", detail: "Ranks update as soon as a game is in.",
+                Item(step: .seeLadder, title: "See the ladder move", detail: "Then switch to Player view to see the result land.",
                      route: .leaderboard, identifier: "demoStep-seeLadder", isVisit: true)
             ]
         }
@@ -87,7 +87,7 @@ struct DemoGuideCard: View {
                         .accessibilityIdentifier(item.identifier)
                 }
                 if side == .player {
-                    Text("Next: switch to Staff view at the top and record \(player.username ?? "your")'s next game.")
+                    Text("Next: switch to Staff view at the top and score \(player.username ?? "your")'s next game.")
                         .font(.footnote).foregroundColor(TOTLColor.textMuted)
                         .padding(.top, 6)
                 }

@@ -155,7 +155,7 @@ enum SampleLeague {
         let change = RankChange(context: context)
         change.id = UUID()
         change.date = joined
-        change.newRank = rank
+        change.rank = rank
         change.player = player
     }
 

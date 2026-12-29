@@ -56,6 +56,8 @@ final class DemoWindowAnchor: UIView {
         overlay.windowLevel = window.windowLevel + 1
         overlay.rootViewController = host
         overlay.clipsToBounds = true
+        overlay.backgroundColor = UIColor(named: "AppBackground")
+        host.view.backgroundColor = UIColor(named: "AppBackground")
         previousKeyWindow = scene.windows.first(where: \.isKeyWindow)
         overlay.makeKeyAndVisible()
         self.overlay = overlay
@@ -77,7 +79,17 @@ final class DemoWindowAnchor: UIView {
 final class DemoHostingController: UIHostingController<AnyView> {
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
-        let top = -(view.window?.safeAreaInsets.top ?? 0)
-        if additionalSafeAreaInsets.top != top { additionalSafeAreaInsets.top = top }
+        removeTopInset()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        removeTopInset()
+    }
+
+    private func removeTopInset() {
+        // What UIKit put there, without our own correction.
+        let given = view.safeAreaInsets.top - additionalSafeAreaInsets.top
+        if abs(additionalSafeAreaInsets.top + given) > 0.5 { additionalSafeAreaInsets.top = -given }
     }
 }
